@@ -89,6 +89,7 @@ button.card { display:block; width:100%; text-align:left; cursor:pointer; }
 .kv dt { color:var(--soft); } .kv dd { margin:0; }
 .ghost { color:var(--soft); }
 .getapp { display:flex; justify-content:space-between; align-items:center; gap:8px; border:1px dashed var(--line); border-radius:6px; padding:6px 10px; margin-top:12px; font-size:12px; }
+.seg.mview { display:flex; margin:0 0 10px; } .seg.mview button { flex:1; min-height:40px; font-size:13px; }
 .tl .card.tlp { margin-top:6px; padding:6px 10px; }
 /* the panel beside the phone */
 .panel { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
@@ -287,8 +288,9 @@ const W = {
   msgLabel: ['Message from the Department, not a legal paper', 'विभागाकडून संदेश, कायदेशीर कागदपत्र नाही'], annLabel: ['Announcement', 'घोषणा'],
   msgsFrom: ['Messages from the Department', 'विभागाकडून संदेश'], announcements: ['Announcements', 'घोषणा'], noMsgs: ['No messages yet.', 'अद्याप संदेश नाहीत.'],
   openMatter: ['Open the matter', 'प्रकरण उघडा'], places: ['Places', 'ठिकाणे'], regMobile: ['Registered mobile', 'नोंदणीकृत मोबाईल'],
-  allPapers: ['Notices and intimations', 'नोटिसा व सूचनापत्रे'], pkNotice: ['Notices', 'नोटिसा'], pkInt: ['Intimations', 'सूचनापत्रे'], pkOrder: ['Orders', 'आदेश'], pkReceipt: ['Receipts', 'पावत्या'], pkReport: ['Reports', 'अहवाल'],
-  papersHint: ['Every notice, intimation, order, receipt and report issued to your firm, newest first. Each is also in its matter.', 'आपल्या फर्मला दिलेल्या सर्व नोटिसा, सूचनापत्रे, आदेश, पावत्या व अहवाल, नवीन प्रथम. प्रत्येक कागदपत्र त्याच्या प्रकरणातही आहे.'], noPapersKind: ['None of this kind.', 'या प्रकारचे काहीही नाही.'], mySubs: ['My submissions', 'मी सादर केलेले'], help: ['Help and contact', 'मदत व संपर्क'], account: ['Account', 'खाते'], signout: ['Sign out', 'बाहेर पडा'],
+  allPapers: ['Notices and intimations', 'नोटिसा व सूचनापत्रे'], byMatter: ['By matter', 'प्रकरणानुसार'], pkSent: ['Sent by you', 'आपण पाठवलेले'], openMatterL: ['Open the matter', 'प्रकरण उघडा'],
+  psearch: ['Search by paper, sample or licence number', 'कागदपत्र, नमुना किंवा परवाना क्रमांकाने शोधा'], noFound: ['Nothing matches that number.', 'त्या क्रमांकाशी काहीही जुळत नाही.'], pkNotice: ['Notices', 'नोटिसा'], pkInt: ['Intimations', 'सूचनापत्रे'], pkOrder: ['Orders', 'आदेश'], pkReceipt: ['Receipts', 'पावत्या'], pkReport: ['Reports', 'अहवाल'],
+  papersHint: ['Every notice, intimation, order, receipt and report issued to your firm, and what you sent, newest first. Each is also in its matter.', 'आपल्या फर्मला दिलेल्या सर्व नोटिसा, सूचनापत्रे, आदेश, पावत्या व अहवाल, नवीन प्रथम. प्रत्येक कागदपत्र त्याच्या प्रकरणातही आहे.'], noPapersKind: ['None of this kind.', 'या प्रकारचे काहीही नाही.'], help: ['Help and contact', 'मदत व संपर्क'], account: ['Account', 'खाते'], signout: ['Sign out', 'बाहेर पडा'],
   correctEp: ['These details come from e-Parwana. To correct them, apply in e-Parwana.', 'हे तपशील ई-परवाना मधून येतात. दुरुस्तीसाठी ई-परवाना मध्ये अर्ज करा.'],
   correctOffice: ['To correct these details, ask your district office.', 'या तपशिलांच्या दुरुस्तीसाठी आपल्या जिल्हा कार्यालयाशी संपर्क साधा.'],
   noLicence: ['The portal has no licence on record for this business.', 'या व्यवसायाचा कोणताही परवाना पोर्टलकडे नोंदलेला नाही.'],
@@ -317,7 +319,7 @@ const W = {
   chLost: ['I no longer have the old phone', 'जुना फोन आता माझ्याकडे नाही'], chConfirm: ['Confirm', 'निश्चित करा'],
   chLostText: ['Then the district office changes it after a check (it may ask for the licence and the proprietor’s identity): {o}. Until then papers still reach the portal and the shop.', 'अशा वेळी जिल्हा कार्यालय तपासणीनंतर तो बदलते (परवाना व मालकाची ओळख मागू शकते): {o}. तोपर्यंत कागदपत्रे पोर्टलवर व दुकानात येत राहतात.'],
   states: ['What the states mean', 'स्थितींचा अर्थ'], mobileFrom: ['Where it came from', 'कोठून आला'], language: ['Language', 'भाषा'],
-  noSubs: ['Nothing submitted yet.', 'अद्याप काहीही सादर केलेले नाही.'], subAt: ['Submitted {t}', '{t} रोजी सादर'],
+  subAt: ['Submitted {t}', '{t} रोजी सादर'],
 };
 const t = (k, v = {}) => { const p = W[k]; if (!p) return k; let s = (S.lang === 'mr' && p[1]) ? p[1] : p[0]; Object.entries(v).forEach(([a, b]) => { s = s.split(`{${a}}`).join(b); }); return s; };
 const bi = (en, mr) => (S.lang === 'mr' && mr ? mr : en);
@@ -604,8 +606,8 @@ const two = (left, right, cls = '') => `<div class="two"><div>${left}</div><asid
 const GOV_TEXT = 'Department header<br><span class="ghost">(placeholder: name and artwork to come)</span>';
 const GOV = () => `<div class="gov"><div class="emb">emb.</div><div>${GOV_TEXT}</div></div>`;
 const langSeg = () => `<div class="seg" role="group" aria-label="${t('language')}"><button data-act="lang" data-l="mr" aria-pressed="${S.lang === 'mr'}">मराठी</button><button data-act="lang" data-l="en" aria-pressed="${S.lang === 'en'}">English</button></div>`;
-const SUBS = [['licences', 'licences'], ['papers', 'allPapers'], ['subs', 'mySubs'], ['help', 'help'], ['account', 'account']];
-const SUB_OF = { licences: 'licences', licence: 'licences', leaving: 'licences', papers: 'papers', subs: 'subs', help: 'help', account: 'account' };
+const SUBS = [['licences', 'licences'], ['help', 'help'], ['account', 'account']]; // SXD-33: the papers list is a view of My matters; My submissions is its Sent by you filter
+const SUB_OF = { licences: 'licences', licence: 'licences', leaving: 'licences', help: 'help', account: 'account', chmob: 'account' };
 /* the desktop frame: the header, a top bar (business, language, sign out), the four sections in a left menu with the
    pages of My business under it, and the screen; signed out, the screen sits in a narrow column in the middle */
 function deskChrome(inner, opts) {
@@ -649,11 +651,12 @@ function render() {
   document.documentElement.classList.toggle('desk-mode', desk());
   document.querySelectorAll('#layout [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === VIEW)));
   const f = SCR[S.screen]; fr.innerHTML = f ? f() : '';
-  $('where').textContent = WHERE[S.screen] ? `Screen: ${WHERE[S.screen]} · ${desk() ? 'desktop web portal' : 'phone app'}` : '';
+  const wk = S.screen === 'matters' && S.mview === 'papers' ? 'papers' : S.screen;
+  $('where').textContent = WHERE[wk] ? `Screen: ${WHERE[wk]} · ${desk() ? 'desktop web portal' : 'phone app'}` : '';
   document.querySelectorAll('#scenarios .sc').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.biz === S.biz)));
   bindInputs();
 }
-const WHERE = { sms: 'the SMS on the seller’s phone (not part of the portal)', signin: 'SS-01 Sign in', code: 'SS-02 Enter the code', choose: 'SS-03 Choose the business', home: 'SS-04 Home', matters: 'SS-05 My matters', matter: 'SS-06 Matter page', paper: 'SS-07 Paper', reply: 'SS-08 Reply (as S-111 of the inspector prototype)', received: 'SS-09 Reply received', add: 'SS-08a Add to my reply (SXD-15)', contest: 'SS-10 Contest notice', messages: 'SS-12 Updates (SXD-30)', message: 'SS-13 Message or announcement', business: 'SS-14 My firm', licences: 'SS-15 Licences', licence: 'SS-16 Licence', leaving: 'SS-17 Leaving for e-Parwana', ep: 'e-Parwana (MOCK page, not part of the portal)', papers: 'SS-18 Notices and intimations', subs: 'SS-19 My submissions', help: 'SS-20 Help and contact', account: 'SS-21 Account', chmob: 'SS-21a Change the registered mobile (SXD-31)' };
+const WHERE = { sms: 'the SMS on the seller’s phone (not part of the portal)', signin: 'SS-01 Sign in', code: 'SS-02 Enter the code', choose: 'SS-03 Choose the business', home: 'SS-04 Home', matters: 'SS-05 My matters', matter: 'SS-06 Matter page', paper: 'SS-07 Paper', reply: 'SS-08 Reply (as S-111 of the inspector prototype)', received: 'SS-09 Reply received', add: 'SS-08a Add to my reply (SXD-15)', contest: 'SS-10 Contest notice', messages: 'SS-12 Updates (SXD-30)', message: 'SS-13 Message or announcement', business: 'SS-14 My firm', licences: 'SS-15 Licences', licence: 'SS-16 Licence', leaving: 'SS-17 Leaving for e-Parwana', ep: 'e-Parwana (MOCK page, not part of the portal)', papers: 'SS-18 Notices and intimations (a view of My matters, SXD-33)', help: 'SS-20 Help and contact', account: 'SS-21 Account', chmob: 'SS-21a Change the registered mobile (SXD-31)' };
 
 /* SMS on the phone (outside the portal) */
 SCR.sms = function () {
@@ -741,7 +744,9 @@ SCR.matters = function () {
     : (m) => `<button class="card" data-act="openMatter" data-m="${m.id}"><div class="row"><b>${esc(matterTitle(m))}</b>${chipOf(m)}</div>${tags(m)}${actionOf(m) ? dateBanner(dueOf(m)) : ''}</button>`;
   const cols = [bi('Matter', 'प्रकरण'), bi('Kind', 'प्रकार'), ...(multi ? [t('place')] : []), bi('Input', 'निविष्ठा'), bi('State', 'स्थिती'), t('byWhen')];
   const block = (ms) => (desk() ? table(cols, ms.map(row)) : ms.map(row).join(''));
-  return chrome(`<h2 id="h" tabindex="-1">${t('matters')}</h2>
+  const seg = `<div class="seg mview" role="group" aria-label="${t('matters')}"><button data-act="mview" data-v="matter" aria-pressed="${S.mview !== 'papers'}">${t('byMatter')}</button><button data-act="mview" data-v="papers" aria-pressed="${S.mview === 'papers'}">${t('allPapers')}</button></div>`;
+  if (S.mview === 'papers') return chrome(`<h2 id="h" tabindex="-1">${t('matters')}</h2>${seg}${papersBody()}`, { title: t('matters'), wide: true });
+  return chrome(`<h2 id="h" tabindex="-1">${t('matters')}</h2>${seg}
   ${kinds.length > 1 ? `<div class="chips" role="group" aria-label="Kind"><button data-act="filt" data-f="kind" data-v="all" aria-pressed="${F.kind === 'all'}">${t('all')}</button>${kinds.map((k) => `<button data-act="filt" data-f="kind" data-v="${k}" aria-pressed="${F.kind === k}">${esc(kindWord(k))}</button>`).join('')}</div>` : ''}
   ${b.places.length > 1 ? `<div class="chips" role="group" aria-label="${t('place')}"><button data-act="filt" data-f="place" data-v="all" aria-pressed="${F.place === 'all'}">${t('all')} ${t('places').toLowerCase()}</button>${b.places.map((p) => `<button data-act="filt" data-f="place" data-v="${p.id}" aria-pressed="${F.place === p.id}">${esc(p.name.split(',')[0])}, ${esc(p.district)}</button>`).join('')}</div>` : ''}
   ${!list.length ? `<p class="hint">${t('noMatters')}</p>` : ''}
@@ -989,24 +994,42 @@ SCR.ep = function () {
    Form VIII, Form V(C), the fertiliser sample record); Messages from the Department are not papers and stay in Messages. */
 const PKIND = { notice: 'notice', upnotice: 'notice', formvi: 'int', formviii: 'int', formvc: 'int', formj: 'int', formiii: 'order', formva: 'order', stopfail: 'order', order: 'order', receipt: 'receipt', seizure: 'receipt', report: 'report', outcome: 'report', insreport: 'report', formiv: 'receipt', formvb: 'receipt', formvii: 'report', followup: 'notice', courtnotice: 'notice', release: 'order' };
 const PKW = { notice: 'pkNotice', int: 'pkInt', order: 'pkOrder', receipt: 'pkReceipt', report: 'pkReport' };
-SCR.papers = function () {
-  const every = []; B().matters.forEach((m) => m.papers.forEach((p) => every.push({ p, m }))); every.sort((x, y) => day(y.p.date) - day(x.p.date));
-  const k = S.pkind || 'all'; const all = k === 'all' ? every : every.filter(({ p }) => PKIND[p.kind] === k);
-  const kinds = Object.keys(PKW).filter((x) => every.some(({ p }) => PKIND[p.kind] === x));
-  const chips = `<div class="chips" role="group" aria-label="${t('allPapers')}"><button data-act="pfilt" data-v="all" aria-pressed="${k === 'all'}">${t('all')} (${every.length})</button>${kinds.map((x) => `<button data-act="pfilt" data-v="${x}" aria-pressed="${k === x}">${t(PKW[x])} (${every.filter(({ p }) => PKIND[p.kind] === x).length})</button>`).join('')}</div>`;
-  const list = desk()
-    ? table([bi('Paper', 'कागदपत्र'), 'No.', bi('Date', 'तारीख'), t('verify')], all.map(({ p }) => `<tr data-act="openPaper" data-p="${p.id}"><td><button class="lnk" data-act="openPaper" data-p="${p.id}">${esc(p.form)}</button></td><td>${esc(p.no)}</td><td>${fd(p.date)}</td><td>${esc(p.ver)}</td></tr>`))
-    : all.map(({ p }) => `<button class="card" data-act="openPaper" data-p="${p.id}"><b>${esc(p.form)}</b><span class="hint">${esc(p.no)} · ${fd(p.date)} · ${t('verify')} ${esc(p.ver)}</span></button>`).join('');
-  return chrome(`<h2 id="h" tabindex="-1">${t('allPapers')}</h2><p class="hint">${t('papersHint')}</p>${every.length ? chips : ''}${all.length ? list : `<p class="hint">${every.length ? t('noPapersKind') : t('noMatters')}</p>`}`, { title: t('allPapers'), back: true, wide: true });
-};
-SCR.subs = function () {
-  const subs = []; B().matters.forEach((m) => { if (m.reply) subs.push([m.reply.at, `${bi('Reply to', 'उत्तर')} ${noticeNo(m)}`, m.reply.no || '—']); (m.additions || []).forEach((x) => subs.push([x.at, `${bi('Addition to the reply to', 'उत्तरातील भर')} ${noticeNo(m)}`, x.no])); if (m.contested) subs.push([m.contestAt, `${bi('Contest notice on', 'हरकतीची सूचना')} ${m.sampleNo}`, m.contestNo]); });
+/* SXD-33 (the owner, 2026-11-29): one section, two views. My matters opens "By matter" or "Notices and intimations": every
+   paper issued to the firm (filters by kind, SXD-27) and, under "Sent by you", what the firm sent (replies, additions,
+   contest notices, each with its receipt; the separate My submissions page is gone), with a search by number. */
+function sentItems() {
+  const out = []; const iso = (at) => (/^\d{4}-\d\d-\d\d/.test(at || '') ? at.slice(0, 10) : TODAY);
+  B().matters.forEach((m) => {
+    if (m.reply) out.push({ sent: true, m, at: m.reply.at, date: iso(m.reply.at), what: `${bi('Reply to', 'उत्तर')} ${noticeNo(m)}`, no: m.reply.no || '—' });
+    (m.additions || []).forEach((x) => out.push({ sent: true, m, at: x.at, date: iso(x.at), what: `${bi('Addition to the reply to', 'उत्तरातील भर')} ${noticeNo(m)}`, no: x.no }));
+    if (m.contested) out.push({ sent: true, m, at: m.contestAt, date: iso(m.contestAt), what: `${bi('Contest notice on', 'हरकतीची सूचना')} ${m.sampleNo}`, no: m.contestNo });
+  });
+  return out;
+}
+function papersBody() {
+  const issued = []; B().matters.forEach((m) => m.papers.forEach((p) => issued.push({ p, m, date: p.date })));
+  const sent = sentItems();
+  const k = S.pkind || 'all'; const q = (S.pq || '').trim().toLowerCase();
+  const kinds = Object.keys(PKW).filter((x) => issued.some(({ p }) => PKIND[p.kind] === x));
+  const count = (x) => issued.filter(({ p }) => PKIND[p.kind] === x).length;
+  let all = k === 'all' ? [...issued, ...sent] : k === 'sent' ? sent : issued.filter(({ p }) => PKIND[p.kind] === k);
+  if (q) all = all.filter((x) => [x.p ? x.p.no : x.no, x.p ? x.p.form : x.what, x.m.sampleNo, x.m.licNo, noticeNo(x.m)].some((v) => String(v || '').toLowerCase().includes(q)));
+  all.sort((x, y) => day(y.date) - day(x.date));
+  const chips = `<div class="chips" role="group" aria-label="${t('allPapers')}"><button data-act="pfilt" data-v="all" aria-pressed="${k === 'all'}">${t('all')} (${issued.length + sent.length})</button>${kinds.map((x) => `<button data-act="pfilt" data-v="${x}" aria-pressed="${k === x}">${t(PKW[x])} (${count(x)})</button>`).join('')}${sent.length ? `<button data-act="pfilt" data-v="sent" aria-pressed="${k === 'sent'}">${t('pkSent')} (${sent.length})</button>` : ''}</div>`;
+  const search = `<label class="f" for="psearch">${t('psearch')}</label><input class="t" id="psearch" type="search" inputmode="search" autocomplete="off" value="${esc(S.pq || '')}">`;
   const dl = `<button class="lnk" data-act="download">${bi('Download receipt', 'पावती डाउनलोड करा')}</button>`;
+  const open = (x) => `<button class="lnk" data-act="openMatter" data-m="${x.m.id}">${t('openMatterL')} ›</button>`;
   const list = desk()
-    ? table([bi('What', 'काय'), bi('Submitted', 'सादर'), t('receipt'), ''], subs.map(([at, w, no]) => `<tr><td>${esc(w)}</td><td>${esc(at)}</td><td>${esc(no)}</td><td>${dl}</td></tr>`))
-    : subs.map(([at, w, no]) => `<div class="card"><b>${esc(w)}</b><span class="hint">${t('subAt', { t: esc(at) })} · ${t('receipt')} ${esc(no)}</span><br>${dl}</div>`).join('');
-  return chrome(`<h2 id="h" tabindex="-1">${t('mySubs')}</h2>${subs.length ? list : `<p class="hint">${t('noSubs')}</p>`}`, { title: t('mySubs'), back: true, wide: true });
-};
+    ? table([bi('Paper', 'कागदपत्र'), 'No.', bi('Date', 'तारीख'), ''], all.map((x) => (x.p
+      ? `<tr data-act="openPaper" data-p="${x.p.id}"><td><button class="lnk" data-act="openPaper" data-p="${x.p.id}">${esc(x.p.form)}</button></td><td>${esc(x.p.no)}</td><td>${fd(x.p.date)}</td><td class="hint">${t('verify')} ${esc(x.p.ver)}</td></tr>`
+      : `<tr><td><span class="tag">${t('pkSent')}</span>${esc(x.what)}</td><td>${t('receipt')} ${esc(x.no)}</td><td>${esc(x.at)}</td><td>${open(x)} · ${dl}</td></tr>`)))
+    : all.map((x) => (x.p
+      ? `<button class="card" data-act="openPaper" data-p="${x.p.id}"><b>${esc(x.p.form)}</b><span class="hint">${esc(x.p.no)} · ${fd(x.p.date)} · ${t('verify')} ${esc(x.p.ver)}</span></button>`
+      : `<div class="card"><span class="tag">${t('pkSent')}</span><b>${esc(x.what)}</b><span class="hint">${t('subAt', { t: esc(x.at) })} · ${t('receipt')} ${esc(x.no)}</span><br>${open(x)} · ${dl}</div>`)).join('');
+  const empty = !(issued.length + sent.length) ? t('noMatters') : q ? t('noFound') : t('noPapersKind');
+  return `<p class="hint">${t('papersHint')}</p>${issued.length + sent.length ? chips + search : ''}${all.length ? list : `<p class="hint">${empty}</p>`}`;
+}
+SCR.papers = function () { S.mview = 'papers'; S.section = 'matters'; S.screen = 'matters'; return SCR.matters(); }; // the list's old address: now the view of My matters
 SCR.help = function () {
   const offs = [...new Set(B().matters.map((m) => m.off))].map((k) => OFF[k]);
   return chrome(`<h2 id="h" tabindex="-1">${t('help')}</h2>
@@ -1060,7 +1083,7 @@ const ACT = {
   pickBiz: () => { S.chosen = true; afterSignin(); },
   pickOther: () => { toast(bi('In the prototype only the first business is set up.', 'या नमुन्यात फक्त पहिला व्यवसाय तयार आहे.')); },
   openMatter: (b) => { S.section = 'matters'; go('matter', { mcur: b.dataset.m }); },
-  mattersOpen: () => nav('matters'),
+  mattersOpen: () => { S.mview = 'matter'; nav('matters'); }, // Home's counts of matters always open the list by matter (SXD-33)
   filt: (b) => { S.filt[b.dataset.f] = b.dataset.v; render(); },
   openPaper: (b) => { S.read[`p:${b.dataset.p}`] = true; go('paper', { pcur: b.dataset.p }); }, // SXD-30: an opened paper is read in Updates
   checkPaper: () => toast(bi('Opens the public check of the verification number (simulated).', 'पडताळणी क्रमांकाची सार्वजनिक तपासणी उघडते (नमुना).')),
@@ -1122,6 +1145,7 @@ function afterSignin() {
 }
 
 ACT.pfilt = (b) => { S.pkind = b.dataset.v; render(); };
+ACT.mview = (b) => { S.mview = b.dataset.v; S.pkind = 'all'; S.pq = ''; render(); };
 
 /* ---------------- Events on the officer side (prototype controls) ---------------- */
 const EVENTS = [
@@ -1139,6 +1163,7 @@ function bindInputs() {
   document.querySelectorAll('[data-d]').forEach((el) => el.addEventListener('change', () => { const d = dr(); const a = d.a[el.dataset.d] || (d.a[el.dataset.d] = {}); a.by = el.value; d.saved = stamp(); render(); }));
   const ct = $('contestText'); if (ct) ct.addEventListener('input', () => { S.contestText = ct.value; });
   const an = $('addNote'); if (an) an.addEventListener('input', () => { S.add.note = an.value; });
+  const ps = $('psearch'); if (ps) ps.addEventListener('input', () => { S.pq = ps.value; const at = ps.selectionStart; render(); const n = $('psearch'); if (n) { n.focus(); n.setSelectionRange(at, at); } });
   const iv = $('idv'); if (iv) iv.addEventListener('input', () => { S.idv = iv.value; });
   const cv = $('codev'); if (cv) cv.addEventListener('input', () => { S.codev = cv.value; });
 }
