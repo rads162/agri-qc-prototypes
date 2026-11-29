@@ -240,7 +240,7 @@ html.simple .bar { display:none !important; }
         <tr><td>No interim suspension</td><td>RMD-16, RMQ-14</td></tr>
         <tr><td>One variety, or until a condition: kept, marked proposed</td><td>RMD-26, RMQ-15</td></tr>
         <tr><td>No correction of a wrong order</td><td>RMD-30, RMQ-16</td></tr>
-        <tr><td>No appeal route printed on the order</td><td>RMQ-12</td></tr>
+        <tr><td>An appeal is decided with no hearing step, the order in force meanwhile</td><td>RMD-88, RMQ-19</td></tr>
         <tr><td>Order wording: the prescribed form is not supplied</td><td>Department</td></tr>
       </table>
     </aside>
@@ -435,7 +435,7 @@ const SCREENS = {
     const rows = S.empty ? [] : S.D.orders.slice().reverse();
     return { id:'D-04', title:'Orders and suspensions', refs:'F1 · RMD-26, RMD-28', html:`
       <h2>Orders and suspensions</h2><p class="sub">Your orders. A suspension until a date ends by itself; one until a condition ends when you lift it, after the inspector's check (RMD-28).</p>
-      ${list(['Order', 'Firm', 'Taluka', 'Status', 'Issued', 'Needs you'], rows.map((o) => ({ go:`order:${o.no}`, cells:[`DSAO-PUNE/2026/${esc(o.no)}`, esc(o.firm), esc(o.taluka), esc(o.status), esc(o.date), o.open && o.kind === 'cond' && o.checked ? '<span class="tag solid">Lift suspension</span>' : ''] })), { empty:'No orders yet.' })}` };
+      ${list(['Order', 'Firm', 'Taluka', 'Status', 'Issued', 'Needs you'], rows.map((o) => ({ go:`order:${o.no}`, cells:[`DSAO-PUNE/2026/${esc(o.no)}`, esc(o.firm), esc(o.taluka), esc(o.status) + (o.appeal ? ' <span class="tag">Appealed</span>' : ''), esc(o.date), o.open && o.kind === 'cond' && o.checked ? '<span class="tag solid">Lift suspension</span>' : ''] })), { empty:'No orders yet.' })}` };
   },
   order(no) {
     const o = S.D.orders.find((x) => x.no === no);
@@ -453,8 +453,8 @@ const SCREENS = {
     return { id:'D-05', title:`Order ${o.no}`, refs:'F1 · RMD-20, RMD-26 to RMD-28', html:`
       <h2>Order DSAO-PUNE/2026/${esc(o.no)}</h2><p class="sub">${esc(o.firm)} · ${esc(o.taluka)} · issued ${esc(o.date)} <span class="tag">Issued · never changed</span></p>
       <div class="doc"><div class="hd">ORDER (SIMULATED)</div><p class="ghost" style="margin-top:0">The prescribed form of the order is not supplied (Department); this box shows what it carries.</p>
-        <div class="kv"><span>Licence</span><span>${esc(o.lic)}</span><span>Decision</span><span>${esc(o.status)}</span><span>Takes effect</span><span>${esc(o.date)}, the date of the order (RMD-27)</span><span>Reasons</span><span>${esc(o.reasons)}</span><span>Appeal</span><span class="ghost">Not printed: the appeal route is not yet known (RMQ-12)</span><span>By</span><span>DSAO, Pune (sample post), with the act's own button</span></div></div>
-      <p class="sub">The seller sees it in the seller portal${S.sms ? ' and got an SMS' : ' (SMS waits on the gateway)'}; the referring inspector sees it on the case.</p>${end}` };
+        <div class="kv"><span>Licence</span><span>${esc(o.lic)}</span><span>Decision</span><span>${esc(o.status)}</span><span>Takes effect</span><span>${esc(o.date)}, the date of the order (RMD-27)</span><span>Reasons</span><span>${esc(o.reasons)}</span><span>Appeal</span><span>${esc(dsaoAppealText())}</span><span>By</span><span>DSAO, Pune (sample post), with the act's own button</span></div></div>
+      <p class="sub">The seller sees it in the seller portal${S.sms ? ' and got an SMS' : ' (SMS waits on the gateway)'}; the referring inspector sees it on the case.</p>${dsaoAppealPanel(o)}${end}` };
   },
   divs() {
     const rows = S.empty ? S.D.divisions.filter((d) => d.status !== 'waiting') : S.D.divisions;
@@ -725,7 +725,7 @@ function render() {
       : dq ? [['home', 'Home', ''], ['srefs', 'Licences', 'refs'], ['dash', 'State', ''], ['sppl', 'Officers', 'ofc'], ['more', 'More', '']]
       : [['home', 'Home', ''], ['refs', 'Referrals', 'refs'], ['dash', 'District', ''], ['ann', 'Announce', ''], ['more', 'More', '']];
     const inBar = q ? ['mfg', 'ann'] : jj ? ['jcons', 'ann'] : dq ? ['srefs', 'sppl'] : ['refs', 'ann'];
-    const moreN = q ? w.grades + w.forum : jj ? w.ref + w.tgt + w.late : dq ? w.cfg + w.tgt + w.late + w.legal : w.divs + w.lift + w.late;
+    const moreN = q ? w.grades + w.forum : jj ? w.ref + w.tgt + w.late + (w.app || 0) : dq ? w.cfg + w.tgt + w.late + w.legal : w.divs + w.lift + w.late;
     fr.innerHTML = `<div class="phone"><div class="ptop">${isTop ? '' : '<button type="button" class="topbtn" data-act="back" aria-label="Back">‹ Back</button>'}<span class="grow">${esc(sc.title)}</span><button type="button" class="topbtn" data-go="alerts" aria-label="Alerts">Alerts${alerts ? ` ${alerts}` : ''}</button></div>
       <main class="pmain">${sc.html}</main>
       <nav class="bbar" aria-label="Main">${bb.map(([r, t, n]) => `<button type="button" ${r === 'more' ? 'data-act="more"' : `data-go="${r}"`} class="${(r === 'more' ? S.sheet : navOn(r)) ? 'on' : ''}">${esc(t)}${n && w[n] ? `<i class="badge">${w[n]}</i>` : ''}${r === 'more' && moreN ? `<i class="badge">${moreN}</i>` : ''}</button>`).join('')}</nav>
@@ -737,7 +737,7 @@ function render() {
   S.err = '';
 }
 function navOn(r) {
-  const map = { ref:'refs', order:'orders', div:'divs', taluka:'insp', who:'insp', unit:'mfg', fcase:'forum', fnew:'forum', jcon:'jcons', jre:'jref', sref:'srefs', sorder:'sorders', scfg:'scfgs', sofc:'sppl', sdiv:'dash' };
+  const map = { ref:'refs', order:'orders', div:'divs', taluka:'insp', who:'insp', unit:'mfg', fcase:'forum', fnew:'forum', jcon:'jcons', jre:'jref', japp:'japps', sref:'srefs', sorder:'sorders', scfg:'scfgs', sofc:'sppl', sdiv:'dash' };
   return S.route === r || map[S.route] === r;
 }
 
@@ -818,7 +818,7 @@ function act(a, t, e) {
     const status = d.out === 'cancel' ? (d.scope === 'variety' ? `Variety ${d.variety} cancelled` : 'Cancelled') : `${d.scope === 'variety' ? `Variety ${d.variety}` : 'Licence'} suspended until ${d.kind === 'date' ? fmt(d.date) : d.cond}`;
     S.D.orders.push({ no, firm:r.firm, taluka:r.taluka, lic:r.lic, out:d.out, kind:d.kind, cond:d.cond, end:fmt(d.date), scope:d.scope, variety:d.variety, date:TODAY, reasons:d.reasons, status, met:'', checked:'', open:d.out === 'suspend' });
     r.status = 'decided'; r.orderNo = no; r.outcome = `Order ${no} issued: ${status}`;
-    log(`Order DSAO-PUNE/2026/${no} issued (hash fixed): ${status}; takes effect ${TODAY}; seller told in the seller portal${S.sms ? ' and by SMS' : ''}; ${r.inspector} told; nothing written back to e-Parwana (DQ-12)`);
+    log(`Order DSAO-PUNE/2026/${no} issued (hash fixed): ${status}; takes effect ${TODAY}; names the DJDA, Pune division as the appeal authority; seller told in the seller portal${S.sms ? ' and by SMS' : ''}; ${r.inspector} told; nothing written back to e-Parwana (DQ-12)`);
     toast(`Order ${no} issued.`); go('order', no); return;
   }
   if (a === 'route-dqc') { const r = S.D.referrals.find((x) => x.id === t.dataset.id); r.status = 'routed'; S.D.referrals.push(Object.assign(JSON.parse(JSON.stringify(r)), { id:`${r.id}Q`, dqc:true, status:'waiting', received:`${TODAY} (sent on by the DSAO, Pune)` })); S.D.salerts.unshift([`State-level referral sent on by the DSAO, Pune: ${r.firm}`, 'srefs']); log(`${r.firm}: referral sent to the Director QC (State-level licence); it arrives in the Director QC's "Waiting on you"`); toast('Sent to the Director QC.'); go('refs', null); return; }
@@ -1650,6 +1650,131 @@ function renderControls() {
 }
 const QJUMP = [['home', 'Q-01 Home: Due for you'], ['mfg', 'Q-02 Manufacturers due'], ['unit:M5', 'Q-03 An overdue unit'], ['grades', 'Q-04 Sampling by company and grade'], ['forum', 'Q-05 Consumer-forum register'], ['fcase:C1', 'Q-06 A case with a hearing soon'], ['inspect', 'Q-07 Inspect'], ['alerts', 'Q-08 Alerts'], ['dash', 'D-18 Dashboard (shared)'], ['people', 'D-19 Inspectors in your area (shared)'], ['who:A.O.(TAO) Baramati', 'D-11 An inspector\'s items (shared)'], ['ann', 'D-16 Announcements (shared)'], ['refs', 'A DSAO screen (refused)']];
 const DJUMP = [['home', 'D-01 Home'], ['refs', 'D-02 Licence referrals'], ['ref:R1', 'D-03 Referral (Patil Traders)'], ['ref:R5', 'D-03 State-level licence (exception)'], ['orders', 'D-04 Orders and suspensions'], ['order:0139', 'D-05 Order with condition met'], ['divs', 'D-06 Shop divisions'], ['div:Baramati', 'D-07 Division to approve'], ['late', 'D-08 Late steps'], ['insp', 'D-09 Inspections'], ['who:A.O.(TAO) Baramati', 'D-11 An inspector\'s items'], ['samp', 'D-12 Sampling watch'], ['court', 'D-13 Court cases'], ['seized', 'D-14 Seized stock'], ['intel', 'D-15 Intelligence sent'], ['ann', 'D-16 Announcements'], ['dash', 'D-18 Dashboard'], ['people', 'D-19 Inspectors in your area'], ['inspect', 'D-20 Inspect'], ['alerts', 'D-21 Alerts']];
+/* ---------- the DJDA: appeals against the DSAO's licensing order, screens J-13 and J-14 (H15, journey J-J9; RMD-87, RMD-88, RMD-90) ---------- */
+const AP_REF = {
+  AP1:{ inspection:'08 Oct 2026 by A.O.(PS) Indapur: point 15, records of the last three years not preserved', notice:'Notice issued 08 Oct 2026; reply within 8 days', reply:'Reply 15 Oct 2026: "Records were damaged in the July flood; the rest will be produced."', verify:'Not complied: no records produced at the second visit (30 Oct 2026)' },
+  AP2:{ inspection:'01 Oct 2026 by A.O. Satara 1 (sample): point 19, seed sold loose from broken packages', notice:'Notice issued 01 Oct 2026; reply within 8 days', reply:'Reply 08 Oct 2026: "Loose sale has stopped."', verify:'Not complied: loose sale found again on 15 Oct 2026' },
+  AP3:{ inspection:'12 Jun 2026 by A.O. Kolhapur 2 (sample): point 9, stock did not tally with the register', notice:'Notice issued 12 Jun 2026; reply within 8 days', reply:'No reply within the period', verify:'Not complied (the period ran out)' },
+  AP4:{ inspection:'20 Oct 2026 by A.O.(TAO) Baramati: point 20, monthly report not submitted', notice:'Notice issued 20 Oct 2026; reply within 8 days', reply:'Reply 27 Oct 2026: "Reports will be sent."', verify:'Not complied: no report received by 10 Nov 2026' },
+};
+function appsFresh() {
+  return [
+    { id:'AP1', order:'0144', orderNo:'DSAO-PUNE/2026/0144', firm:'Balaji Krishi', place:'Indapur, Pune', district:'Pune', lic:'PUN/SEED/2021/0122', input:'Seeds', orderDate:'14 Nov 2026', orderStatus:'Cancelled', orderReasons:'Records of three years not preserved (point 15), found three times.', appealed:'20 Nov 2026', periodEnd:'13 Jan 2027', within:true, grounds:'The records were damaged in the July 2026 flood (sample); the records of 2025-26 have been rebuilt from the purchase bills. Asks for a suspension until the records are produced, in place of the cancellation.', docs:['Panchnama of the flood damage (sample).pdf', 'Rebuilt register 2025-26 (sample).pdf'], due:'20 Dec 2026', status:'waiting' },
+    { id:'AP2', orderNo:'DSAO-SATARA/2026/0088', firm:'Krishna Agro (sample)', place:'Wai, Satara', district:'Satara', lic:'SAT/SEED/2023/0217 (sample)', input:'Seeds', orderDate:'20 Oct 2026', orderStatus:'Licence suspended until 31 Dec 2026', orderReasons:'Seed sold loose from broken packages (point 19), found at two visits.', appealed:'27 Oct 2026', periodEnd:'19 Dec 2026', within:true, grounds:'The loose seed was a farmer\'s returned bag kept aside for return to the company, not for sale (sample). Asks that the order be set aside.', docs:['The company\'s return note (sample).pdf'], due:'26 Nov 2026', status:'waiting' },
+    { id:'AP3', orderNo:'DSAO-KOLHAPUR/2026/0031', firm:'Shree Krushi Seva (sample)', place:'Shirol, Kolhapur', district:'Kolhapur', lic:'KOP/SEED/2020/0098 (sample)', input:'Seeds', orderDate:'05 Aug 2026', orderStatus:'Cancelled', orderReasons:'Stock did not tally with the register (point 9), found three times.', appealed:'21 Nov 2026', periodEnd:'04 Oct 2026', within:false, grounds:'The proprietor was in hospital when the order came (sample). Asks for a suspension instead of the cancellation.', docs:['Discharge summary (sample).pdf'], due:'21 Dec 2026', status:'waiting' },
+  ];
+}
+function apInit(d) {
+  d.apps = appsFresh(); d.nextApp = 1;
+  const o = (d.orders || []).find((x) => x.no === '0144'); if (o) o.appeal = 'AP1';
+  if (d.jalerts) d.jalerts.unshift(['Appeal against a DSAO\'s order, due soon: Krishna Agro (AP2)', 'japp:AP2']);
+  return d;
+}
+const freshAP = fresh;
+fresh = function () { return apInit(freshAP()); };
+apInit(S.D);
+const jdueAP = jdue;
+jdue = function () { const w = jdueAP(); w.app = S.empty ? 0 : (S.D.apps || []).filter((a) => a.status === 'waiting').length; return w; };
+MENU_DJDA[1][1].splice(2, 0, ['japps', 'Licensing appeals', 'app']);
+['japps', 'japp'].forEach((r) => DJDA_ONLY.add(r)); TOP.add('japps');
+const AP_OUT = { upheld:'Upheld', modified:'Modified', setaside:'Set aside' };
+const apState = (a) => (a.status === 'waiting' ? '<span class="tag solid">To decide</span>' : `<span class="tag">${AP_OUT[a.status]}</span>`);
+const apPeriod = (a) => (a.within ? `Within the period (to ${esc(a.periodEnd)})` : `<span class="tag solid">After the period</span> (it ended ${esc(a.periodEnd)})`);
+const jhomeAP = SCREENS.jhome;
+SCREENS.jhome = () => {
+  const s = jhomeAP(), n = jdue().app;
+  if (!n) return s;
+  const btn = `<button type="button" data-go="japps"><b>${n}</b><span>Appeals against a DSAO's order to decide</span></button>`;
+  if (s.html.includes('Nothing waits on you')) s.html = s.html.replace(/<div class="msg ok">Nothing waits on you\.<\/div>/, `<div class="wait">${btn}</div>`);
+  else s.html = s.html.replace('<span>Referee appeals to decide</span></button>', `$&${btn}`);
+  return s;
+};
+SCREENS.japps = () => {
+  const rows = S.empty ? [] : S.D.apps.slice().sort((a, b) => (a.status === 'waiting' ? 0 : 1) - (b.status === 'waiting' ? 0 : 1) || (jdaysLeft(a) ?? 99) - (jdaysLeft(b) ?? 99));
+  return { id:'J-13', title:'Licensing appeals', refs:'H15 · J-J9 · RMD-87, RMD-88', html:`
+    <h2>Appeals against a DSAO's licensing order</h2><p class="sub">A seller of the division appeals against a DSAO's order suspending or cancelling a district licence; you decide it (the owner's matrix, version 3). If your decision is not accepted, the seller goes to court.</p>
+    ${list(['Order appealed', 'Seller', 'District', 'The order', 'Appealed', 'Period', 'Decide by (30 days, customised)', 'State'], rows.map((a) => ({ go:`japp:${a.id}`, cells:[esc(a.orderNo), esc(a.firm), esc(a.district), esc(a.orderStatus), esc(a.appealed), apPeriod(a), a.status === 'waiting' ? `${esc(a.due)} ${jdueTag(a)}` : '—', apState(a)] })), { empty:'No appeals.' })}
+    <p class="hint">For seeds the appeal lies within sixty days from the date of the order, with a fee of fifty rupees, and the decision is final (Seeds (Control) Order 1983 cl.16). An appeal after the period is flagged, never refused. The DSAO's order stays in force while the appeal waits, and there is no hearing step: both are for the Department (RMQ-19).</p>` };
+};
+SCREENS.japp = (id) => {
+  const a = S.D.apps.find((x) => x.id === id); if (!a) return SCREENS.japps();
+  if (S.Q.ap !== id) S.Q = { ap:id, out:'', text:'', mkind:'', mend:'', mcond:'', mscope:'whole', mvar:'' };
+  const r = AP_REF[a.id] || {};
+  const file = `
+    <details class="sec" open><summary>The DSAO's order</summary><div><b>${esc(a.orderNo)}</b> of ${esc(a.orderDate)}: ${esc(a.orderStatus)}.<br>Reasons: ${esc(a.orderReasons)} <button type="button" class="lnk" data-act="doc">Open the order</button><br><span class="ghost">In force while the appeal waits (RMD-88).</span></div></details>
+    <details class="sec" open><summary>The referral behind it</summary><div><ul class="steps"><li>Inspection: ${esc(r.inspection)}</li><li>${esc(r.notice)}</li><li>${esc(r.reply)}</li><li>The inspector's verification: ${esc(r.verify)}</li></ul><button type="button" class="lnk" data-act="doc">Open the inspection and the notice</button></div></details>
+    <details class="sec" open><summary>The seller's appeal</summary><div>Filed ${esc(a.appealed)} in the seller portal · ${apPeriod(a)}<br>Grounds: ${esc(a.grounds)}<br>Documents: ${a.docs.map((d) => `${esc(d)} <button type="button" class="lnk" data-act="doc">Open</button>`).join(' · ')}<br><span class="ghost">How the fee of fifty rupees is paid is the Department's to say.</span></div></details>
+    <details class="sec" open><summary>Time</summary><div>${a.status === 'waiting' ? `Decide by ${esc(a.due)} ${jdueTag(a)}: 30 days from the appeal, a portal service level marked customised (FD-08), not set by the Order.` : `Decided ${esc(a.when)}.`}</div></details>`;
+  let side;
+  if (a.status !== 'waiting') {
+    side = `<div class="msg ok">${AP_OUT[a.status]} on ${esc(a.when)}.</div>
+      <div class="doc"><div class="hd">APPELLATE ORDER (SIMULATED)</div><p class="ghost" style="margin-top:0">The wording of the order is the Department's (no form supplied).</p>
+      <div class="kv"><span>Order</span><span>${esc(a.decNo)}</span><span>Appeal against</span><span>${esc(a.orderNo)} of ${esc(a.orderDate)}</span><span>Decision</span><span>${AP_OUT[a.status]}${a.status === 'modified' ? `: ${esc(a.terms)}` : ''}</span><span>Licence now</span><span>${esc(a.licNow)}</span><span>Reasons</span><span>${esc(a.reasons)}</span><span>Final</span><span>For seeds the decision is final (Order cl.16); the seller may go to court (the owner's matrix)</span><span>By</span><span>DJDA, Pune division (sample post), with the act's own button</span></div></div>
+      <p class="sub">Fixed (never changed). The DSAO's order is not edited: this order changes the licence from ${esc(a.when)}. The seller, the DSAO of ${esc(a.district)} and the inspector are told.</p>`;
+  } else {
+    const o = (v, t, s) => `<label class="opt ${S.Q.out === v ? 'on' : ''}"><input type="radio" name="japp" value="${v}" data-bind="q.out" ${S.Q.out === v ? 'checked' : ''}><span><b>${t}</b><span>${s}</span></span></label>`;
+    const sel = (b, opts) => `<select class="t" data-bind="q.${b}">${opts.map(([v, t]) => `<option value="${v}" ${S.Q[b] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+    const terms = S.Q.out !== 'modify' ? '' : `<label class="f">The order becomes</label>${sel('mkind', [['', 'Choose'], ['date', 'Suspended until a date'], ['cond', 'Suspended until a condition is met'], ['cancel', 'Cancelled']])}
+      ${S.Q.mkind === 'date' ? `<label class="f">Until</label><input class="t" type="date" data-bind="q.mend" value="${esc(S.Q.mend)}">` : ''}
+      ${S.Q.mkind === 'cond' ? `<label class="f">Until (the condition)</label><input class="t" data-bind="q.mcond" value="${esc(S.Q.mcond)}" placeholder="for example, the records are produced">` : ''}
+      <label class="f">For</label>${sel('mscope', [['whole', 'The whole licence'], ['variety', 'One variety']])}
+      ${S.Q.mscope === 'variety' ? `<label class="f">Variety</label><input class="t" data-bind="q.mvar" value="${esc(S.Q.mvar)}">` : ''}
+      ${apSame() ? '<div class="msg note">That is the DSAO\'s order as it stands: choose Uphold instead.</div>' : ''}`;
+    side = `${o('uphold', 'Uphold', 'The DSAO\'s order stands')}${o('modify', 'Modify', 'For example cancel becomes suspend, a shorter suspension, one variety instead of the whole licence')}${o('setaside', 'Set aside', 'The licence is in force again from today')}
+      ${terms}
+      ${S.Q.out ? `<label class="f">Reasons (required)</label><textarea class="t" data-bind="q.text">${esc(S.Q.text)}</textarea>` : ''}
+      ${S.err ? `<div class="msg err">${esc(S.err)}</div>` : ''}
+      <button type="button" class="btn main full" id="j-app-btn" data-act="j-app" data-id="${a.id}" ${apOk() ? '' : 'disabled'}>${esc(({ uphold:'Uphold the order', modify:'Modify the order', setaside:'Set aside the order' })[S.Q.out] || 'Choose an outcome')}</button>
+      <p class="hint">Pressing it takes the act at once: a new order on your post, dated today and never changed; no confirm step (UXD-146).</p>`;
+  }
+  return { id:'J-14', title:`Appeal · ${a.id}`, refs:'H15 · J-J9 · RMD-88', html:`
+    <h2>${esc(a.firm)}</h2><p class="sub">${esc(a.place)} · ${esc(a.lic)} · ${esc(a.input)} · appeal against ${esc(a.orderNo)}</p>
+    <div class="two"><div>${file}</div><div class="sticky"><h3 style="margin-top:0">Your decision</h3>${side}</div></div>` };
+};
+function apSame() { const q = S.Q, a = (S.D.apps || []).find((x) => x.id === q.ap); return !!(a && q.out === 'modify' && q.mkind === 'cancel' && q.mscope !== 'variety' && a.orderStatus === 'Cancelled'); }
+function apOk() {
+  const q = S.Q; if (!q.out || !(q.text || '').trim()) return false;
+  if (q.out !== 'modify') return true;
+  if (apSame()) return false;
+  return !!(q.mkind && (q.mkind !== 'date' || q.mend) && (q.mkind !== 'cond' || (q.mcond || '').trim()) && (q.mscope !== 'variety' || (q.mvar || '').trim()));
+}
+function dsaoAppealText() { return 'To the DJDA, Pune division (the owner\'s matrix), within sixty days from the date of the order (Seeds (Control) Order 1983 cl.16); the notification of the appellate authority is the Department\'s (DQ-09)'; }
+function dsaoAppealPanel(o) {
+  const a = o.appeal && (S.D.apps || []).find((x) => x.id === o.appeal); if (!a) return '';
+  return a.status === 'waiting' ? `<div class="msg note">Appealed to the DJDA, Pune division on ${esc(a.appealed)}. This order stays in force while the appeal waits (RMD-88).</div>`
+    : `<div class="msg ok">Appeal decided by the DJDA on ${esc(a.when)}: ${AP_OUT[a.status]}. Licence now: ${esc(a.licNow)} (order ${esc(a.decNo)}). This order is not changed.</div>`;
+}
+const qactCommitAP = qactCommit;
+qactCommit = function (a, t) {
+  if (a === 'j-app') {
+    const ap = S.D.apps.find((x) => x.id === t.dataset.id); if (!apOk()) return true;
+    const q = S.Q, decNo = `DJDA-PUNE/2026/A-${String(S.D.nextApp++).padStart(3, '0')}`;
+    ap.status = ({ uphold:'upheld', modify:'modified', setaside:'setaside' })[q.out]; ap.when = TODAY; ap.reasons = q.text.trim(); ap.decNo = decNo;
+    if (ap.status === 'modified') ap.terms = `${q.mscope === 'variety' ? `Variety ${q.mvar.trim()}` : 'Licence'} ${q.mkind === 'cancel' ? 'cancelled' : `suspended until ${q.mkind === 'date' ? fmt(q.mend) : q.mcond.trim()}`}`;
+    ap.licNow = ap.status === 'upheld' ? `${ap.orderStatus} (the DSAO's order stands)` : ap.status === 'setaside' ? `In force again from ${TODAY}` : `${ap.terms}, from ${TODAY}`;
+    log(`Appeal ${ap.id}: ${AP_OUT[ap.status].toLowerCase()} by the DJDA; order ${decNo} issued (hash fixed); the DSAO's order ${ap.orderNo} not changed; licence now: ${ap.licNow}; the seller, the DSAO of ${ap.district} and the inspector told; for seeds final (Order cl.16)`);
+    S.Q = {}; toast(`${AP_OUT[ap.status]}. Order ${decNo} issued.`); render(); return true;
+  }
+  return qactCommitAP(a, t);
+};
+const qButtonsAP = qButtons;
+qButtons = function () { qButtonsAP(); const b = document.getElementById('j-app-btn'); if (b) b.disabled = !apOk(); };
+const fireEventAP = fireEvent;
+fireEvent = function (ev) {
+  if (ev === 'j-appeal') {
+    const D = S.D, o = D.orders.find((x) => x.no === '0146');
+    if (!o || o.appeal) { log('Laxmi Agro has already appealed order 0146'); render(); return; }
+    D.apps.push({ id:'AP4', order:'0146', orderNo:'DSAO-PUNE/2026/0146', firm:o.firm, place:`${o.taluka}, Pune`, district:'Pune', lic:o.lic, input:'Seeds', orderDate:o.date, orderStatus:o.status, orderReasons:o.reasons, appealed:TODAY, periodEnd:'16 Jan 2027', within:true, grounds:'The monthly reports were sent by post (sample); copies of the postal receipts are attached. Asks that the suspension be set aside.', docs:['Postal receipts (sample).pdf'], due:'23 Dec 2026', status:'waiting' });
+    o.appeal = 'AP4'; D.jalerts.unshift(['Appeal against a DSAO\'s order: Laxmi Agro (AP4)', 'japp:AP4']);
+    log('Seller (seller portal): Laxmi Agro appeals order DSAO-PUNE/2026/0146 to the DJDA, Pune division, within the period; the DSAO and the inspector see it; the order stays in force'); render(); return;
+  }
+  return fireEventAP(ev);
+};
+(() => { const g = document.querySelector('[data-ev="reset"]'); if (g) g.insertAdjacentHTML('beforebegin', '<button type="button" class="sc" data-appeal-ev data-ev="j-appeal">Seller appeals order 0146 to the DJDA (seller portal)</button>'); })();
+const renderControlsAP = renderControls;
+renderControls = function () { renderControlsAP(); document.querySelectorAll('[data-appeal-ev]').forEach((el) => { el.style.display = S.role === 'DSAO' || S.role === 'DJDA' ? '' : 'none'; }); };
+JJUMP.splice(5, 0, ['japps', 'J-13 Licensing appeals'], ['japp:AP1', 'J-14 Appeal against a cancellation'], ['japp:AP3', 'J-14 Appeal after the period']);
+
 /* RMD-60: without the controls there is no Layout switch, so the layout follows the screen, also when the
    window is resized (the phone layout at 820 px wide or less, RMD-56) */
 if (document.documentElement.classList.contains('simple') && window.matchMedia) {
