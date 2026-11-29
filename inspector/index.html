@@ -824,7 +824,8 @@ const FIRMS = [
   { id: 'F1', name: 'Shree Krishi Seva Kendra', village: 'Malegaon', area: 'BAR', lic: 'LIC/PUN/0101', st: 'Valid', last: '12 Aug 2026 · No contravention', other: 'No' },
   { id: 'F2', name: 'Krishi Sahayak Agro', village: 'Baramati', area: 'BAR', lic: 'LIC/PUN/0102', st: 'Expiring', last: 'Never inspected', other: 'No' },
   { id: 'F3', name: 'Patil Traders', village: 'Baramati', area: 'BAR', lic: 'LIC/PUN/0103', st: 'Valid', last: '02 Oct 2026 · Contravention', other: 'Yes: flying squad FS/2026/03 on 02 Oct 2026' },
-  { id: 'F4', name: 'Patil Agro Centre', village: 'Supe', area: 'BAR', lic: 'LIC/PUN/0104', st: 'Suspended', last: '15 Jul 2026 · No contravention', other: 'No' },
+  { id: 'F4', name: 'Patil Agro Centre', village: 'Supe', area: 'BAR', lic: 'LIC/PUN/0104', st: 'Valid', last: '08 Nov 2026 · Contravention', other: 'No' },
+  { id: 'F9', name: 'Gajanan Krushi Kendra', village: 'Morgaon', area: 'BAR', lic: 'LIC/PUN/0105', st: 'Suspended', last: '18 Sep 2026 · Contravention', other: 'No' },   // UXD-264: the suspended-licence example (was F4)
   { id: 'F5', name: 'Indapur Agro Services', village: 'Indapur', area: 'IND', lic: 'LIC/PUN/0201', st: 'Valid', last: '20 Sep 2026 · No contravention', other: 'No' },
   { id: 'F6', name: 'Sai Fertilisers', village: 'Bhigwan', area: 'IND', lic: 'LIC/PUN/0202', st: 'Expired', last: 'Never inspected', other: 'No' },
   { id: 'F7', name: 'Daund Krishi Bhandar', village: 'Daund', area: 'DAU', lic: 'LIC/PUN/0301', st: 'Valid', last: '01 Sep 2026 · No contravention', other: 'No' },
@@ -1016,7 +1017,7 @@ PLACES.mywork = (sup) => {
     ${secHtml('Action on Notice replies', figBtn('n_verify', 'Pending verification') + figBtn('n_notcomplied', 'Not complied: action due'))}
     ${secHtml('Legal action on failed samples', figBtn('f_file', 'Court cases to be filed'))}`;
   const own = sup ? '<p class="hint">Your own inspections only; no targets (UXD-27, UXD-28).</p>' : '';
-  return `<h2 id="h" tabindex="-1">My work</h2>${sup ? '' : '<p class="hint"><button class="lnk" data-act="nav" data-place="dash">View full dashboard</button></p>'}
+  return `<h2 id="h" tabindex="-1">My work</h2><p class="hint"></p>
     ${secHtml('Inspections to complete', figBtn('c_notice', 'Notice not issued') + figBtn('c_sample', 'Sample to draw') + figBtn('c_form', 'Sample form unfinished'))}${own}${done}
     <i data-mwend></i>`;
 };
@@ -1109,8 +1110,10 @@ const FIRM_DETAIL = {
     prem: [['Sale point', 'Station Road, Baramati', 'BAR'], ['Godown attached to the sale point', 'MIDC Plot 12, Baramati', 'BAR'], ['Godown attached to the sale point', 'Bhigwan', 'IND']],
     prod: [['Urea 46% N', 'Source: XYZ Fertilisers Ltd', 'expired 30 Sep 2026', 'Source licence expired'], ['DAP 18:46:0', 'Source: own manufacture', 'valid to 31 Mar 2028', ''], ['Potash 60%', 'Source: PQR Chemicals', 'expires 30 Nov 2026', 'Source licence expiring']],
     hist: [['02 Oct 2026', 'Inspection', 'Contravention'], ['28 Oct 2026', 'Notice N/2026/0131', 'Reply not received (not complied)'], ['18 Oct 2026', 'Stop order SO/2026/0012', 'In force, day 20 of 30']] },
-  F4: { kind: 'Seed retail dealer', lic: [['Seed retail dealer', 'LIC/PUN/0104', '01 Apr 2022', '31 Mar 2027', 'Suspended', 'District Superintending Agriculture Officer, Pune', '']],
-    prem: [['Sale point', 'Market Yard, Supe', 'BAR']], prod: null, hist: [['15 Jul 2026', 'Inspection', 'No contravention']] },
+  F4: { kind: 'Seed retail dealer', lic: [['Seed retail dealer', 'LIC/PUN/0104', '01 Apr 2022', '31 Mar 2027', 'Valid', 'District Superintending Agriculture Officer, Pune', '']],
+    prem: [['Sale point', 'Market Yard, Supe', 'BAR']], prod: null, hist: [['08 Nov 2026', 'Inspection', 'Contravention: notice N/2026/0101'], ['15 Jul 2026', 'Inspection', 'No contravention']] },
+  F9: { kind: 'Seed retail dealer', lic: [['Seed retail dealer', 'LIC/PUN/0105', '01 Apr 2022', '31 Mar 2027', 'Suspended', 'District Superintending Agriculture Officer, Pune', '']],
+    prem: [['Sale point', 'Bus Stand Road, Morgaon', 'BAR']], prod: null, hist: [['18 Sep 2026', 'Inspection', 'Contravention: referred; licence suspended for 1 month']] },
 };
 const detail = (id) => FIRM_DETAIL[id] || (() => { let f; try { f = firm(id) || anyFirm(id); } catch (e) { f = null; } f = f || {}; return { kind: 'Retail dealer', lic: [], prem: [['Sale point', f.village || '', f.area || '']], prod: null, hist: [] }; })();   // UXD-253 walk: a shop not on the licence list has no firm() entry
 const openFor = (id) => Object.keys(REPORT_DEFS).filter((k) => !['n_awaited', 'n_complied', 'l_atlab', 'e_stop', 't_pending', 't_overdue', 'r_due', 'r_overdue'].includes(k))
@@ -1336,8 +1339,8 @@ function pointHtml(p, j) {
   return `<div style="border-top:1px solid var(--fill);padding-top:10px;margin-top:10px"><p class="hint">Point ${p.n}${p.rev ? ' · Read carefully: Yes means a contravention' : ''}${p.info ? ' · Recorded only, never a contravention' : ''}</p><b>${esc(p.t)}</b>
     ${opts.map(([k, t]) => `<button class="btn ${a === k ? 'main' : 'alt'}" style="margin-top:6px" data-act="j4ans" data-k="${p.key}" data-a="${k}" aria-pressed="${a === k}">${t}</button>`).join('')}
     ${p.prod.length ? `<div class="secc"><b>Scan the products on sale (${j.prods.filter((x) => x.input === p.inp).length} ${p.inp.toLowerCase()} found)</b><span class="hint">Checks here: ${esc(p.prod.map((x) => CHECK_NAMES[x] || x).join(', '))}</span><button class="btn main" data-act="j4prod" data-step="scan">Scan a product</button><button class="lnk" data-act="j4prod" data-step="nocode">No code on the product?</button>
-      ${lic && nl.length && a !== want ? `<div class="msg note"><b>Suggested: Contravention</b> · ${nl.length} product(s) not on the licence: ${esc(nl.map((x) => x.name + ', ' + x.mfr).join('; '))}. The finding is yours.<br><button class="lnk" data-act="j4ans" data-k="${p.key}" data-a="${want}">Confirm the contravention</button></div>` : ''}
-      ${lic && a === want && nl.length ? `<p class="hint">Contravention: ${nl.length} product(s) not on the licence.</p>` : ''}</div>` : ''}
+      ${lic && nl.length && a !== want ? `<div class="msg note"><b>Suggested: Contravention</b> · ${nl.length} ${nl.length === 1 ? 'product' : 'products'} not on the licence: ${esc(nl.map((x) => x.name + ', ' + x.mfr).join('; '))}. The finding is yours.<br><button class="lnk" data-act="j4ans" data-k="${p.key}" data-a="${want}">Confirm the contravention</button></div>` : ''}
+      ${lic && a === want && nl.length ? `<p class="hint">Contravention: ${nl.length} ${nl.length === 1 ? 'product' : 'products'} not on the licence.</p>` : ''}</div>` : ''}
     ${c ? `<div class="secc"><b>Contravention · photo (optional)</b>${lic && nl.length ? 'The products not on the licence (Products list)' : `<button class="topbtn" data-act="j4ev" data-k="${p.key}">${evd === 'photo' ? 'Photo ✓ · take again' : 'Take photo'}</button><br><span class="hint">${evd === 'photo' ? `Taken ${esc(j.evAt && j.evAt[p.key] || '')} · within 12 m` : 'Taken in the portal, with the time and your position.'}</span>`}</div>` : ''}</div>`;
 }
 PLACES.check = () => {
@@ -3109,11 +3112,11 @@ PLACES.mywork = (sup) => {
   const listRe = (t) => new RegExp(`<h3>${t}</h3>(?:<button class="choice"[^>]*>[\\s\\S]*?</button>)+`);
   h = h.replace(listRe('Inspections to complete \\(this session\\)'), '').replace(listRe('Action on Notice replies \\(this session\\)'), '');
   const j = S.j; const items = [];
-  if (j && j.started && !j.submitted) items.push(`<button class="choice" data-act="j4go" data-place="check"><b>${esc(anyFirm(j.firm).name)}</b><span>Inspection not finished · started ${esc(j.on || 'today')} · ${answered(j)} of ${allPts(j).length} answered</span></button>`);
+  if (j && j.started && !j.submitted) items.push(`<button class="choice" data-act="j4go" data-place="${answered(j) >= allPts(j).length ? 'review' : 'check'}"><b>${esc(anyFirm(j.firm).name)}</b><span>Inspection not finished · started ${esc(j.on || 'today')} · ${answered(j) >= allPts(j).length ? 'every point answered: review and submit' : `${answered(j)} of ${allPts(j).length} answered`}</span></button>`);
   else if (j && j.submitted && !j.sent) items.push(`<button class="choice" data-act="j4go" data-place="record"><b>${esc(anyFirm(j.firm).name)}</b><span>Inspection submitted · waiting to send · started ${esc(j.on || 'today')}</span></button>`);
   if (j) j.prods.forEach((p, k) => { if (p.rec && !p.rec.sent) items.push(`<button class="choice" data-act="j5open" data-k="${k}"><b>${esc(p.rec.no)} · ${esc(p.name)}</b><span>Sample not sent to the laboratory · drawn ${esc(p.rec.at)} · ${esc(stageWord(p.rec).replace(/^Waiting to be sent · /, ''))}</span></button>`); });
   if (j && j.notices) Object.entries(j.notices).forEach(([inp, n]) => {
-    if (n.state === 'draft') items.push(`<button class="choice" data-act="j6issue" data-i="${inp}"><b>${esc(anyFirm(j.firm).name)} · ${inp}</b><span>Notice not issued · inspection of ${esc(j.on || 'today')}</span></button>`);
+    if (n.state === 'draft' && j.submitted) items.push(`<button class="choice" data-act="j6issue" data-i="${inp}"><b>${esc(anyFirm(j.firm).name)} · ${inp}</b><span>Notice not issued · inspection of ${esc(j.on || 'today')}</span></button>`);
     else if (['tbv', 'notcomplied', 'noreply'].includes(n.state) && !n.closed) items.push(`<button class="choice" data-act="j6open" data-i="${inp}"><b>${esc(n.no)} · ${inp}</b><span>${n.state === 'noreply' ? 'No reply: act on each point' : 'Reply to go through point by point'} · inspection of ${esc(j.on || 'today')}</span></button>`);
   });
   return items.length ? h.replace('<h2 id="h" tabindex="-1" class="sr-only">My work</h2><p class="hint">', '<h2 id="h" tabindex="-1" class="sr-only">My work</h2><p class="hint" data-inc="1">').replace(/(<p class="hint" data-inc="1">[\s\S]*?<\/p>)/, `$1<h3>Work to complete</h3>${items.join('')}`) : h;
@@ -4784,7 +4787,7 @@ Object.assign(REPORT_DEFS, {
   d_seize: ['Stock seized', () => dGen(dP().seize, (i, f) => R(f.id, `SZ/2026/000${1 + i} · ${INP3[i % 3]}`, 'Seized', dDay(i), null, 'open'))],
   d_fir: ['FIR', () => dGen(dP().fir, (i, f) => R(f.id, `FIR 112/2026 · Baramati police station · ${INP3[i % 3]}`, 'FIR recorded', dDay(i), null, 'open'))],
   d_court: ['Court cases filed', () => dGen(dP().court, (i) => R('F3', `PR/2026/007${1 + i} · Seeds · S/2026/0071 failed`, 'Filed', dDay(i), null, 'open'))],
-  d_susp: ['Licence suspended', () => dGen(dP().susp, (i) => R('F4', `RF/2026/000${1 + i} · Seeds · suspended for 1 month`, 'Suspended', dDay(i), null, 'open'))],
+  d_susp: ['Licence suspended', () => dGen(dP().susp, (i) => R('F9', `RF/2026/000${1 + i} · Seeds · suspended for 1 month`, 'Suspended', dDay(i), null, 'open'))],
   d_canc: ['Licence cancelled', () => dGen(dP().canc, (i, f) => R(f.id, 'Cancelled', 'Cancelled', dDay(i), null, 'open'))],
   d_laD: ['Pending with the licensing authority, district', () => dGen(NOW.laD, (i) => R(['F1', 'F3'][i % 2], `RF/2026/00${11 + i} · ${INP3[i % 3]} · proposed: suspend`, 'With the licensing authority', `sent ${dDay(i)}`, null, 'open', 'Licensing authority, Pune district'))],
   d_laS: ['Pending with the licensing authority, State', () => dGen(NOW.laS, (i) => R('F2', `RF/2026/002${1 + i} · Insecticides · proposed: cancel`, 'With the licensing authority', `sent ${dDay(i)}`, null, 'open', 'Licensing authority, State'))],
@@ -5057,7 +5060,7 @@ const rvAction = (j, inp, n) => {
   const st = nsState(inp); const key = `${inp}:${n}`;
   const row = tableFor(inp)[n] || {}; const scope = `${row.stop === 'all' ? 'all products' : esc(row.stopText || 'the products concerned')}${row.toCompany ? '; the seller returns it to the company' : ''}`;
   if (st.matrix.includes(n)) return n === st.matrix[0]
-    ? `<div class="card" style="margin:4px 0 6px;background:var(--fill2)"><b>Stop sale with the notice</b> <span class="ghost">(action matrix)</span><span class="hint" style="display:block">Stop the sale of ${scope}.</span>${st.matrix.length > 1 ? `<span class="hint" style="display:block">One stop order with point${st.matrix.length > 2 ? 's' : ''} ${st.matrix.slice(1).join(', ')}.</span>` : ''}${rvStopBlock(inp, st, false)}</div>`
+    ? `<div class="card" style="margin:4px 0 6px;background:var(--fill2)"><b>Stop sale with the notice</b><span class="hint" style="display:block">Stop the sale of ${scope}.</span>${st.matrix.length > 1 ? `<span class="hint" style="display:block">One stop order with point${st.matrix.length > 2 ? 's' : ''} ${st.matrix.slice(1).join(', ')}.</span>` : ''}${rvStopBlock(inp, st, false)}</div>`
     : `<div class="hint" style="margin:2px 0 6px">Stop sale: ${scope} · in the stop order under point ${st.matrix[0]}</div>`;
   return '';   // UXD-164: an action shows only under the point the action matrix gives it to
 };
@@ -5572,7 +5575,7 @@ function soPaper(d, draft) {
       ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.mfr || '—')}</td><td>${esc(r.mfr || '—')}</td><td>${esc(r.lot || '—')}</td><td>${esc(r.valid || '—')}</td><td>${esc(r.qty || '')}</td></tr>`).join('') || `<tr><td colspan="7">${blank}</td></tr>`}</table></div>
       I hereby direct you under clause (c) of sub-section (1) of section 14 of the Seeds Act, 1966 (No. 54 of 1966) not to dispose of the said stock for a period of <b>${esc(String(d.period || ''))} days</b> from this date (up to and including ${esc(until)}) and take action to remove the following defects:
       ${defs.length ? `<ol style="margin:4px 0 6px 18px;padding:0">${defs.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : `<br>${blank}<br>`}
-      Dealer's sign: <span class="ghost">by code, on receipt</span><br>
+      Signature of the dealer: <span class="ghost">eSign, on your phone at Finish at this shop</span><br>
       Place: ${esc(f.village || '')} · Date: ${esc(dmyNow())}${fmSign('Seed Inspector')}</div>`;
   }
   if (d.inp === 'Insecticides') {
@@ -5876,8 +5879,8 @@ SCEN.push(
   ['Go to · Review: submit and issue the notice', () => { reset(); hint('Seed points 5, 6 and 10 are contraventions. Point 5 stops the sale of all products and point 6 of the products without purchase bills, in one stop order; point 10 has no action with the notice. Change the reply period, See the notice, then Submit and issue the notice (UXD-161, UXD-164).'); goInsp('Seeds', [5, 6, 10], true); S.place = 'review'; go('inside'); }],
   ['Go to · Review: no contravention', () => { reset(); hint('Every point in order: Submit · no contravention, no notice goes straight to Samples (UXD-161).'); goInsp('Seeds', [], true); S.place = 'review'; go('inside'); }],
   ['Go to · See the notice (Marathi, as issued)', () => { reset(); hint('The built notice with points 5, 6 and 10 and their clauses, and the stop sale order below it; Submit and issue the notice from here, or ‹ Review (UXD-165).'); goInsp('Seeds', [5, 6, 10], true); S.place = 'review'; go('inside'); ACT.rvPreview(); }],
-  ['Go to · Inspection record: samples step', () => { reset(); hint('The notice was issued with its stop sale; the record shows what is left: Samples. Draw a sample or No sample at this shop, then Finish at this shop (UXD-157).'); goInsp('Seeds', [5, 6, 10], true); S.place = 'review'; go('inside'); ACT.rvSubmitIssue(); }],
-  ['Go to · Choose a product to sample', () => { reset(); hint('The products seen at this inspection; Draw a sample on one, or + Product not listed (UXD-112, UXD-157).'); goInsp('Seeds', [5, 6, 10], true); S.place = 'review'; go('inside'); ACT.rvSubmitIssue(); ACT.recPick(); }],
+  ['Go to · Inspection record: samples step', () => { reset(); hint('The notice was issued with its stop sale; the record shows what is left: Samples. Draw a sample or No sample at this shop, then Finish at this shop (UXD-157).'); goInsp('Seeds', [5, 6, 10], true); S.place = 'review'; go('inside'); evFill(); ACT.rvSubmitIssue(); }],
+  ['Go to · Choose a product to sample', () => { reset(); hint('The products seen at this inspection; Draw a sample on one, or + Product not listed (UXD-112, UXD-157).'); goInsp('Seeds', [5, 6, 10], true); S.place = 'review'; go('inside'); evFill(); ACT.rvSubmitIssue(); ACT.recPick(); }],
   ['Go to · Reply overview (oldest waiting)', () => { reset(); hint('Pending verification opens the reply waiting longest on its overview: the firm, licence, notice dates, on time or not, the points with the seller\'s answers (UXD-143, UXD-148).'); goLogin(); S.place = 'mywork'; go('inside'); ACT.report(fake({ k: 'n_verify' })); }],
   ['Go to · Reply, point by point', () => { reset(); hint('One point at a time: your finding, the seller\'s reply, your decision and Remarks (500 words), the act with Take action (UXD-111, UXD-122, UXD-144).'); goLogin(); S.place = 'mywork'; go('inside'); ACT.report(fake({ k: 'n_verify' })); ACT.rovGo(); }],
   ['Go to · Check and submit (reply)', () => { reset(); hint('The summary before submitting: each point reads contravention, seller\'s reply, verification, remarks, act; Confirm and submit (UXD-144, UXD-145, UXD-147).'); goLogin(); S.place = 'mywork'; go('inside'); ACT.report(fake({ k: 'n_verify' }));
@@ -5930,7 +5933,7 @@ if (goScIdx >= 0) SCEN[goScIdx] = ['Go to · See the notice (Marathi, as issued)
 SCEN.push(['Go to · No licence: the inspection stops', () => { reset(); hint('Answer No to point 1 (seed-sale licence obtained): the inspection stops there and Review opens; the other points read Not inspected; the notice asks for a reply within 2 days and stops the sale of all products. After the reply, if not compliant: the FIR and the seizure of stock (UXD-171).'); goInsp('Seeds', [], false); S.place = 'check'; go('inside'); }]);
 SCEN.push(['Go to · Draw a seed sample (Form VI, Form VIII)', () => { reset(); hint('Draw a sample on a seed product: the notice of intention (Form VI) comes first; at Portions say whether the cost was demanded and what was paid (Form VIII), and name the two persons present, each signing on the phone (s.14(4), UXD-174); the dealer confirms by code; on the sample record, Send to the laboratory asks for the memorandum (Form V) and the seal impression sent separately (UXD-172).'); goInsp('Seeds', [], true); const j = S.j; j.submitted = true; j.sent = true; j.sentAt = '15:58'; j.noNotice = true; S.place = 'sampick'; go('inside'); }]);
 SCEN.push(['Go to · Draw an insecticide sample (Form V(C))', () => { reset(); hint('An insecticide sample at Krishi Sahayak Agro: at Portions give the stock register folio and two witnesses (Form V(C)); the receipt says the fair price is tendered if the sample is not found misbranded (s.22(3)); sending asks for Form V(D) and V(E) with the seal impression (UXD-172).'); goLogin(); S.firm = 'F2'; S.jcarry = null; S.j = freshJ('F2'); const j = S.j; j.addr = 0; j.started = true; j.inputs = ['Insecticides']; j.cur = 'Insecticides'; j.inputInit = true; j.photos.shop = 1; allPts(j).forEach((p) => { j.ans[p.key] = p.rev ? 'no' : 'yes'; }); j.prods = SCANS.Insecticides.map((x) => ({ ...x, input: 'Insecticides', cover: coverOf(x.name, 'F2', 'Insecticides'), photo: false, typed: false })); j.submitted = true; j.sent = true; j.sentAt = '15:58'; j.noNotice = true; S.place = 'sampick'; go('inside'); }]);
-SCEN.push(['Go to · Stop order issued (Form III)', () => { reset(); hint('The stop sale issued with the notice for seed point 6: on the stop order record, See the stop order shows Form III as issued: the section 6 ground, the stock table, the period and the defects to remove (UXD-173).'); j7Setup('stop'); toReview(); nsRefresh(); const st = nsState('Seeds'); st.lines = S.j.prods.map((p) => (p.input === 'Seeds' ? '40 bags' : null)); ACT.rvSubmitIssue(); S.place = 'sorec'; S.soOpen = true; go('inside'); S.soOpen = true; render(); }]);
+SCEN.push(['Go to · Stop order issued (Form III)', () => { reset(); hint('The stop sale issued with the notice for seed point 6: on the stop order record, See the stop order shows Form III as issued: the section 6 ground, the stock table, the period and the defects to remove (UXD-173).'); j7Setup('stop'); toReview(); nsRefresh(); const st = nsState('Seeds'); st.lines = S.j.prods.map((p) => (p.input === 'Seeds' ? '40 bags' : null)); evFill(); ACT.rvSubmitIssue(); S.place = 'sorec'; S.soOpen = true; go('inside'); S.soOpen = true; render(); }]);
 SCEN.push(['Go to · Seize insecticide stock (Form V(B))', () => { reset(); hint('A stop order on an insecticide (Form V(A)) found not obeyed at Krishi Sahayak Agro: Record a seizure asks the quantity per lot, the stock register folio you signed and sealed, and two witnesses; the receipt is Form V(B) (UXD-173).'); goLogin(); S.firm = 'F2'; S.jcarry = null; S.j = freshJ('F2'); const j = S.j; j.addr = 0; j.started = true; j.inputs = ['Insecticides']; j.cur = 'Insecticides'; j.inputInit = true; j.photos.shop = 1; allPts(j).forEach((p) => { j.ans[p.key] = p.rev ? 'no' : 'yes'; }); j.ans['Insecticides:18'] = 'yes'; j.prods = SCANS.Insecticides.map((x) => ({ ...x, input: 'Insecticides', cover: coverOf(x.name, 'F2', 'Insecticides'), photo: false, typed: false })); j.submitted = true; j.sent = true; j.sentAt = '15:58'; const ln = [{ name: j.prods[0].name, lot: j.prods[0].lot, qty: '20 litres' }]; j.order = { no: 'SO-PUN-2026-0032', period: 30, day: 22, until: fuDue(8), lines: ln, inp: 'Insecticides', check: { at: '20 Nov', notObeyed: true, outcome: `Not obeyed: ${ln[0].name} moved or sold` } }; j.order.paper = soPaper({ inp: 'Insecticides', firm: 'F2', lines: ln, period: 30, sec: '', rule: '10(a)' }, false); S.place = 'sorec'; go('inside'); }]);
 /* ---------------- UXD-185: how a sample is sent and when it reaches the laboratory (the owner's comment thread
    4eb902e1). By post: Speed Post, Registered post or Courier (with the company), the tracking number and a photo of the
@@ -7851,6 +7854,194 @@ render();
 /* UXD-260: the "Reply by" line under "Reply within (days)" follows the number as it is typed */
 document.addEventListener('input', (e) => { const el = e.target; if (!el.matches || !el.matches('#rv_p, #n_days')) return; const h = el.parentElement.querySelector('[data-replyby]'); if (!h) return;
   const v = parseInt(el.value, 10); h.textContent = v > 0 ? `Reply by ${replyByLabel({ period: v })}` : 'Reply by: give the number of days'; });
+/* ---------------- UXD-261 (the owner, 2026-11-29: "all evidences should be mandatory"; replaces UXD-78's "optional for now").
+   Against the owner's seed sheet ("Evidence to be captured and how"): (1) every contravention needs its evidence before
+   the notice can be issued: a photo, or a video where the sheet says "Photo/video" (seed points 3, 4, 5), taken in the
+   portal with the time and position; Submit and issue the notice refuses until each one is there. (2) Seed points 1 and
+   2 (licence obtained, renewed in time) show the e-Parwana licence record and the answer it suggests; the inspector
+   confirms with one tap; that record is the evidence (no photo). Products not on the licence keep their
+   own evidence (the Products list). ---------------- */
+// scenario set-ups take the evidence as an inspector would before issuing (UXD-261)
+function evFill() { const j = J(); if (j) evMissing(j).forEach((q) => { j.ev[q.key] = 'photo'; }); }
+const EV_OK = (v) => v === 'photo' || v === 'video';
+const EP_POINT = (key) => key === 'Seeds:1' || key === 'Seeds:2';
+const evRow = (key) => { const [inp, n] = key.split(':'); return (tableFor(inp) || {})[n] || {}; };
+const seedLic = (j) => (detail(j.firm).lic || []).find((l) => /Seed/.test(l[0]));
+const evMissing = (j) => (j6cs(j) || []).filter((q) => !EP_POINT(q.key) && !(q.prod.includes('LIC-COVER') && notOnLic(j, q.inp).length) && !EV_OK(j.ev[q.key]));
+ACT.j4evVid = (b) => { if (locOff()) return go('inside', { err: 'Turn on location to record this video. Then try again.' }); J().ev[b.dataset.k] = 'video'; (J().evAt || (J().evAt = {}))[b.dataset.k] = new Date().toTimeString().slice(0, 5); log(`video recorded for ${b.dataset.k}`); render(); };
+const evSubmit = ACT.rvSubmitIssue;
+ACT.rvSubmitIssue = (b, e) => {
+  const j = J(); const miss = j ? evMissing(j) : [];
+  if (miss.length) { const sc = () => { const s = document.querySelector('#phone .scr'); if (s) s.scrollTop = 0; };
+    go('inside', { err: `Take the evidence first: point${miss.length > 1 ? 's' : ''} ${miss.map((q) => q.n).join(', ')} ${miss.length > 1 ? 'have' : 'has'} none.` }); sc(); return; }
+  return evSubmit(b, e);
+};
+const evRender = render;
+render = function (...a) {
+  const r = evRender.apply(this, a);
+  try {
+    const j = S && S.screen === 'inside' ? J() : null; const ph = $('phone');
+    if (j && ph && S.place === 'check') {
+      // seed points 1 and 2 from e-Parwana
+      const lic = seedLic(j);
+      ['Seeds:1', 'Seeds:2'].forEach((k) => {
+        if (!(j.inputs || []).includes('Seeds') && j.cur !== 'Seeds') return;
+        const sug = k === 'Seeds:1' ? (lic ? 'Yes' : 'No') : (lic && lic[4] === 'Valid' ? 'Yes' : 'No');
+        const btn = ph.querySelector(`[data-act="j4ans"][data-k="${k}"]`); if (!btn || btn.parentElement.querySelector('.epw')) return;
+        const s = document.createElement('p'); s.className = 'hint epw'; s.style.margin = '4px 0';
+        s.textContent = (lic ? `From e-Parwana: seed licence ${lic[1]} · ${lic[4]} · valid ${lic[2]} to ${lic[3]}.` : 'From e-Parwana: no seed licence for this firm.') + ` Suggested: ${sug}. The finding is yours.`;
+        btn.before(s);
+      });
+      ph.querySelectorAll('[data-act="j4ev"]').forEach((b) => {
+        const k = b.dataset.k; if (EP_POINT(k)) { const box = b.closest('.secc'); if (box) box.innerHTML = '<b>Evidence</b><span class="hint" style="display:block">The licence record from e-Parwana.</span>'; return; }
+        const row = evRow(k); const vid = /video/i.test(row.evidence || ''); const v = j.ev[k];
+        if (v === 'video') b.textContent = 'Video ✓ · record again';
+        if (vid && !b.parentElement.querySelector('[data-act="j4evVid"]')) { const vb = document.createElement('button'); vb.className = 'topbtn'; vb.dataset.act = 'j4evVid'; vb.dataset.k = k; vb.textContent = v === 'video' ? 'Video ✓ · record again' : 'Record video'; vb.style.marginLeft = '6px'; b.after(vb); if (v === 'video') b.textContent = 'Take photo instead'; }
+        const box = b.closest('.secc'); if (box) { const head = box.querySelector(':scope > b'); if (head) head.textContent = head.textContent.replace(/photo \(optional\)/, 'evidence (required)').replace('add what you found', 'evidence required');
+          if (!EV_OK(v) && !box.querySelector('.evreq')) { const m = document.createElement('span'); m.className = 'hint evreq'; m.style.cssText = 'display:block;font-weight:700'; m.textContent = `Required before the notice can be issued: ${vid ? 'a photo or a video' : 'a photo'}.`; box.appendChild(m); } }
+      });
+    }
+    if (j && ph && S.place === 'review') {
+      const tw = document.createTreeWalker(ph, NodeFilter.SHOW_TEXT); const ns = []; while (tw.nextNode()) ns.push(tw.currentNode);
+      ns.forEach((x) => { if (/You can still submit\.?/.test(x.nodeValue)) { const n = evMissing(j).length; x.nodeValue = n ? `${n} ${n === 1 ? 'contravention has' : 'contraventions have'} no evidence yet. Take it before you submit.` : ''; }
+        if (/Photos are optional for now/.test(x.nodeValue)) x.nodeValue = x.nodeValue.replace(/\s*Photos are optional for now \(UXD-78\)\.?/, ''); });
+      (j6cs(j) || []).forEach((q) => { if (j.ev[q.key] !== 'video') return; ph.querySelectorAll('*').forEach((el) => { if (el.children.length === 0 && /^\s*\d+\. /.test(el.textContent) && el.textContent.includes(q.t) && /No photo/.test(el.parentElement.textContent)) el.parentElement.innerHTML = el.parentElement.innerHTML.replace('No photo', 'Video ✓'); }); });
+      ph.querySelectorAll('.msg.note').forEach((m) => { if (!m.textContent.trim()) m.remove(); });
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+render();
+/* ---------------- UXD-262 (the owner, 2026-11-29: "recheck the inspection review screen ... best UX UI ... desktop web as well
+   as mobile app"). Found on the walk of every Review case and fixed: (1) phone: Form III no longer opens in full under
+   the point (three screens before the notice fields); it joins the notice in one fold, "See the notice and stop order ▾",
+   next to the button; the stop sale fields stay under the point. (2) phone: the main button stays at the foot of the
+   screen while scrolling. (3) the checklist offers "Review ›" in place of "Next ›" once every point is answered, from
+   any group. (4) Review offers Record video where the point allows it (UXD-261). (5) no contravention: "Submit the
+   inspection", with "No contravention: no notice is issued." Also in the source: no "(action matrix)" on Review; Form
+   III's dealer line reads eSign (UXD-236); "1 product", not "1 product(s)"; Work to complete lists an unfinished
+   inspection once and opens Review when every point is answered. ---------------- */
+(() => { const st = document.createElement('style'); st.textContent = [
+  'html:not(.dk) #phone .scr > .rvbar { position:sticky; bottom:-16px; z-index:5; background:#fff; padding:8px 0 26px; margin-top:8px; margin-bottom:-16px; border-top:1px solid var(--line); }',
+  'html:not(.dk) #phone .scr > .rvbar .btn { margin:0; }',
+  '#phone .scr > p.hint:empty { display:none; }',
+].join('\n'); document.head.appendChild(st); })();
+const rv3Render = render;
+render = function (...a) {
+  const r = rv3Render.apply(this, a);
+  try {
+    const ph = $('phone'); const j = S && S.screen === 'inside' ? J() : null; if (!ph || !j) return r;
+    const desk = document.documentElement.classList.contains('dk');
+    if (S.place === 'review') {
+      const scr = ph.querySelector(':scope > .scr');
+      // (1) phone: Form III into the papers fold
+      if (!desk) {
+        const f3 = [...scr.querySelectorAll('.card p.hint b')].find((b) => b.textContent === 'Form III');
+        const tog = scr.querySelector('button[data-act="rvPreview"]');
+        if (f3) { const from = f3.parentElement; const moved = []; let s = from.nextSibling; while (s) { const nx = s.nextSibling; moved.push(s); s = nx; } from.remove(); moved.forEach((m) => m.remove());
+          if (tog) { tog.textContent = S.rvPaper ? 'Hide the notice and stop order ▴' : 'See the notice and stop order ▾';
+            if (S.rvPaper) { const anchorEl = [...scr.querySelectorAll('p.hint')].find((x) => /is under point/.test(x.textContent)); const h = document.createElement('b'); h.textContent = 'The stop order (Form III)'; h.style.cssText = 'display:block;margin-top:12px';
+              const at = anchorEl || tog.parentElement.lastChild; at.after(h); let last = h; moved.forEach((m) => { last.after(m); last = m; }); if (anchorEl) anchorEl.remove(); } } }
+      }
+      // (5) no contravention wording
+      const none = scr.querySelector('[data-act="rvSubmitNone"]');
+      if (none) { none.textContent = 'Submit the inspection'; if (!scr.querySelector('.rvnone')) { const n = document.createElement('p'); n.className = 'hint rvnone'; n.textContent = 'No contravention: no notice is issued.'; none.before(n); } }
+      // (2) phone: the main button at the foot
+      const main = scr.querySelector(':scope > [data-act="rvSubmitIssue"], :scope > [data-act="rvSubmitNone"]');
+      if (main && !desk && !main.parentElement.classList.contains('rvbar')) { const bar = document.createElement('div'); bar.className = 'rvbar'; main.before(bar); bar.appendChild(main); const nx = bar.nextElementSibling; if (nx && nx.classList.contains('hint')) bar.appendChild(nx); }
+      // (4) video on Review where the point allows it
+      scr.querySelectorAll('[data-act="j4ev"]').forEach((b) => { const k = b.dataset.k; if (/video/i.test(evRow(k).evidence || '') && !b.parentElement.querySelector('[data-act="j4evVid"]')) { const v = document.createElement('button'); v.className = 'topbtn'; v.dataset.act = 'j4evVid'; v.dataset.k = k; v.textContent = 'Record video'; v.style.marginLeft = '6px'; b.after(v); } });
+    }
+    // (3) the checklist: Review once every point is answered
+    if (S.place === 'check' && answered(j) >= allPts(j).length) {
+      const nx = ph.querySelector('[data-act="j4next"]'); if (nx) { nx.dataset.act = 'j4go'; nx.dataset.place = 'review'; nx.textContent = 'Review ›'; }
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+render();
+/* ---------------- UXD-265 (the owner, 2026-11-29): the field inspector's Dashboard as box cards, every count opening its
+   detailed report; no target on the Dashboard. Groups: My jurisdiction (today), with filters Input, Place type and
+   Village: villages, shops, seed / fertiliser / insecticide licences, manufacturing units, warehouses, dealers,
+   distributors. Inspections (period): inspections, notices issued, no contravention, complied, not complied, awaited.
+   Outside my jurisdiction (period): inspections, samples drawn by me. Sample results (period): pass and fail per input,
+   and the sub-input breakup (crop, grade or product) under each. Action taken (period): stop sale, stop sale after a
+   failed lab report, stock seized, FIR, court case submitted, licence suspended, licence cancelled. Pending with others
+   (now): licensing authority district and State, appellate authority / DJDA, lab reports awaited. Made-up figures; the
+   sub-input names are examples. Replaces the UXD-150 layout (its Against target group and its Pass / Fail table). ---- */
+const SUBIN = { Seeds: ['Soybean', 'Cotton', 'Gram'], Fertilisers: ['DAP', 'Urea', '10:26:26'], Insecticides: ['Chlorpyriphos 20 EC', 'Imidacloprid 17.8 SL'] };
+const subSplit = (n, parts) => parts.map((_, i) => Math.floor(n / parts.length) + (i < n % parts.length ? 1 : 0));
+const subRes = (inp) => { const [ps, fl] = dP().res[inp]; const a = subSplit(ps, SUBIN[inp]); const b = subSplit(fl, SUBIN[inp]); return SUBIN[inp].map((s, i) => ({ s, pass: a[i], fail: b[i] })); };
+const failStop = () => INP3.reduce((n, i) => n + dP().res[i][1], 0);
+// My jurisdiction: one list of places, filtered
+const dPlaces = () => {
+  const out = [];
+  myFirms().forEach((f) => { const ins = INP3.filter((i) => detail(f.id).lic.some((l) => l[0].includes(i.slice(0, -1)))); out.push({ kind: 'dealer', name: f.name, village: f.village, inputs: ins, firm: f.id }); });
+  (glMine().mfr || []).forEach((g) => out.push({ kind: 'mfg', name: g.name, village: g.village, inputs: ['Insecticides'] }));
+  (glMine().fprod || []).forEach((g) => out.push({ kind: 'mfg', name: g.name, village: g.village, inputs: ['Fertilisers'] }));
+  (glMine().god || []).forEach((g) => out.push({ kind: 'wh', name: g.name, village: g.village, inputs: INP3 }));
+  return out;
+};
+const dFil = () => S.dF || (S.dF = { inp: '', kind: '', vil: '' });
+const dMatch = (x, skipKind) => { const f = dFil(); return (!f.inp || x.inputs.includes(f.inp)) && (skipKind || !f.kind || x.kind === f.kind) && (!f.vil || x.village === f.vil); };
+const dAnyFilter = () => { const f = dFil(); return !!(f.inp || f.kind || f.vil); };
+const dVillages = () => { const f = dFil(); if (f.vil) return [f.vil]; const inPl = [...new Set(dPlaces().filter((x) => dMatch(x)).map((x) => x.village))]; return dAnyFilter() ? inPl : null; };
+const KINDW = { dealer: 'Dealer', mfg: 'Manufacturing unit', wh: 'Warehouse', dist: 'Distributor' };
+Object.assign(REPORT_DEFS, {
+  d_vil: ['Villages', () => { const v = dVillages(); if (v) return v.map((name) => R(null, `${name} · ${dPlaces().filter((x) => dMatch(x) && x.village === name).length} places`, 'In my jurisdiction', '', null, 'open'));
+    const known = [...new Set(dPlaces().map((x) => x.village))]; return Array.from({ length: NOW.villages }, (_, i) => R(null, `${known[i] || `Village ${i + 21}`} · ${dPlaces().filter((x) => x.village === known[i]).length} places`, 'In my jurisdiction', '', null, 'open')); }],
+  d_dealer: ['Dealers', () => dPlaces().filter((x) => x.kind === 'dealer' && dMatch(x, true)).map((x) => { const f = firm(x.firm); return R(x.firm, `${f.village} · ${detail(f.id).kind}`, `Licence ${f.st}`, `last ${f.last.split(' · ')[0]}`, null, 'open'); })],
+  d_shops: ['Shops', () => dPlaces().filter((x) => x.kind === 'dealer' && dMatch(x, true)).map((x) => { const f = firm(x.firm); return R(x.firm, `${f.village} · ${f.lic}`, `Licence ${f.st}`, `last ${f.last}`, null, 'open'); })],
+  d_mfg: ['Manufacturing units', () => dPlaces().filter((x) => x.kind === 'mfg' && dMatch(x, true)).map((x) => R(null, `${x.name} · ${x.village} · ${x.inputs[0] === 'Insecticides' ? 'Insecticide manufacturing unit' : 'Fertiliser production place'}`, 'Unit', '', null, 'open'))],
+  d_wh: ['Warehouses', () => dPlaces().filter((x) => x.kind === 'wh' && dMatch(x, true)).map((x) => R(null, `${x.name} · ${x.village}`, 'Warehouse', '', null, 'open'))],
+  d_failstop: ['Stop sale after a failed lab report', () => dGen(failStop(), (i, f) => R(i === 0 ? 'F3' : f.id, `S/2026/0${i === 0 ? 71 : 80 + i} failed · stop sale SO-PUN-2026-00${40 + i}`, 'Stop sale in force', dDay(i), null, 'open'))],
+  ...Object.fromEntries(INP3.map((inp) => [`d_lic_${inp}`, [`${inp} licences`, () => (dFil().inp && dFil().inp !== inp) ? [] : dPlaces().filter((x) => x.kind === 'dealer' && x.inputs.includes(inp) && (!dFil().vil || x.village === dFil().vil) && (!dFil().kind || dFil().kind === 'dealer')).map((x) => { const l = detail(x.firm).lic.find((y) => y[0].includes(inp.slice(0, -1))); return R(x.firm, `${x.village} · ${l[1]}`, `Licence ${l[4]}`, `valid to ${l[3]}`, null, 'open'); })]])),
+  ...Object.fromEntries(INP3.flatMap((inp) => SUBIN[inp].flatMap((s, si) => [
+    [`d_sp_${inp}_${si}`, [`${inp} · ${s}: passed`, () => dGen(subRes(inp)[si].pass, (i, f) => R(f.id, `S/2026/0${40 + si * 5 + i} · ${inp} · ${s}`, 'Passed', `report ${dDay(i)}`, null, 'open'))]],
+    [`d_sf_${inp}_${si}`, [`${inp} · ${s}: failed`, () => dGen(subRes(inp)[si].fail, (i, f) => R(inp === 'Seeds' ? 'F3' : f.id, `S/2026/0${70 + si * 5 + i} · ${inp} · ${s}`, 'Failed', `report ${dDay(i)}`, null, 'open'))]],
+  ]))),
+});
+const dSel = (key, label, opts) => `<label class="dfl"><span class="hint">${label}</span><select class="t" data-dfil="${key}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${dFil()[key] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+function dashTiles() {
+  const p = dP(); const per = p.label; const f = dFil();
+  const chips = `<div class="chips" style="flex-wrap:wrap">${Object.entries(DPER).map(([k, v]) => `<button data-act="dPer" data-p="${k}" aria-pressed="${(S.dPer || 'year') === k}">${v.label}</button>`).join('')}</div>`;
+  const pl = dPlaces(); const cnt = (kind) => pl.filter((x) => x.kind === kind && dMatch(x, true) && (!f.kind || f.kind === kind)).length;
+  const lic = (inp) => (f.inp && f.inp !== inp) ? 0 : pl.filter((x) => x.kind === 'dealer' && x.inputs.includes(inp) && (!f.vil || x.village === f.vil) && (!f.kind || f.kind === 'dealer')).length;
+  const vill = dVillages(); const vils = [...new Set(pl.map((x) => x.village))].sort();
+  const filters = `<div class="dfils">${dSel('inp', 'Input', [['', 'All inputs'], ...INP3.map((i) => [i, i])])}${dSel('kind', 'Place', [['', 'All places'], ['dealer', 'Dealer'], ['mfg', 'Manufacturing unit'], ['wh', 'Warehouse'], ['dist', 'Distributor']])}${dSel('vil', 'Village', [['', 'All villages'], ...vils.map((v) => [v, v])])}${dAnyFilter() ? '<button class="lnk" data-act="dFilClear">Clear filters</button>' : ''}</div>`;
+  const jur = `<div class="secc dsh dshw"><b>My jurisdiction <span class="ghost" style="font-weight:400">· today</span></b>${filters}<div class="figs">${dTile(vill ? vill.length : NOW.villages, 'Villages', 'd_vil') + dTile(cnt('dealer'), 'Shops', 'd_shops')
+    + dSub('Licences') + dTile(lic('Seeds'), 'Seed', 'd_lic_Seeds') + dTile(lic('Fertilisers'), 'Fertiliser', 'd_lic_Fertilisers') + dTile(lic('Insecticides'), 'Insecticide', 'd_lic_Insecticides')
+    + dSub('Places') + dTile(cnt('mfg'), 'Mfg units', 'd_mfg') + dTile(cnt('wh'), 'Warehouses', 'd_wh') + dTile(cnt('dealer'), 'Dealers', 'd_dealer') + dTile(cnt('dist'), 'Distributors', 'd_dist')}</div></div>`;
+  const res = INP3.map((i) => dSub(`<b style="color:var(--ink)">${i}</b>`) + dTile(p.res[i][0], 'Pass', `d_pass_${i}`) + dTile(p.res[i][1], 'Fail', `d_fail_${i}`)
+    + `<div class="dsubin">${subRes(i).map((x, si) => (x.pass || x.fail) ? `<div class="dsubc"><span class="dsn">${esc(x.s)}</span><div class="dsnums">${x.pass ? `<button data-act="report" data-k="d_sp_${i}_${si}"><b>${x.pass}</b> Pass</button>` : '<span><b>0</b> Pass</span>'}${x.fail ? `<button data-act="report" data-k="d_sf_${i}_${si}"><b>${x.fail}</b> Fail</button>` : '<span><b>0</b> Fail</span>'}</div></div>` : '').join('')}</div>`).join('');
+  return `<h2 id="h" tabindex="-1" class="sr-only">Dashboard</h2>
+    ${jur}
+    <div class="dperw"><span class="hint">Period for the groups below</span>${chips}</div>
+    ${dSec('Inspections', per, dTile(p.insp, 'Inspections', 'd_insp') + dTile(p.notices, 'Notices issued', 'd_notice') + dTile(p.nocon, 'No contravention', 'd_nocon')
+      + dSub('Notice replies') + dTile(p.compl, 'Complied', 'd_compl') + dTile(p.notc, 'Not complied', 'd_notc') + dTile(p.await, 'Awaited', 'd_await')
+      + (p.verify ? dSub(`${p.verify} more being verified, in My work`) : ''))}
+    ${dSec('Outside my jurisdiction', per, dTile(p.outI, 'Inspections', 'd_outI') + dTile(p.outS, 'Samples drawn by me', 'd_outS'))}
+    ${dSec('Sample results', per, res)}
+    ${dSec('Action taken', per, dTile(p.stop, 'Stop sale', 'd_stop') + dTile(failStop(), 'Stop sale after a failed lab report', 'd_failstop') + dTile(p.seize, 'Stock seized', 'd_seize') + dTile(p.fir, 'FIR', 'd_fir') + dTile(p.court, 'Court case submitted', 'd_court') + dTile(p.susp, 'Licence suspended', 'd_susp') + dTile(p.canc, 'Licence cancelled', 'd_canc'))}
+    ${dSec('Pending with others', 'now', dSub('Licensing authority') + dTile(NOW.laD, 'District', 'd_laD') + dTile(NOW.laS, 'State', 'd_laS') + dSub('Others') + dTile(NOW.dj, 'Appellate authority / DJDA', 'd_dj') + dTile(NOW.lab, 'Lab reports awaited', 'd_lab'))}`;
+}
+ACT.dFilClear = () => { S.dF = { inp: '', kind: '', vil: '' }; render(); };
+document.addEventListener('change', (e) => { const el = e.target; if (el && el.dataset && el.dataset.dfil) { dFil()[el.dataset.dfil] = el.value; render(); } });
+(() => { const st = document.createElement('style'); st.textContent = [
+  '.dfils { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin:6px 0 8px; }',
+  '.dfils .dfl { display:flex; flex-direction:column; min-width:120px; flex:1 1 120px; }',
+  '.dfils select.t { min-height:40px; padding:6px 8px; }',
+  '.dsubin { width:100%; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; margin:4px 0 8px; }',
+  '.dsubc { border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:12px; }',
+  '.dsubc .dsn { display:block; font-weight:700; margin-bottom:4px; }',
+  '.dsubc .dsnums { display:flex; gap:6px; }',
+  '.dsubc .dsnums > * { flex:1; border:1px solid var(--line); border-radius:6px; background:#fff; padding:4px 6px; text-align:left; font-size:12px; min-height:36px; color:inherit; }',
+  '.dsubc .dsnums button { cursor:pointer; border-color:var(--ink); }',
+  '.dsubc .dsnums b { font-size:15px; margin-right:2px; }',
+  '.dperw { margin:4px 0 2px; } html.dk .scr.dkgrid > .dperw { grid-column:1 / -1; }',
+  'html.dk .scr.dkgrid > .dshw { grid-column:1 / -1; }',
+].join('\n'); document.head.appendChild(st); })();
+render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
 (async () => {
