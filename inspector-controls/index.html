@@ -1111,7 +1111,7 @@ const FIRM_DETAIL = {
   F4: { kind: 'Seed retail dealer', lic: [['Seed retail dealer', 'LIC/PUN/0104', '01 Apr 2022', '31 Mar 2027', 'Suspended', 'District Superintending Agriculture Officer, Pune', '']],
     prem: [['Sale point', 'Market Yard, Supe', 'BAR']], prod: null, hist: [['15 Jul 2026', 'Inspection', 'No contravention']] },
 };
-const detail = (id) => FIRM_DETAIL[id] || { kind: 'Retail dealer', lic: [], prem: [['Sale point', firm(id).village, firm(id).area]], prod: null, hist: [] };
+const detail = (id) => FIRM_DETAIL[id] || (() => { let f; try { f = firm(id) || anyFirm(id); } catch (e) { f = null; } f = f || {}; return { kind: 'Retail dealer', lic: [], prem: [['Sale point', f.village || '', f.area || '']], prod: null, hist: [] }; })();   // UXD-253 walk: a shop not on the licence list has no firm() entry
 const openFor = (id) => Object.keys(REPORT_DEFS).filter((k) => !['n_awaited', 'n_complied', 'l_atlab', 'e_stop', 't_pending', 't_overdue', 'r_due', 'r_overdue'].includes(k))
   .flatMap((k) => defRows(k).map((r, i) => ({ ...r, k, i })).filter((r) => r.firm === id && r.btn));
 const KINDS = { inspections: ['Inspections', ['c_notice', 'c_sample', 'c_form']], samples: ['Samples', ['s_send', 'l_atlab', 'l_fail']], notices: ['Notices', ['n_awaited', 'n_verify', 'n_complied', 'n_notcomplied']], orders: ['Orders', ['e_stop']], cases: ['Cases', ['f_file']] };
@@ -7724,6 +7724,58 @@ function v2Split() {
 }
 const v2Render = render;
 render = function (...a) { const r = v2Render.apply(this, a); try { v2Split(); } catch (e) { console.error(e); } return r; };
+render();
+/* ---------------- UXD-253, second screen (the owner, 2026-11-29): on the desktop layout Review is two panes. Left: the
+   contraventions with their acts and the stop sale fields, the notice's fields, Place and Submit and issue the notice.
+   Right: the papers as they will issue, always open and filling in as fields are left: the notice, then the stop order
+   (Form III) where there is one. "See the notice ▾" is not needed there; the phone keeps it. ---------------- */
+(() => { const st = document.createElement('style'); st.textContent = [
+  'html.dk .rv2 { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:0 28px; align-items:start; }',
+  'html.dk .rv2r { position:sticky; top:0; max-height:calc(100vh - 90px); overflow:auto; border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--fill2, #f6f6f6); }',
+  'html.dk .rv2r h3 { margin:0 0 6px; font-size:14px; }',
+  '@media (max-width:1180px) { html.dk .rv2 { grid-template-columns:minmax(0, 1fr); } html.dk .rv2r { position:static; max-height:none; margin-top:14px; } }',
+  'html.dk .rv2r h3 + * { margin-top:0; }',
+].join('\n'); document.head.appendChild(st); })();
+function rv2Split() {
+  const root = document.documentElement;
+  if (!root.classList.contains('dkf') || S.place !== 'review') return;
+  const scr = document.querySelector('#phone > .scr'); if (!scr || scr.querySelector('.rv2')) return;
+  const tog = scr.querySelector('button[data-act="rvPreview"]'); if (!tog) return;
+  if (!S.rvPaper) { S.rvPaper = true; render(); return; }
+  const right = document.createElement('aside'); right.className = 'rv2r'; right.setAttribute('aria-label', 'The papers as they will issue');
+  right.innerHTML = '<h3>The notice</h3>';
+  let el = tog.nextSibling; while (el) { const nx = el.nextSibling; if (el.nodeType === 1 && /is under point/.test(el.textContent)) el.remove(); else right.appendChild(el); el = nx; }
+  tog.remove();
+  const f3 = [...scr.querySelectorAll('.card p.hint b')].find((b) => b.textContent === 'Form III');
+  if (f3) { const from = f3.parentElement; const h = document.createElement('h3'); h.textContent = 'The stop order (Form III)'; h.style.marginTop = '14px'; right.appendChild(h);
+    let s = from.nextSibling; from.remove(); while (s) { const nx = s.nextSibling; right.appendChild(s); s = nx; } }
+  const left = document.createElement('div'); left.className = 'rv2l';
+  const kids = [...scr.children].filter((c) => !(c.tagName === 'H2'));
+  const grid = document.createElement('div'); grid.className = 'rv2';
+  kids[0].before(grid); kids.forEach((c) => left.appendChild(c)); grid.append(left, right);
+  root.classList.add('dk2p');
+}
+const rv2Render = render;
+render = function (...a) { const r = rv2Render.apply(this, a); try { rv2Split(); } catch (e) { console.error(e); } return r; };
+render();
+/* ---------------- UXD-253, corrected (the owner, 2026-11-29: "Where is the main menu on recently revised 2 pane screens?"):
+   on the desktop layout every task screen keeps the left menu, as every other screen does; the task sits in the space
+   beside it (one column up to 720 px, two panes up to 1,120 px). Entries are kept as they are typed (UXD-177), so
+   opening another place from the menu loses nothing; ‹ Back still leads out of the task. The phone still hides its bottom
+   bar during a task. ---------------- */
+(() => { const st = document.createElement('style'); st.textContent = [
+  'html.dk.dkf .phone { grid-template-columns:220px minmax(0,1fr); }',
+  'html.dk.dkf .phone > :not(.top):not(.shade):not(.dside) { grid-column:2; }',
+  'html.dk.dkf .phone > .top { grid-column:1 / -1; }',
+  'html.dk.dkf .phone > .dside { display:block; grid-column:1; grid-row:2 / 4; width:auto; justify-self:stretch; }',
+].join('\n'); document.head.appendChild(st); })();
+function tkMenu() {
+  const root = document.documentElement; if (!root.classList.contains('dkf')) return;
+  const ph = $('phone'); const scr = ph && ph.querySelector(':scope > .scr'); if (!scr || ph.querySelector(':scope > .dside')) return;
+  ph.insertBefore(dkSide(), scr);
+}
+const tkRender = render;
+render = function (...a) { const r = tkRender.apply(this, a); try { tkMenu(); } catch (e) { console.error(e); } return r; };
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
