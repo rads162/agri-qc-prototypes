@@ -7777,6 +7777,69 @@ function tkMenu() {
 const tkRender = render;
 render = function (...a) { const r = tkRender.apply(this, a); try { tkMenu(); } catch (e) { console.error(e); } return r; };
 render();
+/* ---------------- UXD-255 (the owner, 2026-11-29: "Move complaints process and section to phase 2"): farmers' complaints are
+   Phase 2. In the Phase 1 view: no complaint rows in My work's required-inspections lists (MahaVISTAAR complaints, the
+   cotton complaint in Form G), so the section reads "Required inspections / intel"; no "Based on complaint" choice on
+   Before you start (intel received keeps its own way in); the farmer-complaints report is not offered. The Phase 2 view
+   shows them as before. Scenarios about complaints switch the prototype to Phase 2. ---------------- */
+const isComplaintRow = (r) => !!r && typeof r.act === 'string' && /^(comp:|clink:|cotton:)/.test(r.act);
+Object.keys(REPORT_DEFS).forEach((k) => {
+  const d = REPORT_DEFS[k]; if (!d || typeof d[1] !== 'function') return; const f = d[1];
+  d[1] = (...a) => { const rows = f(...a); return (S && S.release === 'mvp' && Array.isArray(rows)) ? rows.filter((r) => !isComplaintRow(r)) : rows; };
+});
+const cp2Render = render;
+render = function (...a) {
+  const r = cp2Render.apply(this, a);
+  try {
+    if (S && S.release === 'mvp' && S.screen === 'inside') {
+      const ph = $('phone');
+      ph.querySelectorAll('.secc > b').forEach((b) => { if (b.textContent === 'Required inspections / complaints / intel') b.textContent = 'Required inspections / intel'; });
+      ph.querySelectorAll('input[name="src"][value="complaint"]').forEach((i) => { if (!i.checked) { const l = i.closest('label'); if (l) l.remove(); } });
+      ph.querySelectorAll('[data-rep="r_comp"]').forEach((el) => el.remove());
+      ph.querySelectorAll('.secc').forEach((s) => { const h = s.querySelector(':scope > b'); if (h && h.textContent === 'Complaints' && s.querySelector('[data-rk="comp"]')) s.remove(); });
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+SCEN.forEach((s, i) => { if (/complaint|Complaint|J9 Required/.test(s[0])) { const f = s[1]; SCEN[i] = [s[0], (...a) => { S.release = 'all'; const r = f(...a); S.release = 'all'; render(); return r; }]; } });
+render();
+/* ---------------- UXD-256 (the owner, 2026-11-29): My work's two target sections are named "Inspection target" (was
+   "Required inspections · {round}") and "Sampling target" (was "Sampling targets"), in every layout. ---------------- */
+const tgRender = render;
+render = function (...a) {
+  const r = tgRender.apply(this, a);
+  try {
+    const ph = $('phone'); if (ph) ph.querySelectorAll('b, h2, h3, .secc > b, .dside button').forEach((el) => {
+      if (el.children.length) return; const s = el.textContent.trim();
+      if (/^Required inspections · /.test(s) || s === 'Required inspections / intel' || s === 'Required inspections / complaints / intel') el.textContent = 'Inspection target';
+      else if (s === 'Sampling targets') el.textContent = 'Sampling target';
+    });
+    // UXD-257 (the owner, 2026-11-29): under every target row a short line from the Guideline (frequency, critical rule);
+    // "Due" reads "Pending" in the target tables and the lists they open
+    const TG_NOTE = {
+      'Seeds': 'Every lot on sale, sampled once · 75 % truthful, 25 % certified · by the sowing season',
+      'Fertilisers': 'Monthly, shops planned by the DSAO · grade-wise shares · balance by 31 March',
+      'Insecticides': 'Mainly at manufacturers · half before Kharif, half before Rabi · 125+ days shelf life left',
+      'Before each season': 'Every seller, distributor, godown, CSC and e-agent · twice a year, before Kharif and Rabi',
+      'Insecticide sellers': 'At least 3 times a year',
+      'Insecticide godowns': 'Each storage or sales centre · once a quarter',
+    };
+    if (ph) ph.querySelectorAll('.secc table.tt').forEach((tb) => {
+      const head = tb.closest('.secc').querySelector(':scope > b'); if (!head || !/^(Sampling|Inspection) target$/.test(head.textContent)) return;
+      tb.querySelectorAll('th').forEach((th) => { if (th.textContent.trim() === 'Due') th.textContent = 'Pending'; });
+      tb.querySelectorAll('tr').forEach((tr) => { const td = tr.cells[0]; if (!td || td.querySelector('.tgn')) return;
+        const name = (td.firstChild && td.firstChild.nodeType === 3 ? td.firstChild.nodeValue : td.textContent).trim(); const note = TG_NOTE[name]; if (!note) return;
+        td.querySelectorAll('br, .ghost').forEach((x) => x.remove());
+        const s = document.createElement('span'); s.className = 'ghost tgn'; s.style.cssText = 'display:block;font-size:12px;line-height:1.35'; s.textContent = note; td.appendChild(s); });
+    });
+    if (ph && (S.place === 'report' || S.place === 'reqgl' || S.place === 'mywork' || /Pending|Due/.test((ph.querySelector('.top b') || {}).textContent || ''))) {
+      const tw = document.createTreeWalker(ph, NodeFilter.SHOW_TEXT); const ns = []; while (tw.nextNode()) ns.push(tw.currentNode);
+      ns.forEach((x) => { if (/^\s*Due(\s+\d+)?\s*$/.test(x.nodeValue)) x.nodeValue = x.nodeValue.replace('Due', 'Pending'); else if (/^\s*Required inspections\s*$/.test(x.nodeValue)) x.nodeValue = 'Inspection target'; });
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
 (async () => {
