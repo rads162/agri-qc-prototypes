@@ -6864,6 +6864,18 @@ ACT.reqMenu = () => { S.reqMenu = !S.reqMenu; render(); };
 ACT.reqDl = (b) => { S.reqMenu = false; const st = asOfStamp(); log(`download: Required inspections as ${b.dataset.f}, one row per place with its round, inspected or not and the action taken; stamped "Figures as of ${st}" (UXD-250)`); toast(`Download: Required inspections as ${b.dataset.f}, stamped "Figures as of ${st}".`); };
 const asOfRender = render;
 render = function () { if (S && S.place !== 'reqgl') S.reqMenu = false; asOfRender(); };
+/* ---------------- UXD-252 (the owner, 2026-11-29): on the desktop layout a report's ⋯ menu opens just under its ⋯
+   button, over the list, as menus do on a computer; it closes when an item or anything outside it is clicked. Before,
+   the desktop grid had no place for it and it dropped to the bottom of the screen. The phone is unchanged. ---------------- */
+(() => { const st = document.createElement('style'); st.textContent = 'html.dk .dlmenu { position:absolute !important; top:50px; right:12px; width:270px; margin:0 !important; z-index:30 !important; background:#fff; box-shadow:0 4px 14px rgba(0,0,0,.18); } html.dk .dlshade { position:absolute; inset:0; z-index:29; background:transparent; } html:not(.dk) .dlshade { display:none; }'; document.head.appendChild(st); })();
+const dmInside = SCREENS.inside;
+SCREENS.inside = function () {
+  let h = dmInside.call(SCREENS);
+  const open = '<div class="card" style="margin:0 8px;position:relative;z-index:2">';
+  if (h.includes(open) && (S.repMenu || S.reqMenu)) h = h.replace(open, '<div class="dlshade" data-act="dlClose"></div><div class="card dlmenu" style="margin:0 8px;position:relative;z-index:2">');
+  return h;
+};
+ACT.dlClose = () => { S.repMenu = false; S.reqMenu = false; render(); };
 $('scenarios').innerHTML = SCEN.map(([t], i) => `<button class="sc" data-sc="${i}">${t}</button>`).join('');
 $('scenarios').addEventListener('click', (e) => { const b = e.target.closest('[data-sc]'); if (b) { $('cNoSignal').checked = false; if (b.dataset.sc !== '8') $('cNoSms').checked = false; $('cWaiting').checked = false; if (!SCEN[+b.dataset.sc][0].includes('Location off')) $('cLocOff').checked = false; SCEN[+b.dataset.sc][1](); } });
 
