@@ -606,8 +606,8 @@ const two = (left, right, cls = '') => `<div class="two"><div>${left}</div><asid
 const GOV_TEXT = 'Department header<br><span class="ghost">(placeholder: name and artwork to come)</span>';
 const GOV = () => `<div class="gov"><div class="emb">emb.</div><div>${GOV_TEXT}</div></div>`;
 const langSeg = () => `<div class="seg" role="group" aria-label="${t('language')}"><button data-act="lang" data-l="mr" aria-pressed="${S.lang === 'mr'}">मराठी</button><button data-act="lang" data-l="en" aria-pressed="${S.lang === 'en'}">English</button></div>`;
-const SUBS = [['licences', 'licences'], ['help', 'help'], ['account', 'account']]; // SXD-33: the papers list is a view of My matters; My submissions is its Sent by you filter
-const SUB_OF = { licences: 'licences', licence: 'licences', leaving: 'licences', help: 'help', account: 'account', chmob: 'account' };
+const SUBS = [['help', 'help']]; // SXD-33: the papers list is a view of My matters; SXD-34: the licences and the account are on My firm itself
+const SUB_OF = { help: 'help' };
 /* the desktop frame: the header, a top bar (business, language, sign out), the four sections in a left menu with the
    pages of My business under it, and the screen; signed out, the screen sits in a narrow column in the middle */
 function deskChrome(inner, opts) {
@@ -722,7 +722,7 @@ SCR.home = function () {
   ${todo.length ? todo.map(({ m, l, i }) => (l ? licCard(l, i) : `<button class="card" data-act="openMatter" data-m="${m.id}"><b>${actionOf(m) === 'reply' ? `${t('reply')} · ${esc(noticeNo(m))}` : `${t('contest')} · ${esc(m.sampleNo)}`}</b>${tags(m)}${dateBanner(dueOf(m))}</button>`)).join('') : `<p class="hint">${t('nothingTodo')}</p>`}
   ${latest.length ? `<h3>${t('latestUpd')}</h3>${latest.map((x) => updRow(x, true)).join('')}<button class="lnk" data-act="nav" data-s="messages">${t('allUpd')} ›</button>` : ''}`;
   const glanceH = `<h3>${t('glance')}</h3>
-  ${b.licences.length ? `<p class="hint" style="margin-top:6px">${t('licences')}</p><div class="figs">${Object.entries(licBy).map(([inp, ls]) => `<button class="figb" data-act="nav" data-s="licences"><b>${ls.length}</b><span>${esc(inp)} · ${ls.map((l) => t(licWord(l))).join(', ')}</span></button>`).join('')}</div>` : ''}
+  ${b.licences.length ? `<p class="hint" style="margin-top:6px">${t('licences')}</p><div class="figs">${Object.entries(licBy).map(([inp, ls]) => `<button class="figb" data-act="nav" data-s="business"><b>${ls.length}</b><span>${esc(inp)} · ${ls.map((l) => t(licWord(l))).join(', ')}</span></button>`).join('')}</div>` : ''}
   <p class="hint" style="margin-top:8px">${t('matters')}</p><div class="figs"><button class="figb" data-act="mattersOpen" data-o="open"><b>${open}</b><span>${t('openFirst')}</span></button><button class="figb" data-act="mattersOpen" data-o="closed"><b>${closed}</b><span>${t('closedL')}</span></button></div>
   ${samples.length ? `<p class="hint" style="margin-top:8px">${t('samples')}</p><div class="figs">${samples.map((m) => `<button class="figb" data-act="openMatter" data-m="${m.id}"><b>${esc(m.input)}</b><span>${m.state === 'lab' ? t('sLab') : m.state === 'passed' ? t('sPassed') : t('sFailed')}</span></button>`).join('')}</div>` : ''}
   `;
@@ -949,22 +949,26 @@ SCR.message = function () {
 
 /* My business and its pages */
 SCR.business = function () {
+  /* SXD-34 (the owner, 2026-11-29; review 12 R5 to R7): one page about the firm. The Account page and the Licences list
+     page are folded in; each fact is said once. The language stays in the top bar only. */
   const b = B();
-  return chrome(`<h2 id="h" tabindex="-1">${esc(b.name)}</h2>
-  <dl class="kv"><dt>${bi('Constitution', 'घटना')}</dt><dd>${esc(b.constitution)}</dd><dt>${bi('Address', 'पत्ता')}</dt><dd>${esc(b.address)}</dd><dt>${t('regMobile')}</dt><dd>${esc(b.mobile)}</dd></dl>
-  <p class="hint">${b.licensed ? t('correctEp') : t('correctOffice')}</p>
-  ${b.places.length ? `<h3>${t('places')}</h3>${b.places.map((p) => `<div class="card"><b>${esc(p.name)}</b><span class="hint">${esc(p.district)} ${bi('district', 'जिल्हा')}</span></div>`).join('')}` : `<p class="hint">${bi('No place in Maharashtra on record: you appear only as a party to a notice about your products.', 'महाराष्ट्रात कोणतेही ठिकाण नोंदलेले नाही: आपण फक्त आपल्या उत्पादनांबाबतच्या नोटिशीतील पक्षकार आहात.')}</p>`}
-  ${desk() ? '' : `<h3>${bi('More', 'अधिक')}</h3>
-  ${SUBS.map(([s, k]) => `<button class="card" data-act="goto" data-s="${s}"><b>${t(k)} ›</b></button>`).join('')}`}`, { title: t('business') });
-};
-SCR.licences = function () {
-  const b = B();
-  const chip = licChip;
-  const list = desk()
-    ? table([bi('Input', 'निविष्ठा'), bi('Kind', 'प्रकार'), bi('Licence no.', 'परवाना क्र.'), bi('Valid to', 'पर्यंत वैध'), bi('State', 'स्थिती')], b.licences.map((l, i) => `<tr data-act="openLic" data-i="${i}"><td><button class="lnk" data-act="openLic" data-i="${i}">${esc(l.input)}</button></td><td>${esc(l.kind)}</td><td>${esc(l.no)}</td><td>${fd(l.to)}</td><td>${chip(l)}</td></tr>`))
-    : b.licences.map((l, i) => `<button class="card" data-act="openLic" data-i="${i}"><div class="row"><b>${esc(l.input)}</b>${chip(l)}</div><span class="hint">${esc(l.kind)}<br>${esc(l.no)} · ${bi('valid to', 'पर्यंत वैध')} ${fd(l.to)}</span></button>`).join('');
-  return chrome(`<h2 id="h" tabindex="-1">${t('licences')}</h2>
-  ${b.licences.length ? `<p class="hint">${t('asOn', { d: fd('2026-11-20') })} · e-Parwana</p>${list}` : `<p>${t('noLicence')}</p>`}`, { title: t('licences'), back: true, wide: true });
+  const firm = `<h2 id="h" tabindex="-1">${esc(b.name)}</h2>
+  <dl class="kv"><dt>${bi('Constitution', 'घटना')}</dt><dd>${esc(b.constitution)}</dd><dt>${bi('Address', 'पत्ता')}</dt><dd>${esc(b.address)}</dd></dl>
+  <p class="hint">${b.licensed ? t('correctEp') : t('correctOffice')}</p>`;
+  const mobile = `<h3>${t('regMobile')}</h3>
+  <dl class="kv"><dt>${bi('Number', 'क्रमांक')}</dt><dd>${esc(b.mobile)}</dd><dt>${t('mobileFrom')}</dt><dd>${esc(bi(b.mobileFrom[0], b.mobileFrom[1]))}</dd></dl>
+  <button class="btn alt" data-act="chStart">${t('chMob')}</button>
+  <p class="hint">${bi('Lost the old phone? The district office changes it after a check. One login for the whole firm: there are no staff accounts.', 'जुना फोन हरवला? जिल्हा कार्यालय तपासणीनंतर बदलते. संपूर्ण फर्मसाठी एकच लॉगिन: कर्मचारी खाती नाहीत.')}</p>`;
+  const lics = b.licences.length
+    ? `<h3>${t('licences')}</h3><p class="hint">${t('asOn', { d: fd('2026-11-20') })} · e-Parwana</p>${b.licences.map((l, i) => `<button class="card" data-act="openLic" data-i="${i}"><div class="row"><b>${esc(l.input)}</b>${licChip(l)}</div><span class="hint">${esc(licNo(l))} · ${bi('valid to', 'पर्यंत वैध')} ${fd(l.to)} ›</span></button>`).join('')}`
+    : `<h3>${t('licences')}</h3><p class="hint">${t('noLicence')}</p>`;
+  const places = b.places.length
+    ? `<h3>${t('places')}</h3>${b.places.map((p) => `<div class="card"><b>${esc(p.name)}</b><span class="hint">${esc(p.district)} ${bi('district', 'जिल्हा')}</span></div>`).join('')}`
+    : `<h3>${t('places')}</h3><p class="hint">${bi('No place in Maharashtra on record: you appear only as a party to a notice about your products.', 'महाराष्ट्रात कोणतेही ठिकाण नोंदलेले नाही: आपण फक्त आपल्या उत्पादनांबाबतच्या नोटिशीतील पक्षकार आहात.')}</p>`;
+  if (desk()) return chrome(two(firm + mobile, lics + places), { title: t('business'), wide: true });
+  return chrome(`${firm}${mobile}${lics}${places}
+  <button class="card" data-act="goto" data-s="help" style="margin-top:16px"><b>${t('help')} ›</b></button>
+  <button class="btn alt" data-act="signout">${t('signout')}</button>`, { title: t('business') });
 };
 SCR.licence = function () {
   const l = B().licences[S.lcur];
@@ -1035,7 +1039,7 @@ SCR.help = function () {
   return chrome(`<h2 id="h" tabindex="-1">${t('help')}</h2>
   <h3>${bi('Your offices', 'आपली कार्यालये')}</h3>${offs.map((o) => `<div class="card"><b>${esc(o.office)}</b><span class="hint">${esc(o.name)}, ${esc(o.des)}</span></div>`).join('')}
   <p class="hint">${t('noPhone')}</p>
-  <h3>${t('regMobile')}</h3><p class="hint">${t('changeMobile')}</p>
+  <h3>${t('regMobile')}</h3><p class="hint">${bi('Your registered mobile and how to change it are on My firm.', 'आपला नोंदणीकृत मोबाईल व तो बदलण्याची पद्धत माझी फर्म मध्ये आहे.')}</p><button class="lnk" data-act="nav" data-s="business">${t('business')} ›</button>
   <h3>${t('states')}</h3><dl class="kv"><dt>${t('sDue')}</dt><dd>${bi('The paper asks you to reply by its date.', 'कागदपत्रात दिलेल्या तारखेपर्यंत उत्तर द्यायचे आहे.')}</dd><dt>${t('sReplied')}</dt><dd>${bi('Your reply is with the officer.', 'आपले उत्तर अधिकाऱ्याकडे आहे.')}</dd><dt>${t('sOutcome')}</dt><dd>${bi('The officer recorded an outcome for each point.', 'अधिकाऱ्याने प्रत्येक मुद्द्यावर निर्णय नोंदवला.')}</dd><dt>${t('sNotComplied')}</dt><dd>${bi('No reply came in the period. You can still reply; it is marked late.', 'मुदतीत उत्तर आले नाही. आपण अजूनही उत्तर देऊ शकता; ते उशिराचे म्हणून नोंदवले जाते.')}</dd><dt>${t('sLicAuth')}</dt><dd>${bi('The licensing authority will decide on your licence.', 'परवाना प्राधिकारी आपल्या परवान्यावर निर्णय घेतील.')}</dd></dl>`, { title: t('help'), back: true });
 };
 /* SXD-31 (the owner, 2026-11-26): the firm changes its registered mobile itself while it still has the old phone: a
@@ -1051,15 +1055,6 @@ SCR.chmob = function () {
   else body = `<p>${t('chNewCode', { m: C.newv.slice(-3) })}</p>${err}<label class="f" for="cmv">${t('code')}</label><input class="t otp" id="cmv" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button class="btn main" data-act="chNewCode">${t('chConfirm')}</button>`;
   return chrome(`<h2 id="h" tabindex="-1">${t('chMob')}</h2>${body}
   <div class="sim">The code is 246810 on both phones. In the portal each code reaches only its own phone and is never shown on screen.</div>`, { title: t('chMob'), back: true, noNav: true });
-};
-SCR.account = function () {
-  const b = B();
-  return chrome(`<h2 id="h" tabindex="-1">${t('account')}</h2>
-  <dl class="kv"><dt>${t('regMobile')}</dt><dd>${esc(b.mobile)}</dd><dt>${t('mobileFrom')}</dt><dd>${esc(bi(b.mobileFrom[0], b.mobileFrom[1]))}</dd></dl>
-  <p class="hint">${t('changeMobile')}</p>
-  <button class="btn alt" data-act="chStart">${t('chMob')}</button>
-  <p class="hint">${bi('One login for the whole business: every licence and place (SXD-01). There are no staff accounts.', 'संपूर्ण व्यवसायासाठी एकच लॉगिन: प्रत्येक परवाना व ठिकाण (SXD-01). कर्मचारी खाती नाहीत.')}</p>
-  <button class="btn alt" data-act="signout">${t('signout')}</button>`, { title: t('account'), back: true });
 };
 
 /* ---------------- Actions ---------------- */
@@ -1133,7 +1128,7 @@ const ACT = {
   chLost: () => { S.cm.lost = !S.cm.lost; render(); },
   chOld: () => { const v = ($('cmv') || {}).value || ''; if (v !== '246810') { S.cm.err = t('wrongCode', { n: 2 }); return render(); } S.cm = { step: 'new', err: '' }; log('the old phone confirmed by its code'); render(); },
   chNew: () => { const v = (($('cmv') || {}).value || '').replace(/\D/g, ''); S.cm.newv = v; if (v.length !== 10) { S.cm.err = bi('Type the new 10-digit mobile number.', 'नवीन 10 अंकी मोबाईल क्रमांक टाका.'); return render(); } if (B().mobile.endsWith(v.slice(-3))) { S.cm.err = bi('That is the number already registered.', 'हाच क्रमांक आधीच नोंदणीकृत आहे.'); return render(); } S.cm.step = 'newcode'; S.cm.err = ''; log(`a code sent to the new mobile ••${v.slice(-3)}`); render(); },
-  chNewCode: () => { const v = ($('cmv') || {}).value || ''; if (v !== '246810') { S.cm.err = t('wrongCode', { n: 2 }); return render(); } const b = B(); const old = b.mobile.slice(-3); b.mobile = `••••• ••${S.cm.newv.slice(-3)}`; b.mobileFrom = [`Changed by the firm on ${fd(TODAY)}, confirmed by codes to the old and the new phone (SXD-31)`, `${fd(TODAY)} रोजी फर्मने बदलला, जुन्या व नवीन फोनवरील कोडने निश्चित (SXD-31)`]; log(`registered mobile changed ••${old} → ••${S.cm.newv.slice(-3)}; SMS to the old number; the district office informed; other sessions ended`); S.stack = S.stack.filter((x) => x.screen !== 'chmob'); S.screen = 'account'; toast(t('chDone')); },
+  chNewCode: () => { const v = ($('cmv') || {}).value || ''; if (v !== '246810') { S.cm.err = t('wrongCode', { n: 2 }); return render(); } const b = B(); const old = b.mobile.slice(-3); b.mobile = `••••• ••${S.cm.newv.slice(-3)}`; b.mobileFrom = [`Changed by the firm on ${fd(TODAY)}, confirmed by codes to the old and the new phone (SXD-31)`, `${fd(TODAY)} रोजी फर्मने बदलला, जुन्या व नवीन फोनवरील कोडने निश्चित (SXD-31)`]; log(`registered mobile changed ••${old} → ••${S.cm.newv.slice(-3)}; SMS to the old number; the district office informed; other sessions ended`); S.stack = S.stack.filter((x) => x.screen !== 'chmob'); S.section = 'business'; S.screen = 'business'; toast(t('chDone')); },
   signout: () => { log('signed out; the session is ended'); S.signed = false; S.stack = []; S.screen = 'signin'; render(); },
 };
 function afterSignin() {
