@@ -83,6 +83,13 @@ button.card { display:block; width:100%; text-align:left; cursor:pointer; }
 .seg button[aria-pressed="true"] { background:var(--ink); color:var(--inv); }
 .topbtn { background:none; border:1px solid var(--line); border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; min-height:34px; flex:none; }
 .otp { letter-spacing:.4em; font-size:20px; text-align:center; }
+/* SXD-35 (J1): the fixed action bar at the bottom of the phone screen, above the bottom bar */
+.abar { flex:none; border-top:2px solid var(--ink); background:var(--paper); padding:8px 12px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+.abar .meta { flex:1 1 140px; min-width:0; font-size:12px; font-weight:600; }
+.abar .btn { width:auto; flex:1 1 150px; margin:0; min-height:46px; }
+.abar .msg { flex:1 1 100%; margin:0; }
+.abar .lnk { min-height:36px; padding:4px 0; }
+.has-abar .toast { bottom:136px; }
 .toast { position:absolute; left:10px; right:10px; bottom:66px; background:var(--ink); color:var(--inv); padding:10px 12px; border-radius:6px; font-size:13px; z-index:9; }
 .row { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:baseline; }
 .kv { display:grid; grid-template-columns:minmax(0,40%) minmax(0,1fr); gap:4px 10px; font-size:13px; margin-top:6px; }
@@ -642,7 +649,8 @@ function chrome(inner, opts = {}) {
   // and one button for the other language
   const other = S.lang === 'mr' ? ['en', 'English'] : ['mr', 'मराठी'];
   const bar = `<div class="gov hd1">${back}<div class="emb">emb.</div><div class="lock"><span class="dept">${GOV_TEXT}</span><b class="pname">${esc(opts.title || t('portal'))}</b></div><button class="topbtn" data-act="lang" data-l="${other[0]}">${other[1]}</button></div>`;
-  return `${signedIn ? top : bar}<div class="scr" id="scr">${inner}</div>${S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : ''}${nav}`;
+  const abar = opts.abar ? `<div class="abar" role="region" aria-label="${bi('Action', 'कृती')}">${opts.abar}</div>` : '';
+  return `${signedIn ? top : bar}<div class="scr" id="scr">${inner}</div>${S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : ''}${abar}${nav}`;
 }
 function go(screen, extra = {}) { if (S.screen && S.screen !== screen) S.stack.push({ screen: S.screen, mcur: S.mcur, pcur: S.pcur }); S.screen = screen; Object.assign(S, extra); S.err = ''; render(); const s = $('scr'); if (s) s.scrollTop = 0; }
 function nav(section) { S.section = section; S.stack = []; S.screen = section; S.err = ''; render(); }
@@ -650,7 +658,10 @@ function render() {
   const fr = $('phone'); fr.className = desk() ? 'desk' : 'phone';
   document.documentElement.classList.toggle('desk-mode', desk());
   document.querySelectorAll('#layout [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === VIEW)));
+  const old = $('scr'); const keep = old && S.lastScreen === S.screen ? old.scrollTop : 0;
   const f = SCR[S.screen]; fr.innerHTML = f ? f() : '';
+  fr.classList.toggle('has-abar', !!fr.querySelector('.abar'));
+  const now = $('scr'); if (now && keep) now.scrollTop = keep; S.lastScreen = S.screen;
   const wk = S.screen === 'matters' && S.mview === 'papers' ? 'papers' : S.screen;
   $('where').textContent = WHERE[wk] ? `Screen: ${WHERE[wk]} · ${desk() ? 'desktop web portal' : 'phone app'}` : '';
   document.querySelectorAll('#scenarios .sc').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.biz === S.biz)));
@@ -783,9 +794,11 @@ SCR.matter = function () {
   const contactH = `<h3>${t('contact')}</h3><p style="margin:2px 0">${esc(o.office)}<br><span class="hint">${esc(o.name)}, ${esc(o.des)}</span></p><p class="hint">${t('noPhone')}</p>`;
   // desktop: the matter on the left; by when, the action, the timeline with its papers and the contact on the right (`10` section 8)
   if (desk()) return chrome(two(`${head}${fiveH(false)}${sampleInfo}${upInfo}${reply}${outcome}`, `${f.by ? `<h3 style="margin-top:4px">${t('byWhen')}</h3>${dateBanner(f.by)}` : ''}${btn}${addBtn}${fertPanel}${tlH}${contactH}`), { title: kindWord(m.kind), back: true, wide: true });
-  return chrome(`${head}${fiveH(true)}
-  ${btn}${addBtn}${fertPanel}${sampleInfo}${upInfo}${reply}${outcome}
-  ${tlH}${contactH}`, { title: kindWord(m.kind), back: true });
+  // SXD-35 (J1): on the phone the action and its date sit in the fixed bar, in view while the five answers scroll
+  const abar = btn ? `<span class="meta">${dueShort(f.by)}</span>${btn}` : '';
+  return chrome(`${head}${fiveH(!btn)}
+  ${addBtn}${fertPanel}${sampleInfo}${upInfo}${reply}${outcome}
+  ${tlH}${contactH}`, { title: kindWord(m.kind), back: true, abar });
 };
 
 /* SXD-28: which timeline line each paper belongs to. A line may name its papers (a fourth element); otherwise a paper goes
@@ -852,7 +865,7 @@ function dr() { const m = M(S.mcur); return S.drafts[m.id] || (S.drafts[m.id] = 
 SCR.reply = function () {
   const m = M(S.mcur); const d = dr(); const answered = m.points.filter((p) => (d.a[p.key] || {}).choice).length; const mr = S.lang === 'mr';
   const card = (p) => { const a = d.a[p.key] || {};
-    return `<div class="card"><b>${t('point')} ${p.n}. ${esc(p.t)}</b>
+    return `<div class="card" id="pt_${p.n}"><b>${t('point')} ${p.n}. ${esc(p.t)}</b>
     <p class="hint"><b style="display:inline">${t('found')}:</b> ${esc(p.obs)}</p>${p.photos ? `<p class="hint">${t('photos')}: ${Array.from({ length: p.photos }, (_, i) => `<span class="tag">photo-${p.n}-${i + 1}.jpg</span>`).join('')}</p>` : ''}
     <label class="f">${t('answer')} *</label>
     <div class="chips" role="group" aria-label="${t('answer')}">${Object.entries(CH).map(([k, [en, mm]]) => `<button data-act="ch" data-k="${p.key}" data-c="${k}" aria-pressed="${a.choice === k}">${esc(mr ? mm : en)}</button>`).join('')}</div>
@@ -862,13 +875,16 @@ SCR.reply = function () {
     ${(a.files || []).map((x) => `<span class="tag">${esc(x)}</span>`).join('')}
     <button class="btn alt" data-act="file" data-k="${p.key}" data-n="${p.n}">${t('addFiles')}</button></div>`; };
   const h = `<h2 id="h" tabindex="-1">${bi('Reply to notice', 'नोटिशीला उत्तर')} ${esc(noticeNo(m))}</h2>`;
+  // SXD-35 (J1): a refusal names the point and takes the seller to it
+  const errH = d.err ? `<div class="msg err" role="alert">${esc(d.err)}${d.errPt ? ` <button class="lnk" data-act="goPt" data-n="${d.errPt}">${bi(`Go to point ${d.errPt}`, `मुद्दा ${d.errPt} वर जा`)} ›</button>` : ''}</div>` : '';
   const status = `<p class="hint">${d.saved ? t('draft', { t: esc(d.saved) }) : t('notStarted')} · ${t('left', { k: answered, n: m.points.length })}</p>
-  ${d.err ? `<div class="msg err" role="alert">${esc(d.err)}</div>` : ''}`;
+  ${errH}`;
   const submit = `<button class="btn main" data-act="submitReply">${t('submitReply')}</button>
   <p class="hint">${bi('No code is asked: your signed-in session shows who sent it (SXD-06).', 'कोड विचारला जात नाही: आपले साइन-इन सत्र कोणी पाठवले ते दर्शवते (SXD-06).')}</p>`;
   // desktop: the points on the left; the date, the draft state and Submit stay in view on the right
   if (desk()) return chrome(two(`${h}${m.points.map(card).join('')}`, `${dateBanner(m.due)}${status}${submit}`, 'stick'), { title: t('reply'), back: true, noNav: true, wide: true });
-  return chrome(`${h}${dateBanner(m.due)}${status}${m.points.map(card).join('')}${submit}`, { title: t('reply'), back: true, noNav: true });
+  const abar = `<span class="meta">${t('left', { k: answered, n: m.points.length })} · ${dueShort(m.due)}</span><button class="btn main" data-act="submitReply">${t('submitReply')}</button>${errH}`;
+  return chrome(`${h}${dateBanner(m.due)}<p class="hint">${d.saved ? t('draft', { t: esc(d.saved) }) : t('notStarted')}</p>${m.points.map(card).join('')}<p class="hint">${bi('No code is asked: your signed-in session shows who sent it (SXD-06).', 'कोड विचारला जात नाही: आपले साइन-इन सत्र कोणी पाठवले ते दर्शवते (SXD-06).')}</p>`, { title: t('reply'), back: true, noNav: true, abar });
 };
 SCR.received = function () {
   const m = M(S.mcur); const r = S.lastReceipt;
@@ -1085,14 +1101,15 @@ const ACT = {
   download: () => toast(bi('Downloads the PDF (simulated).', 'PDF डाउनलोड होते (नमुना).')),
   toast: (b) => toast(b.dataset.m),
   startReply: () => go('reply'),
-  ch: (b) => { const d = dr(); const a = d.a[b.dataset.k] || (d.a[b.dataset.k] = {}); a.choice = b.dataset.c; d.saved = stamp(); d.err = ''; render(); },
+  goPt: (b) => { const el = $(`pt_${b.dataset.n}`); if (el) { el.scrollIntoView({ block: 'start' }); const f = el.querySelector('button, textarea, input'); if (f) f.focus({ preventScroll: true }); } },
+  ch: (b) => { const d = dr(); const a = d.a[b.dataset.k] || (d.a[b.dataset.k] = {}); a.choice = b.dataset.c; d.saved = stamp(); d.err = ''; d.errPt = null; render(); },
   file: (b) => { const d = dr(); const a = d.a[b.dataset.k] || (d.a[b.dataset.k] = {}); a.files = [...(a.files || []), `point-${b.dataset.n}-${(a.files || []).length + 1}.jpg`]; d.saved = stamp(); render(); },
   submitReply: () => {
     const m = M(S.mcur); const d = dr();
     for (const p of m.points) { const a = d.a[p.key] || {};
-      if (!a.choice) { d.err = t('errNone', { n: p.n }); return render(); }
-      if (a.choice === 'will' && !a.by) { d.err = t('errDate', { n: p.n }); return render(); }
-      if (a.choice !== 'none' && !(a.text || '').trim()) { d.err = t('errExpl', { n: p.n }); return render(); } }
+      if (!a.choice) { d.err = t('errNone', { n: p.n }); d.errPt = p.n; return render(); }
+      if (a.choice === 'will' && !a.by) { d.err = t('errDate', { n: p.n }); d.errPt = p.n; return render(); }
+      if (a.choice !== 'none' && !(a.text || '').trim()) { d.err = t('errExpl', { n: p.n }); d.errPt = p.n; return render(); } }
     const at = stamp(); const late = day(TODAY) > day(m.due); const no = `RCP-2026-${String(4000 + clock)}`;
     m.reply = { at, late, no, points: Object.fromEntries(m.points.map((p) => { const a = d.a[p.key]; return [p.key, { choice: a.choice, by: a.by ? fd(a.by) : '', text: (a.text || '').trim(), files: a.files || [] }]; })) };
     m.state = 'replied'; m.tl.push([TODAY, late ? 'You replied (after the period: marked late)' : 'You replied', late ? 'आपण उत्तर दिले (मुदतीनंतर: उशिराचे)' : 'आपण उत्तर दिले']);
