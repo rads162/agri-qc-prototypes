@@ -6838,6 +6838,33 @@ render = function (...a) {
   if (w && desk && w.textContent.includes(' · S-21 bottom bar')) w.textContent = w.textContent.replace(' · S-21 bottom bar', ' · left menu (desktop)');
   return r;
 };
+/* ---------------- UXD-250 (the owner, 2026-11-29, the last point of P9): the reports the Guideline asks for (UXD-248,
+   10_as_is_process.md section 2 I1 to I3) download from the report each Dashboard figure opens; no new button or screen.
+   (1) Samples drawn (Against target) opened from the Dashboard gets the report's ⋯ menu with Download (Excel / PDF): the
+   progress against targets (I1). Opened from My work it keeps no download (UXD-80). (2) Required inspections (S-112)
+   gets the same ⋯ menu: one row per place with its round, inspected or not, and the action taken (I2 godowns, I3
+   manufacturing units). (3) Every report download is stamped "Figures as of {date} {time}" (UXD-249). ---------------- */
+const asOfStamp = () => { const d = new Date(); return `${dmyNow()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const dlMenu = (act) => `<div class="card" style="margin:0 8px;position:relative;z-index:2"><button class="lnk" data-act="${act}" data-f="Excel" style="display:block;margin:0">⤓ Download (Excel)</button><button class="lnk" data-act="${act}" data-f="PDF" style="display:block;margin:0">⤓ Download (PDF)</button><span class="hint">With the filters in force · stamped "Figures as of" the date and time of the download</span></div>`;
+const asOfInside = SCREENS.inside;
+SCREENS.inside = function () {
+  let h = asOfInside.call(SCREENS);
+  if (S.place === 'report' && isTgt() && S.reportFrom === 'dash') {
+    h = h.replace(/(<b style="font-size:13px">Report<\/b>)(<\/div>)/, `$1<button class="topbtn" data-act="repMenu" aria-label="More" aria-expanded="${!!S.repMenu}" style="margin-left:6px">⋯</button>$2${S.repMenu ? dlMenu('repDl') : ''}`);
+  }
+  if (S.place === 'reqgl') {
+    h = h.replace('<button class="topbtn" data-act="nav" data-place="search" aria-label="Search"', `<button class="topbtn" data-act="reqMenu" aria-label="More" aria-expanded="${!!S.reqMenu}">⋯</button><button class="topbtn" data-act="nav" data-place="search" aria-label="Search"`);
+    if (S.reqMenu) h = h.replace('<div class="scr">', `${dlMenu('reqDl')}<div class="scr">`);
+  }
+  if (S.place === 'report' && S.repMenu) h = h.replace('<span class="hint">With the filters in force</span>', '<span class="hint">With the filters in force · stamped "Figures as of" the date and time of the download</span>');
+  return h;
+};
+const asOfRepDl = ACT.repDl;
+ACT.repDl = (b, e) => { asOfRepDl(b, e); const st = asOfStamp(); log(`download stamped "Figures as of ${st}" (UXD-249)`); toast(`Download: the list as ${b.dataset.f}, stamped "Figures as of ${st}".`); };
+ACT.reqMenu = () => { S.reqMenu = !S.reqMenu; render(); };
+ACT.reqDl = (b) => { S.reqMenu = false; const st = asOfStamp(); log(`download: Required inspections as ${b.dataset.f}, one row per place with its round, inspected or not and the action taken; stamped "Figures as of ${st}" (UXD-250)`); toast(`Download: Required inspections as ${b.dataset.f}, stamped "Figures as of ${st}".`); };
+const asOfRender = render;
+render = function () { if (S && S.place !== 'reqgl') S.reqMenu = false; asOfRender(); };
 $('scenarios').innerHTML = SCEN.map(([t], i) => `<button class="sc" data-sc="${i}">${t}</button>`).join('');
 $('scenarios').addEventListener('click', (e) => { const b = e.target.closest('[data-sc]'); if (b) { $('cNoSignal').checked = false; if (b.dataset.sc !== '8') $('cNoSms').checked = false; $('cWaiting').checked = false; if (!SCEN[+b.dataset.sc][0].includes('Location off')) $('cLocOff').checked = false; SCEN[+b.dataset.sc][1](); } });
 
