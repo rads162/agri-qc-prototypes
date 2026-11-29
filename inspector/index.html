@@ -2302,7 +2302,7 @@ PLACES.lres = () => {
     + `<div class="card"><b>After consent</b>The complaint is filed in court; you record it on the prosecution.${S.k8c ? '<p class="hint">Consent granted.</p><button class="btn alt" data-act="j8go" data-p="lpros">Open the prosecution</button>' : ''}</div>`;
   else {
     const ended = S.k8appeal === 'none' || S.k8appeal === 'referee';
-    next = `<div class="card"><b>${ended ? (S.k8appeal === 'none' ? 'No appeal by 02 Dec 2026' : 'The referee sample also failed') : 'First report; the seller may appeal until ' + esc(r.appealUntil)}</b>${ended ? 'The court case is prepared for you to sign.' : 'Nothing to do now. If no appeal is made by then, or the referee sample also fails, the court case will be prepared for you to issue.'}</div>`
+    next = `<div class="card"><b>${ended ? (S.k8appeal === 'none' ? 'No appeal by 02 Dec 2026' : 'The referee sample also failed') : 'First report; the seller may appeal until ' + esc(r.appealUntil)}</b>${ended ? 'The court case is prepared for you to issue.' : 'Nothing to do now. If no appeal is made by then, or the referee sample also fails, the court case will be prepared for you to issue.'}</div>`
       + (ended ? j8card('Court case (prepared)', 'Prosecution with the result, the firm and the lot.', 'court', 'Open the prosecution for the failed fertiliser sample', 'Court case opened and signed. No. PR/2026/0079.') : '<div class="card"><b>Appeal</b>Not registered yet. The JDA registers an appeal and arranges the referee analysis (D-126).</div>')
       + '<p class="hint">The referee\'s period is not set by the Department yet (RQ-117).</p>';
   }
@@ -8041,6 +8041,73 @@ document.addEventListener('change', (e) => { const el = e.target; if (el && el.d
   '.dperw { margin:4px 0 2px; } html.dk .scr.dkgrid > .dperw { grid-column:1 / -1; }',
   'html.dk .scr.dkgrid > .dshw { grid-column:1 / -1; }',
 ].join('\n'); document.head.appendChild(st); })();
+render();
+/* ---------------- UXD-266 (the owner, 2026-11-29: "Have all types of scenarios for all actions in 'my work' so that they can
+   be tried .... e.g. only seeds failed sample is being shown"). Every action My work offers can now be tried for every
+   input: (1) Court cases to be filed: seeds (as before), fertilisers (the appeal period passed with no appeal) and
+   insecticides (the JDA's consent granted); (2) Pending verification: a reply received and no reply for each input, and
+   the partly complied fertiliser reply; (3) Intel received: one for each input; (4) a "My work · ..." scenario for each
+   action and input (sampling target, inspection target, intel, replies, stop sale and court case on a failed sample,
+   Start something else). Made-up rows. ---------------- */
+const mwVerify = REPORT_DEFS.n_verify[1];
+REPORT_DEFS.n_verify = ['Pending verification', () => [...mwVerify(),
+  { ...R('F1', 'N/2026/0150 · Fertilisers', 'Reply received – to be verified', 'received 10 Nov', 'Go through the reply', 'reply:tbv') },
+  { ...R('F2', 'N/2026/0133 · Insecticides', 'No reply by the due date', 'due 12 Nov', 'Act on each point', 'reply:noreply') },
+  { ...R('F1', 'N/2026/0134 · Fertilisers', 'No reply by the due date', 'due 13 Nov', 'Act on each point', 'reply:noreply') },
+].map((r) => ({ ...r, btn: r.btn || (r.act && r.act.startsWith('reply:noreply') ? 'Act on each point' : 'Go through the reply') }))];
+const mwDue = REPORT_DEFS.r_due[1];
+REPORT_DEFS.r_due = [REPORT_DEFS.r_due[0], () => { const rows = mwDue(); const at = rows.findIndex((r) => /^Intel /.test(r.l2 || ''));
+  const add = [R('F3', 'Intel IN/2026/0032 · DSAO, Pune · Seeds · "Soybean seed sold without bills"', 'Intel received', 'received 2 days ago · act by 24 Nov', 'Start inspection', 'intel:IN/2026/0032 (DSAO, Pune)'),
+    R('F2', 'Intel IN/2026/0033 · Flying squad, Pune · Insecticides · "Banned insecticide on sale"', 'Intel received', 'received today · act by 25 Nov', 'Start inspection', 'intel:IN/2026/0033 (Flying squad, Pune)')];
+  rows.splice(at < 0 ? 0 : at + 1, 0, ...add); return rows; }];
+const mwFile = REPORT_DEFS.f_file[1];
+REPORT_DEFS.f_file = ['Court cases to be filed', () => [...mwFile(),
+  R('F1', `${J8RES.fert.no} · Fertilisers · ${J8RES.fert.prod}, lot ${J8RES.fert.lot} · failed ${J8RES.fert.date.slice(0, 6)}`, 'Due', 'no appeal by 02 Dec 2026', 'File court case', 'j8court:fert'),
+  R('F2', `${J8RES.insect.no} · Insecticides · ${J8RES.insect.prod}, lot ${J8RES.insect.lot} · failed ${J8RES.insect.date.slice(0, 6)}`, 'Due', 'JDA consent granted 18 Nov', 'File court case', 'j8court:insect')]];
+const mwRowAct = ACT.rowAct;
+ACT.rowAct = (b, e) => {
+  const r = defRows(S.rep)[+b.dataset.i];
+  if (r && typeof r.act === 'string' && r.act.startsWith('j8court:')) {
+    const k = r.act.slice(8); S.k8 = k; S.k8g = ''; S.k8gOut = ''; S.k8by = ''; S.k8notStock = ''; S.k8ask = false; S.k8cmp = '';
+    S.k8appeal = k === 'fert' ? 'none' : ''; S.k8c = k === 'insect'; S.lresFrom = S.rep; S.place = 'lres'; return go('inside', { info: '', err: '' });
+  }
+  return mwRowAct(b, e);
+};
+// the scenarios
+const mwHome = () => { const s = SCEN.find((x) => x[0].startsWith('J3 My work')); s[1](); S.place = 'mywork'; S.part = ''; render(); };
+const mwRow = (k, re) => { mwHome(); S.rep = k; S.place = 'report'; render(); const rows = defRows(k); const i = rows.findIndex((r) => re.test(r.l2 || '')); if (i < 0) return; ACT.rowAct({ dataset: { i: String(i) } }); };
+const mwBtn = (sel) => { mwHome(); const b = document.querySelector(`#phone ${sel}`); if (b) b.click(); };
+const MW_SCEN = [
+  ['My work · Sampling target: seeds', () => { hint('Sampling target, Seeds pending: the crops still to sample, each opening the shops to go to.'); mwBtn('[data-k="t_pending"][data-in="Seeds"]'); }],
+  ['My work · Sampling target: fertilisers', () => { hint('Sampling target, Fertilisers pending.'); mwBtn('[data-k="t_pending"][data-in="Fertilisers"]'); }],
+  ['My work · Sampling target: insecticides', () => { hint('Sampling target, Insecticides pending.'); mwBtn('[data-k="t_pending"][data-in="Insecticides"]'); }],
+  ['My work · Sampling target: overdue', () => { hint('Sampling target, Overdue: the months whose samples were not drawn.'); mwBtn('[data-k="t_overdue"]'); }],
+  ['My work · Inspection target: before each season', () => { hint('Inspection target, Before each season, Pending: the places still to visit this round.'); mwBtn('[data-act="reqGl"][data-t="season"]'); }],
+  ['My work · Inspection target: insecticide sellers', () => { hint('Inspection target, Insecticide sellers (3 a year).'); mwBtn('[data-act="reqGl"][data-t="ins"]'); }],
+  ['My work · Inspection target: insecticide godowns', () => { hint('Inspection target, Insecticide godowns (once a quarter).'); mwBtn('[data-act="reqGl"][data-t="god"]'); }],
+  ['My work · Intel received: seeds', () => { hint('Intel from the DSAO on seeds: Start inspection opens Before you start with the intel as the reason.'); mwRow('r_due', /IN\/2026\/0032/); }],
+  ['My work · Intel received: fertilisers', () => { hint('Intel from the DSAO on fertilisers.'); mwRow('r_due', /IN\/2026\/0031/); }],
+  ['My work · Intel received: insecticides', () => { hint('Intel from the flying squad on insecticides.'); mwRow('r_due', /IN\/2026\/0033/); }],
+  ['My work · Reply received: seeds', () => { hint('A seed notice reply to go through point by point.'); mwRow('n_verify', /0101 · Seeds/); }],
+  ['My work · Reply received: fertilisers', () => { hint('A fertiliser notice reply to go through point by point.'); mwRow('n_verify', /0150 · Fertilisers/); }],
+  ['My work · Reply received: insecticides', () => { hint('An insecticide notice reply to go through point by point.'); mwRow('n_verify', /0140 · Insecticides/); }],
+  ['My work · Reply partly complied: fertilisers', () => { hint('A fertiliser reply with some points already decided.'); mwRow('n_verify', /0122 · Fertilisers/); }],
+  ['My work · No reply: seeds', () => { hint('No reply by the due date: every point is not complied; act on each.'); mwRow('n_verify', /0131 · Seeds/); }],
+  ['My work · No reply: fertilisers', () => { hint('No reply to a fertiliser notice: act on each point.'); mwRow('n_verify', /0134 · Fertilisers/); }],
+  ['My work · No reply: insecticides', () => { hint('No reply to an insecticide notice: act on each point.'); mwRow('n_verify', /0133 · Insecticides/); }],
+  ['My work · Failed sample, stop sale: seeds', () => { hint('A failed seed result: the stop sale of the lot at that shop is prepared; Issue it.'); mwRow('f_stop', /Seeds/); }],
+  ['My work · Failed sample, stop sale: fertilisers', () => { hint('A failed fertiliser result: first report, the seller may appeal; the stop sale is prepared.'); mwRow('f_stop', /Fertilisers/); }],
+  ['My work · Failed sample, stop sale: insecticides', () => { hint('A failed insecticide result: the stop sale is prepared.'); mwRow('f_stop', /Insecticides/); }],
+  ['My work · Court case to file: seeds', () => { hint('The failed seed sample: the court case is prepared.'); mwRow('f_file', /Seeds/); }],
+  ['My work · Court case to file: fertilisers', () => { hint('No appeal by 02 Dec: the court case on the failed fertiliser is prepared.'); mwRow('f_file', /Fertilisers/); }],
+  ['My work · Court case to file: insecticides', () => { hint('The JDA granted consent: file the complaint in court and record it on the prosecution.'); mwRow('f_file', /Insecticides/); }],
+  ['My work · Start: unlicensed shop', () => { hint('Start something else: a shop with no licence.'); mwBtn('[data-act="j4shop"]'); }],
+  ['My work · Start: find shops by product', () => { hint('Start something else: find the shops selling a product.'); mwBtn('[data-act="j4find"]'); }],
+  ['My work · Start: unclaimed stock', () => { hint('Start something else: stock that no one claims.'); mwBtn('[data-act="ucStart"]'); }],
+  ['My work · Start: new inspection', () => { hint('Start something else: a new inspection once the sampling targets are met.'); const c = $('cTgtMet'); if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); } mwBtn('[data-act="niStart"]'); }],
+];
+MW_SCEN.forEach(([n, f]) => SCEN.push([n, () => { reset(); let first = null; const real = hint; hint = (x) => { if (first === null) first = x; }; try { f(); } finally { hint = real; } if (first) hint(first); }]));   // keep this scenario's own hint, not the My work one
+$('scenarios').innerHTML = SCEN.map(([tt], i) => `<button class="sc" data-sc="${i}">${tt}</button>`).join('');
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
