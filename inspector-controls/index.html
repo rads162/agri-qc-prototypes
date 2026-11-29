@@ -1015,7 +1015,7 @@ PLACES.mywork = (sup) => {
     ${secHtml('Action on Notice replies', figBtn('n_verify', 'Pending verification') + figBtn('n_notcomplied', 'Not complied: action due'))}
     ${secHtml('Legal action on failed samples', figBtn('f_file', 'Court cases to be filed'))}`;
   const own = sup ? '<p class="hint">Your own inspections only; no targets (UXD-27, UXD-28).</p>' : '';
-  return `<h2 id="h" tabindex="-1">My work</h2><p class="hint">${esc(POSTS[S.acting].name)} · Plan year 2026-27 · Figures as of 09:32${sup ? '' : ' · <button class="lnk" data-act="nav" data-place="dash">View full dashboard</button>'}</p>
+  return `<h2 id="h" tabindex="-1">My work</h2>${sup ? '' : '<p class="hint"><button class="lnk" data-act="nav" data-place="dash">View full dashboard</button></p>'}
     ${secHtml('Inspections to complete', figBtn('c_notice', 'Notice not issued') + figBtn('c_sample', 'Sample to draw') + figBtn('c_form', 'Sample form unfinished'))}${own}${done}
     <i data-mwend></i>`;
 };
@@ -1870,7 +1870,7 @@ const j6AllIssued = (j) => j6inputs(j).every((inp) => j6n(inp) && j6n(inp).state
 PLACES.nfill = () => {
   const n = j6n(S.ncur); const pts = j6cs(J()).filter((p) => p.inp === S.ncur);
   return `<h2 id="h" tabindex="-1">Notice: ${esc(S.ncur)}</h2>
-    <label class="f" for="n_days">Reply within (days) *</label><input class="t" id="n_days" data-nf="period" inputmode="numeric" value="${esc(n.period)}">
+    <label class="f" for="n_days">Reply within (days) *</label><input class="t" id="n_days" data-nf="period" inputmode="numeric" value="${esc(n.period)}"><span class="hint" data-replyby="1" style="display:block">Reply by ${esc(replyByLabel(n))}</span>
     <p class="hint">8 days as printed on the Department's form (NOT-02). Another number asks why.</p>
     ${String(n.period) !== '8' ? `<label class="f" for="n_why">Why a different period? *</label><input class="t" id="n_why" data-nf="why" value="${esc(n.why)}">` : ''}
     <label class="f" for="n_person">Person present for the firm</label><input class="t" id="n_person" data-nf="person" placeholder="Leave empty to use the licence holder" value="${esc(n.person)}">
@@ -3141,6 +3141,11 @@ const SEND_LIMIT = {
 };
 const basisWord = (input) => (SEND_LIMIT[input] && SEND_LIMIT[input].basis === 'guideline' ? 'QC Guideline 2026-27' : 'Department service level (not in the Guideline)');
 const PROTO_TODAY = new Date(2026, 10, 20);
+// UXD-260: the reply-by date beside every "reply within {n} days": the notice's own due date once issued, else today + n
+const replyByDate = (n) => { const d = new Date(PROTO_TODAY); d.setDate(d.getDate() + (parseInt((n && n.period) || 8, 10) || 0)); return d; };
+const replyByDmy = (n) => { if (n && n.due && n.state && n.state !== 'draft') return /\d{4}/.test(n.due) ? n.due : `${n.due} 2026`; const d = replyByDate(n); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
+const replyByLabel = (n) => { const d = replyByDate(n); return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); };
+
 const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pDay = (t) => { const m = /^(\d{1,2}) (\w{3})/.exec(t || ''); return m && MON3.includes(m[2]) ? new Date(2026, MON3.indexOf(m[2]), +m[1]) : null; };
 const fDay = (d) => `${String(d.getDate()).padStart(2, '0')} ${MON3[d.getMonth()]}`;
@@ -5064,7 +5069,7 @@ PLACES.review = () => {
   h = h.replace(/<div style="padding:4px 0">(\d+)\. ([\s\S]*?)<\/div>/g, (m, num) => `${m}${rvAction(j, inp, +num)}`);
   const d = +n.period;
   const form = `<div class="secc"><b>The notice</b>
-      <label class="f" for="rv_p">Reply within (days) *</label><input class="t" id="rv_p" data-rv="period" inputmode="numeric" value="${esc(n.period)}" style="max-width:120px">
+      <label class="f" for="rv_p">Reply within (days) *</label><input class="t" id="rv_p" data-rv="period" inputmode="numeric" value="${esc(n.period)}" style="max-width:120px"><span class="hint" data-replyby="1" style="display:block">Reply by ${esc(replyByLabel(n))}</span>
       ${d !== rvDefault(j) ? `<label class="f" for="rv_w">Why not ${rvDefault(j)} days? *</label><input class="t" id="rv_w" data-rv="why" value="${esc(n.why)}">` : ''}
       <label class="f" for="rv_pp">Person present</label><input class="t" id="rv_pp" data-rv="person" value="${esc(n.person)}" placeholder="Leave empty for the licence holder">
       <button class="lnk" data-act="rvPreview" style="margin-top:6px">See the notice ›</button></div>`;
@@ -5227,8 +5232,8 @@ function noticePaper(inp) {
   const closing = inp === 'Insecticides'
     ? `<p>वरील मुद्दा क्रमांक <b>${viol}</b> प्रमाणे आपल्या कीटकनाशक विक्रीच्या दुकानात/गोदामात उणिवा आढळून आल्या आहेत. त्याची पूर्तता तात्काळ करून मुद्देनिहाय आपला खुलासा खाली स्वाक्षरी करणाऱ्या कीटकनाशक निरीक्षकास <b>${days}</b> दिवसांचे आत पाठवावा. वर दिलेल्या मुदतीत आपला खुलासा प्राप्त न झाल्यास आपले काहीही म्हणणे नाही असे गृहीत धरून व तो योग्य नसल्यास आपल्या विरुद्ध कायदेशीर कार्यवाही करण्यात येईल.</p><p class="cl">संबंधित तरतुदी: ${esc(clause)}</p>`
     : inp === 'Seeds'
-      ? `<p>वरील मुद्दा क्र. <b>${viol}</b> विचारात घेता आपणाकडून बियाणे आदेश १९८३ मधील <b>${esc(clause)}</b> चे उल्लंघन झालेले आहे. वरील मुद्देनिहाय पूर्तता करून आपला खुलासा खाली स्वाक्षरी करणाऱ्यास <b>${days} दिवसांत</b> पाठवावा. विहित मुदतीतील आपला खुलासा प्राप्त झाला नाही तर आपला परवाना रद्द करणे तसेच वरील कायद्यान्वये आपल्या विरुद्ध कारवाई केली जाईल याची नोंद घ्यावी.</p>`
-      : `<p>वरील मुद्दा क्र. <b>${viol}</b> विचारात घेता आपणाकडून खत नियंत्रण आदेश १९८५ मधील <b>${esc(clause)}</b> चे उल्लंघन झालेले आहे. वरील मुद्देनिहाय पूर्तता करून आपला खुलासा खाली स्वाक्षरी करणाऱ्यास <b>${days} दिवसांत</b> पाठवावा. विहित मुदतीतील आपला खुलासा प्राप्त झाली नाही तर आपला परवाना रद्द करणे तसेच वरील कायद्यान्वये आपल्या विरुद्ध कारवाई केली जाईल याची नोंद घ्यावी.</p>`;
+      ? `<p>वरील मुद्दा क्र. <b>${viol}</b> विचारात घेता आपणाकडून बियाणे आदेश १९८३ मधील <b>${esc(clause)}</b> चे उल्लंघन झालेले आहे. वरील मुद्देनिहाय पूर्तता करून आपला खुलासा खाली स्वाक्षरी करणाऱ्यास <b>${days} दिवसांत (दि. ${esc(replyByDmy(n))} पर्यंत)</b> पाठवावा. विहित मुदतीतील आपला खुलासा प्राप्त झाला नाही तर आपला परवाना रद्द करणे तसेच वरील कायद्यान्वये आपल्या विरुद्ध कारवाई केली जाईल याची नोंद घ्यावी.</p>`
+      : `<p>वरील मुद्दा क्र. <b>${viol}</b> विचारात घेता आपणाकडून खत नियंत्रण आदेश १९८५ मधील <b>${esc(clause)}</b> चे उल्लंघन झालेले आहे. वरील मुद्देनिहाय पूर्तता करून आपला खुलासा खाली स्वाक्षरी करणाऱ्यास <b>${days} दिवसांत (दि. ${esc(replyByDmy(n))} पर्यंत)</b> पाठवावा. विहित मुदतीतील आपला खुलासा प्राप्त झाली नाही तर आपला परवाना रद्द करणे तसेच वरील कायद्यान्वये आपल्या विरुद्ध कारवाई केली जाईल याची नोंद घ्यावी.</p>`;
   const prods = j.prods.filter((p) => p.input === inp);
   const ptsOfProd = (p) => Object.entries(j.pprod || {}).filter(([, l]) => l.some((x) => x.startsWith(p.name))).map(([k]) => k.split(':')[1]).join(', ') || '—';
   const plist = prods.length ? `<p style="font-weight:700;margin-top:10px">सोबत जोडलेली यादी</p><table class="t"><tr><th>अ.क्र.</th><th>उत्पादन</th><th>कंपनी</th><th>बॅच क्र.</th><th>मुद्दा क्र.</th></tr>${prods.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${esc(p.mfr || '—')}</td><td>${esc(p.lot || '—')}</td><td>${esc(ptsOfProd(p))}</td></tr>`).join('')}</table>` : '';
@@ -7796,12 +7801,14 @@ render = function (...a) {
       ph.querySelectorAll('.secc > b').forEach((b) => { if (b.textContent === 'Required inspections / complaints / intel') b.textContent = 'Required inspections / intel'; });
       ph.querySelectorAll('input[name="src"][value="complaint"]').forEach((i) => { if (!i.checked) { const l = i.closest('label'); if (l) l.remove(); } });
       ph.querySelectorAll('[data-rep="r_comp"]').forEach((el) => el.remove());
+      // UXD-259: Explain delays (the inspector's reasons for late steps) and the supervisor's Reasons to find on are Phase 2
+      ph.querySelectorAll('.secc').forEach((s) => { const h = s.querySelector(':scope > b'); if (h && ['Explain delays', 'Reasons to give', 'Reasons to find on'].includes(h.textContent.trim())) s.remove(); });
       ph.querySelectorAll('.secc').forEach((s) => { const h = s.querySelector(':scope > b'); if (h && h.textContent === 'Complaints' && s.querySelector('[data-rk="comp"]')) s.remove(); });
     }
   } catch (e) { console.error(e); }
   return r;
 };
-SCEN.forEach((s, i) => { if (/complaint|Complaint|J9 Required/.test(s[0])) { const f = s[1]; SCEN[i] = [s[0], (...a) => { S.release = 'all'; const r = f(...a); S.release = 'all'; render(); return r; }]; } });
+SCEN.forEach((s, i) => { if (/complaint|Complaint|J9 Required|Explain delays|Reasons to/.test(s[0])) { const f = s[1]; SCEN[i] = [s[0], (...a) => { S.release = 'all'; const r = f(...a); S.release = 'all'; render(); return r; }]; } });
 render();
 /* ---------------- UXD-256 (the owner, 2026-11-29): My work's two target sections are named "Inspection target" (was
    "Required inspections · {round}") and "Sampling target" (was "Sampling targets"), in every layout. ---------------- */
@@ -7840,6 +7847,9 @@ render = function (...a) {
   return r;
 };
 render();
+/* UXD-260: the "Reply by" line under "Reply within (days)" follows the number as it is typed */
+document.addEventListener('input', (e) => { const el = e.target; if (!el.matches || !el.matches('#rv_p, #n_days')) return; const h = el.parentElement.querySelector('[data-replyby]'); if (!h) return;
+  const v = parseInt(el.value, 10); h.textContent = v > 0 ? `Reply by ${replyByLabel({ period: v })}` : 'Reply by: give the number of days'; });
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
 (async () => {
