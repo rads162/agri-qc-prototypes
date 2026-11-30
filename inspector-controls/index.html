@@ -322,6 +322,7 @@ html.simple .wrap { grid-template-columns:minmax(0,380px); justify-content:cente
     <div id="smsPapers"></div>
     <p class="where">One-time code from the shop (UXD-234): where the person present confirms with a code sent to the licence holder's registered mobile; tick to ask it. Never blocks: without the code a reason is recorded.</p>
     <div id="codePoints"></div>
+    <p class="where">Time limits not set by law (UXD-267, State admin settings): verify a reply within <input id="slaVerify" type="number" min="1" max="60" value="7" style="width:3.5em"> days; issue the stop sale after a failed result within <input id="slaStop" type="number" min="1" max="30" value="3" style="width:3.5em"> working days; file a seed or fertiliser court case within <input id="slaCourt" type="number" min="1" max="180" value="30" style="width:3.5em"> days. An insecticide court case: one month, per the Guideline (not a setting).</p>
     <p class="where">eSign links (UXD-240, UXD-241): each link is valid for <input id="esValid" type="number" min="1" max="7" value="1" style="width:3.5em"> day(s); after <input id="esLimit" type="number" min="1" max="10" value="3" style="width:3.5em"> unanswered link(s) the inspector records the response. The link always goes to the firm portal and by SMS.</p>
     <h3>Conditions</h3>
     <div class="grid2">
@@ -8050,9 +8051,9 @@ render();
    Start something else). Made-up rows. ---------------- */
 const mwVerify = REPORT_DEFS.n_verify[1];
 REPORT_DEFS.n_verify = ['Pending verification', () => [...mwVerify(),
-  { ...R('F1', 'N/2026/0150 · Fertilisers', 'Reply received – to be verified', 'received 10 Nov', 'Go through the reply', 'reply:tbv') },
-  { ...R('F2', 'N/2026/0133 · Insecticides', 'No reply by the due date', 'due 12 Nov', 'Act on each point', 'reply:noreply') },
-  { ...R('F1', 'N/2026/0134 · Fertilisers', 'No reply by the due date', 'due 13 Nov', 'Act on each point', 'reply:noreply') },
+  { ...R('F1', 'N/2026/0150 · Fertilisers', 'Reply received – to be verified', 'received 15 Nov', 'Go through the reply', 'reply:tbv') },
+  { ...R('F2', 'N/2026/0133 · Insecticides', 'No reply by the due date', 'due 16 Nov', 'Act on each point', 'reply:noreply') },
+  { ...R('F1', 'N/2026/0134 · Fertilisers', 'No reply by the due date', 'due 17 Nov', 'Act on each point', 'reply:noreply') },
 ].map((r) => ({ ...r, btn: r.btn || (r.act && r.act.startsWith('reply:noreply') ? 'Act on each point' : 'Go through the reply') }))];
 const mwDue = REPORT_DEFS.r_due[1];
 REPORT_DEFS.r_due = [REPORT_DEFS.r_due[0], () => { const rows = mwDue(); const at = rows.findIndex((r) => /^Intel /.test(r.l2 || ''));
@@ -8061,14 +8062,14 @@ REPORT_DEFS.r_due = [REPORT_DEFS.r_due[0], () => { const rows = mwDue(); const a
   rows.splice(at < 0 ? 0 : at + 1, 0, ...add); return rows; }];
 const mwFile = REPORT_DEFS.f_file[1];
 REPORT_DEFS.f_file = ['Court cases to be filed', () => [...mwFile(),
-  R('F1', `${J8RES.fert.no} · Fertilisers · ${J8RES.fert.prod}, lot ${J8RES.fert.lot} · failed ${J8RES.fert.date.slice(0, 6)}`, 'Due', 'no appeal by 02 Dec 2026', 'File court case', 'j8court:fert'),
+  R('F1', `${J8RES.fert.no} · Fertilisers · ${J8RES.fert.prod}, lot ${J8RES.fert.lot} · failed ${J8RES.fert.date.slice(0, 6)}`, 'Due', 'referee sample also failed 12 Nov', 'File court case', 'j8court:fert'),
   R('F2', `${J8RES.insect.no} · Insecticides · ${J8RES.insect.prod}, lot ${J8RES.insect.lot} · failed ${J8RES.insect.date.slice(0, 6)}`, 'Due', 'JDA consent granted 18 Nov', 'File court case', 'j8court:insect')]];
 const mwRowAct = ACT.rowAct;
 ACT.rowAct = (b, e) => {
   const r = defRows(S.rep)[+b.dataset.i];
   if (r && typeof r.act === 'string' && r.act.startsWith('j8court:')) {
     const k = r.act.slice(8); S.k8 = k; S.k8g = ''; S.k8gOut = ''; S.k8by = ''; S.k8notStock = ''; S.k8ask = false; S.k8cmp = '';
-    S.k8appeal = k === 'fert' ? 'none' : ''; S.k8c = k === 'insect'; S.lresFrom = S.rep; S.place = 'lres'; return go('inside', { info: '', err: '' });
+    S.k8appeal = k === 'fert' ? 'referee' : ''; S.k8c = k === 'insect'; S.lresFrom = S.rep; S.place = 'lres'; return go('inside', { info: '', err: '' });
   }
   return mwRowAct(b, e);
 };
@@ -8098,7 +8099,7 @@ const MW_SCEN = [
   ['My work · Failed sample, stop sale: fertilisers', () => { hint('A failed fertiliser result: first report, the seller may appeal; the stop sale is prepared.'); mwRow('f_stop', /Fertilisers/); }],
   ['My work · Failed sample, stop sale: insecticides', () => { hint('A failed insecticide result: the stop sale is prepared.'); mwRow('f_stop', /Insecticides/); }],
   ['My work · Court case to file: seeds', () => { hint('The failed seed sample: the court case is prepared.'); mwRow('f_file', /Seeds/); }],
-  ['My work · Court case to file: fertilisers', () => { hint('No appeal by 02 Dec: the court case on the failed fertiliser is prepared.'); mwRow('f_file', /Fertilisers/); }],
+  ['My work · Court case to file: fertilisers', () => { hint('The referee sample also failed: the court case on the failed fertiliser is prepared.'); mwRow('f_file', /Fertilisers/); }],
   ['My work · Court case to file: insecticides', () => { hint('The JDA granted consent: file the complaint in court and record it on the prosecution.'); mwRow('f_file', /Insecticides/); }],
   ['My work · Start: unlicensed shop', () => { hint('Start something else: a shop with no licence.'); mwBtn('[data-act="j4shop"]'); }],
   ['My work · Start: find shops by product', () => { hint('Start something else: find the shops selling a product.'); mwBtn('[data-act="j4find"]'); }],
@@ -8107,6 +8108,60 @@ const MW_SCEN = [
 ];
 MW_SCEN.forEach(([n, f]) => SCEN.push([n, () => { reset(); let first = null; const real = hint; hint = (x) => { if (first === null) first = x; }; try { f(); } finally { hint = real; } if (first) hint(first); }]));   // keep this scenario's own hint, not the My work one
 $('scenarios').innerHTML = SCEN.map(([tt], i) => `<button class="sc" data-sc="${i}">${tt}</button>`).join('');
+render();
+/* ---------------- UXD-267 (the owner, 2026-11-30: "go as per recommendation ... anything not from the law is a setting"):
+   My work's action cards show Pending and Overdue, like the targets. Replies to verify, Stop sale to issue and Court
+   cases to be filed each open a list sorted by due date, every row with its date and where the limit comes from: the
+   insecticide court case "per the Guideline" (one month, Guideline p.22); the others "portal limit (State admin
+   setting)" until the Department answers (DQ-239, DQ-241): verify a reply in 7 days, issue the stop sale in 3 working
+   days, file a seed or fertiliser court case in 30 days. Overdue is shown in red; it never blocks the act. ---------- */
+const SLA_SET = { verify: 7, stop: 3, court: 30 };
+const SLA_GL_INS_COURT = 30;   // Guideline p.22: within one month (insecticides); not a setting
+const dParse = (s) => { const m = /(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.exec(s || ''); return m ? new Date(2026, MON3.indexOf(m[2]), +m[1]) : null; };
+const dAdd = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dAddWork = (d, n) => { const x = new Date(d); let k = 0; while (k < n) { x.setDate(x.getDate() + 1); if (x.getDay() !== 0 && x.getDay() !== 6) k += 1; } return x; };
+const dFmt = (d) => `${String(d.getDate()).padStart(2, '0')} ${MON3[d.getMonth()]}`;
+const slaDue = (k, r) => {
+  if (k === 'n_verify') { const base = dParse(r.date); if (!base) return null; return { due: dAdd(base, SLA_SET.verify), src: `portal limit, ${SLA_SET.verify} days (State admin setting)` }; }
+  if (k === 'f_stop') { const base = dParse(r.date); if (!base) return null; return { due: dAddWork(base, SLA_SET.stop), src: `portal limit, ${SLA_SET.stop} working days (State admin setting)` }; }
+  if (k === 'f_file') {
+    if (/Insecticides/.test(r.l2)) { const base = dParse((r.l2.match(/failed ([^·]+)$/) || [])[1]); return base ? { due: dAdd(base, SLA_GL_INS_COURT), src: 'per the Guideline, within one month' } : null; }
+    const base = /referee/.test(r.date) ? dParse(r.date) : dParse((r.l2.match(/failed ([^·]+)$/) || [])[1]); return base ? { due: dAdd(base, SLA_SET.court), src: `portal limit, ${SLA_SET.court} days (State admin setting)` } : null;
+  }
+  return null;
+};
+const SLA_KEYS = { n_verify: 'Replies to verify', f_stop: 'Stop sale to issue', f_file: 'Court cases to be filed' };
+Object.keys(SLA_KEYS).forEach((k) => {
+  const base = REPORT_DEFS[k][1];
+  const rows = () => base().map((r) => { const d = slaDue(k, r); if (!d) return { ...r, _due: null, _late: false };
+    const late = d.due < PROTO_TODAY; return { ...r, _due: d.due, _late: late, date: `${late ? 'overdue · was due' : 'due'} ${dFmt(d.due)} · ${d.src}`, word: late ? `${r.word} · overdue` : r.word }; })
+    .sort((a, b) => (a._due || 0) - (b._due || 0));
+  REPORT_DEFS[k] = [REPORT_DEFS[k][0], rows];
+  REPORT_DEFS[`${k}_p`] = [`${SLA_KEYS[k]}: pending`, () => rows().filter((r) => !r._late)];
+  REPORT_DEFS[`${k}_o`] = [`${SLA_KEYS[k]}: overdue`, () => rows().filter((r) => r._late)];
+});
+const slaCard = (k, late) => { let n = 0; try { n = defRows(`${k}_${late ? 'o' : 'p'}`).length; } catch (e) { n = 0; }
+  const lab = late ? 'Overdue' : 'Pending'; return n ? `<button class="figb${late ? ' slaod' : ''}" data-act="report" data-k="${k}_${late ? 'o' : 'p'}"><b>${n}</b><span>${lab}</span></button>` : `<div class="figb" aria-disabled="true" style="cursor:default"><b>0</b><span>${lab}</span></div>`; };
+const slaGroup = (k) => `<div class="hint" style="width:100%;margin:4px 0 0">${SLA_KEYS[k]}</div>${slaCard(k, false)}${slaCard(k, true)}`;
+const slaRender = render;
+render = function (...a) {
+  const r = slaRender.apply(this, a);
+  try {
+    if (S && S.screen === 'inside' && S.place === 'mywork' && S.me && S.me.kind !== 'supervisory') {
+      const ph = $('phone');
+      ph.querySelectorAll('.secc').forEach((s) => { const h = s.querySelector(':scope > b'); const figs = s.querySelector('.figs'); if (!h || !figs || figs.dataset.sla) return;
+        if (h.textContent === 'Action on Notice replies') { figs.innerHTML = slaGroup('n_verify'); figs.dataset.sla = '1'; }
+        if (h.textContent === 'Action on Failed Samples') { figs.innerHTML = slaGroup('f_stop') + slaGroup('f_file'); figs.dataset.sla = '1'; } });
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+(() => { const st = document.createElement('style'); st.textContent = '.figb.slaod b { color:#b3261e; } .figb.slaod { border-color:#b3261e; }'; document.head.appendChild(st);
+  const num = (id, lo, hi, key, say) => { const el = $(id); if (!el) return; el.addEventListener('change', () => { const v = Math.max(lo, Math.min(hi, parseInt(el.value, 10) || lo)); el.value = v; SLA_SET[key] = v; log(`State admin (simulated): ${say(v)}`); render(); }); };
+  num('slaVerify', 1, 60, 'verify', (v) => `verify a reply within ${v} days`);
+  num('slaStop', 1, 30, 'stop', (v) => `issue the stop sale after a failed result within ${v} working days`);
+  num('slaCourt', 1, 180, 'court', (v) => `file a seed or fertiliser court case within ${v} days`);
+})();
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
