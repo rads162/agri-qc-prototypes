@@ -8471,6 +8471,35 @@ render = function () {
   const b = [...document.querySelectorAll('#phone .secc > b')].find((x) => /^Sampling target/.test(x.textContent.trim()));
   if (b && !b.querySelector('[data-place="targets"]')) b.insertAdjacentHTML('beforeend', '<button class="lnk" data-act="nav" data-place="targets" style="float:right;margin:0;min-height:0;padding:0;font-weight:400;font-size:12px">Targets and history ›</button>');
 };
+/* ---------------- UXD-277 (the owner, 2026-11-30): My work with fewer borders, the whole prototype in black and white,
+   and a line after Work in Progress. (1) On My work the sections (Sampling target, Inspection target, the Action
+   cards, Intel received, Start something else) lose their box and the target cards inside them lose theirs: a section
+   is its heading and its numbers, set apart by space. The numbers keep one thin border, since each is a button. (2) An
+   Overdue count is black like the rest (no red text or border), here and on every screen. (3) The search button's
+   magnifier shows in grey, so nothing on screen has colour. (4) A full-width line follows the Work in Progress list,
+   setting it apart from the targets and actions below. ---------------- */
+(() => { const st = document.createElement('style'); st.textContent = [
+  '.figb.slaod b { color:inherit !important; } .figb.slaod { border-color:var(--ink) !important; }',
+  '.scr.mw .secc { border:0 !important; padding:0 !important; margin-top:18px !important; background:transparent !important; }',
+  '.scr.mw .tgc { border:0 !important; padding:0 !important; background:transparent !important; }',
+  '.scr.mw .figb { border-color:var(--line) !important; }',
+  '.scr.mw hr.mwline { border:0; border-top:2px solid var(--ink); margin:16px 0 4px; }',
+  '.topbtn[aria-label="Search"], .topbtn[aria-label="Search"] * { filter:grayscale(1); }',
+  '.pbanner, .pbanner * { color:var(--ink) !important; border-color:var(--ink) !important; }',
+].join(' '); document.head.appendChild(st); })();
+const bwRender = render;
+render = function () {
+  bwRender();
+  const scr = document.querySelector('#phone .scr'); if (!scr) return;
+  const mw = S && S.screen === 'inside' && S.place === 'mywork';
+  scr.classList.toggle('mw', !!mw);
+  if (!mw) return;
+  const wip = [...scr.querySelectorAll(':scope > h3')].find((h) => h.textContent.trim() === 'Work in Progress');
+  if (wip && !scr.querySelector('hr.mwline')) {
+    let last = wip; while (last.nextElementSibling && last.nextElementSibling.matches('button.choice, .choice')) last = last.nextElementSibling;
+    last.insertAdjacentHTML('afterend', '<hr class="mwline" aria-hidden="true">');
+  }
+};
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
