@@ -8380,14 +8380,110 @@ const TR_EN_MR = [
 ];
 SEED_PTS.forEach(([en, mr]) => { const e = en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); const m = mr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   TR_MR_EN.unshift([new RegExp(`^${m}$`), en]); TR_EN_MR.unshift([new RegExp(`^${e}$`), mr]); TR_EN_MR.unshift([new RegExp(`^${e}: No \\(point (\\d+)\\)$`), `${mr}: नाही (मुद्दा $1)`]); });
+// ---------------- UXD-278: batch 2 (Forms IV, V, V(B), V(C), V(D), V(E), VI, VIII, H; the s.22(3) receipt; the seizure
+// memo; the revocation of the stop order; the report to the Magistrate), English → Marathi, proposed ----------------
+[
+  [/^To$/, 'प्रति'], [/^FORM IV$/, 'नमुना IV'], [/^\(See rule 28\)$/, '(नियम 28 पहा)'],
+  [/^The records detailed below have this day been seized by me under the provisions of clause \(d\) of sub-section \(1\) of section 14 of the Seeds Act, 1966 \(No\. 54 of 1966\) from the premises of$/, 'बियाणे अधिनियम, 1966 (1966 चा क्र. 54) च्या कलम 14 च्या उपकलम (1) च्या खंड (ड) च्या तरतुदींनुसार खाली तपशील दिलेले अभिलेख मी आज'],
+  [/^situated at (?!.*samples of seeds)(.*)\.$/, '($1 येथील) यांच्या जागेतून जप्त केले आहेत.'], [/^situated at (.*):$/, '($1 येथील) यांच्या जागेतून जप्त केला आहे:'],
+  [/^Details of records seized$/, 'जप्त केलेल्या अभिलेखांचा तपशील'], [/^Record$/, 'अभिलेख'],
+  [/^V\(B\): FORM OF RECEIPT FOR THE SEIZED INSECTICIDES$/, 'नमुना V(ब): जप्त केलेल्या कीटकनाशकांची पावती'], [/^\(See rule 32\)$/, '(नियम 32 पहा)'],
+  [/^The stock of the insecticide\(s\) detailed below has this day$/, 'खाली तपशील दिलेला कीटकनाशकांचा साठा आज'], [/^of the month$/, 'महिना'], [/^of year$/, 'वर्ष'],
+  [/^been seized by me under the provisions of clause \(d\) of sub-section \(1\) of section 21 of the Insecticides Act, 1968, from the premises of M\/s$/, 'रोजी कीटकनाशक अधिनियम, 1968 च्या कलम 21 च्या उपकलम (1) च्या खंड (ड) च्या तरतुदींनुसार मी मे.'],
+  [/^Name of the insecticide with complete details, like purity, type of formulation, etc\.$/, 'कीटकनाशकाचे संपूर्ण तपशीलासह नाव (शुद्धता, फॉर्म्युलेशनचा प्रकार इ.)'],
+  [/^Remarks \(page\/folio number of the stock register\)$/, 'शेरा (साठा नोंदवहीचा पान/फोलिओ क्रमांक)'],
+  [/^I have appended my signatures with date and seal on the page\/folio number$/, 'मी कीटकनाशक साठा नोंदवहीच्या पान/फोलिओ क्रमांक'],
+  [/^of the stock register of insecticides and taken a copy thereof for record\.$/, 'वर दिनांक व शिक्क्यासह स्वाक्षरी केली असून अभिलेखासाठी त्याची प्रत घेतली आहे.'],
+  [/^Date: (\d.*)$/, 'दिनांक: $1'], [/^Date (\d.*)$/, 'दिनांक $1'],
+  [/^Seizure memo$/, 'जप्ती ज्ञापन'], [/^\(no prescribed form\)$/, '(विहित नमुना नाही)'],
+  [/^No form is prescribed for a seizure of seed stock \(Seeds Act s\.14\(1\)\(c\); Seeds \(Control\) Order cl\.13\(1\)\(d\)\)\. The dealer receives these particulars\.$/, 'बियाणे साठ्याच्या जप्तीसाठी नमुना विहित नाही (बियाणे अधिनियम कलम 14(1)(क); बियाणे नियंत्रण आदेश खंड 13(1)(ड)). विक्रेत्यास हा तपशील दिला जातो.'],
+  [/^No form is prescribed for seized records \(Insecticides Act s\.21\(1\)\(b\)\); a Magistrate is informed \(s\.22\(1\)\)\. The dealer receives these particulars\.$/, 'जप्त अभिलेखांसाठी नमुना विहित नाही (कीटकनाशक अधिनियम कलम 21(1)(ब)); दंडाधिकाऱ्यांना कळविले जाते (कलम 22(1)). विक्रेत्यास हा तपशील दिला जातो.'],
+  [/^Seized on (.*) from the premises of$/, '$1 रोजी यांच्या जागेतून जप्त:'],
+  [/^FORM VIII$/, 'नमुना VIII'], [/^\(See rule 39\) · Memorandum for drawing the seed sample$/, '(नियम 39 पहा) · बियाण्याचा नमुना घेण्याबाबत ज्ञापन'],
+  [/^I have this day taken from the premises of$/, 'मी आज'],
+  [/^situated at (.*) samples of seeds specified below to have the same tested\/analysed by Seed Analyst\.$/, '($1 येथील) यांच्या जागेतून बियाणे विश्लेषकाकडून चाचणी/विश्लेषण करण्यासाठी खाली नमूद बियाण्याचे नमुने घेतले आहेत.'],
+  [/^Details of samples taken$/, 'घेतलेल्या नमुन्यांचा तपशील'], [/^cost demanded:$/, 'किंमत मागितली:'], [/^Yes$/, 'होय'], [/^No$/, 'नाही'],
+  [/^· cost ₹(\S+) · paid ₹(\S+) · party: (.*)$/, '· किंमत ₹$1 · दिलेली ₹$2 · पक्षकार: $3'],
+  [/^Signature of the party from whose premises samples taken and payment made:$/, 'ज्यांच्या जागेतून नमुने घेतले व रक्कम दिली त्या पक्षकाराची स्वाक्षरी:'],
+  [/^by the dealer's eSign, sample by sample \(above\)$/, 'विक्रेत्याची ई-स्वाक्षरी, प्रत्येक नमुन्यासाठी (वर)'],
+  [/^Persons present \(Seeds Act s\.14\(4\)\): (.*)$/, 'उपस्थित व्यक्ती (बियाणे अधिनियम कलम 14(4)): $1'],
+  [/^Goes to the shop once, when you tap Finish at this shop: in the firm portal and by SMS, with every sample's line\.$/, 'तपासणी पूर्ण केल्यावर एकदाच दुकानाला जाते: फर्म पोर्टलवर व SMS ने, प्रत्येक नमुन्याच्या ओळीसह.'],
+  [/^FORM VI$/, 'नमुना VI'], [/^\(See rule 34\) · Notice for drawing samples$/, '(नियम 34 पहा) · नमुना घेण्याबाबत सूचना'],
+  [/^I hereby give you the notice of my intention of taking a sample of seed from your stocks for the purposes of tests or analysis\.$/, 'चाचणी किंवा विश्लेषणासाठी आपल्या साठ्यातून बियाण्याचा नमुना घेण्याच्या माझ्या हेतूची सूचना मी याद्वारे आपणास देतो.'],
+  [/^Given at (.*) · in the firm portal and by SMS$/, '$1 वाजता दिली · फर्म पोर्टलवर व SMS ने'],
+  [/^V\(C\): INTIMATION TO PERSON\/LICENSEE FROM WHOM SAMPLE IS TAKEN$/, 'नमुना V(क): ज्यांच्याकडून नमुना घेतला त्या व्यक्ती/परवानाधारकास सूचना'], [/^\[See rule 33\]$/, '[नियम 33 पहा]'],
+  [/^M\/s\. (.*)$/, 'मे. $1'], [/^(.*) · PIN:\s*(.*)$/, '$1 · पिन: $2'],
+  [/^I have this (\S+) day of month (\S+) year (\d+) taken from the premises of M\/s (.*) \(Sale\/stock\/distribution License number (.*)\) situated at (.*), a sample of the insecticide specified below for the purposes of test or analysis:$/, 'मी आज, $1 दिवस, महिना $2, वर्ष $3 रोजी मे. $4 (विक्री/साठा/वितरण परवाना क्रमांक $5), $6 यांच्या जागेतून चाचणी किंवा विश्लेषणासाठी खाली नमूद कीटकनाशकाचा नमुना घेतला आहे:'],
+  [/^(\d)\. Signature of witness:\s*(.*)$/, '$1. साक्षीदाराची स्वाक्षरी: $2'], [/^\(Date, name and address\)$/, '(दिनांक, नाव व पत्ता)'],
+  [/^Received one sealed portion of sample along with a copy of this Form\.$/, 'या नमुन्याच्या प्रतीसह नमुन्याचा एक मोहोरबंद भाग मिळाला.'],
+  [/^Signature of the person from whom the sample is taken:$/, 'ज्यांच्याकडून नमुना घेतला त्या व्यक्तीची स्वाक्षरी:'],
+  [/^Items 4 and 6 are not in the sample form yet \(to add when built; DQ-98\)\.$/, 'बाबी 4 व 6 अद्याप नमुना फॉर्ममध्ये नाहीत (तयार करताना जोडणे; DQ-98).'],
+  [/^Receipt for the sample$/, 'नमुन्याची पावती'], [/^\(Insecticides Act s\.22\(3\); no form prescribed\)$/, '(कीटकनाशक अधिनियम कलम 22(3); नमुना विहित नाही)'],
+  [/^Received from M\/s (.*) a sample of (.*), batch (.*)\. The fair price of this sample shall be tendered if the sample, after test or analysis, is not found misbranded\.$/, 'मे. $1 यांच्याकडून $2 (बॅच $3) चा नमुना मिळाला. चाचणी किंवा विश्लेषणानंतर नमुना मिथ्याछापित (misbranded) आढळला नाही तर या नमुन्याची योग्य किंमत दिली जाईल.'],
+  [/^FORM V$/, 'नमुना V'], [/^\(See rule 29\) · Memorandum to Seed Analyst$/, '(नियम 29 पहा) · बियाणे विश्लेषकास ज्ञापन'],
+  [/^From: (.*)$/, 'कडून: $1'], [/^To: The Seed Analyst, (.*)$/, 'प्रति: बियाणे विश्लेषक, $1'], [/^To: The Insecticide Analyst \/ In-charge of testing Laboratory, (.*)$/, 'प्रति: कीटकनाशक विश्लेषक / चाचणी प्रयोगशाळा प्रभारी, $1'],
+  [/^To: The Insecticide Analyst, (.*)$/, 'प्रति: कीटकनाशक विश्लेषक, $1'], [/^To: the Magistrate, (.*)$/, 'प्रति: दंडाधिकारी, $1'], [/^To: (.*)$/, 'प्रति: $1'],
+  [/^The sample described below is sent herewith for test and analysis under clause \(b\) of sub-section \(1\) of section 14 and\/or clauses \(b\) and \(c\) of sub-section \(2\) of section 15 of the Seeds Act, 1966\.$/, 'बियाणे अधिनियम, 1966 च्या कलम 14 च्या उपकलम (1) च्या खंड (ब) आणि/किंवा कलम 15 च्या उपकलम (2) च्या खंड (ब) व (क) अन्वये खाली वर्णन केलेला नमुना चाचणी व विश्लेषणासाठी सोबत पाठविला आहे.'],
+  [/^2\. A copy of this memo and specimen impression of the seal used to seal the packet of sample is being sent separately by$/, '2. या ज्ञापनाची प्रत व नमुन्याचे पाकीट मोहोरबंद करण्यासाठी वापरलेल्या मोहोराचा नमुना ठसा स्वतंत्रपणे पाठविला जात आहे:'],
+  [/^post$/, 'टपालाने'], [/^hand$/, 'हस्ते'], [/^registered post$/, 'नोंदणीकृत टपालाने'],
+  [/^V\(D\): Form to be kept with sample in sealed packet$/, 'नमुना V(ड): मोहोरबंद पाकिटात नमुन्यासोबत ठेवायचा नमुना'], [/^\(see sub-rule \(1\) of rule 34\)$/, '(नियम 34 चा उपनियम (1) पहा)'],
+  [/^original sealed$/, 'मूळ मोहोरबंद'], [/^impression on the packet$/, 'पाकिटावर ठसा'], [/^\(Signature and seal\)$/, '(स्वाक्षरी व शिक्का)'],
+  [/^V\(E\): MEMORANDUM TO INSECTICIDE ANALYST$/, 'नमुना V(इ): कीटकनाशक विश्लेषकास ज्ञापन'], [/^\[See sub-rule \(3\) of rule 34\]$/, '[नियम 34 चा उपनियम (3) पहा]'],
+  [/^\(name, complete address and e-mail id of the Insecticide Inspector\)$/, '(कीटकनाशक निरीक्षकाचे नाव, संपूर्ण पत्ता व ई-मेल)'],
+  [/^1\. The portion of sample\/container described below is sent herewith for test or analysis under rule 34 of the Insecticides Rules, 1971:$/, '1. कीटकनाशक नियम, 1971 च्या नियम 34 अन्वये खाली वर्णन केलेला नमुन्याचा भाग/डबा चाचणी किंवा विश्लेषणासाठी सोबत पाठविला आहे:'],
+  [/^affixed$/, 'लावला'],
+  [/^2\. The portion of sample\/container has been assigned the distinct number or marked by me with the following mark: (.*)$/, '2. नमुन्याच्या भागाला/डब्याला मी खालील वेगळा क्रमांक/खूण दिली आहे: $1'],
+  [/^3\. A copy of this Memorandum along with a Form V\(D\) has been sent separately with the sample by$/, '3. या ज्ञापनाची प्रत नमुना V(ड) सह नमुन्यासोबत स्वतंत्रपणे पाठविली आहे:'],
+  [/^Revocation of the order not to dispose of stock \(release of the stop sale\)$/, 'साठ्याची विल्हेवाट न लावण्याचा आदेश रद्द (विक्री बंद आदेश मागे)'],
+  [/^The order (\S+) not to dispose of the stock below is revoked from (.*)\.$/, 'खालील साठ्याची विल्हेवाट न लावण्याचा आदेश $1, $2 पासून रद्द करण्यात येत आहे.'],
+  [/^Ground: The defects named in the order are removed \(section 15\(4\)\(c\) of the Seeds Act 1966\)\.$/, 'कारण: आदेशात नमूद दोष दूर झाले आहेत (बियाणे अधिनियम 1966 चे कलम 15(4)(क)).'], [/^Ground: (.*)$/, 'कारण: $1'],
+  [/^Stock checked on release, as noted at the stop sale:$/, 'आदेश मागे घेताना तपासलेला साठा (विक्री बंद करताना नोंदविल्याप्रमाणे):'],
+  [/^No form is prescribed for the revocation; this layout is proposed \(the Department to confirm when built\)\.$/, 'आदेश रद्द करण्यासाठी नमुना विहित नाही; हा आराखडा प्रस्तावित आहे (तयार करताना विभाग निश्चित करेल).'],
+  [/^Report of seizure to the Magistrate$/, 'दंडाधिकाऱ्यांना जप्तीचा अहवाल'],
+  [/^Under (.*): on (.*) I seized from (.*): (.*)\.$/, '$1 अन्वये: $2 रोजी मी $3 यांच्याकडून जप्त केले: $4.'],
+  [/^Seizure No\. (.*); receipt given: (.*)\.$/, 'जप्ती क्र. $1; दिलेली पावती: $2.'],
+  [/^The seized stock is now kept at: (.*)\.$/, 'जप्त साठा सध्या येथे ठेवला आहे: $1.'], [/^The seized records are now kept at: (.*)\.$/, 'जप्त अभिलेख सध्या येथे ठेवले आहेत: $1.'],
+  [/^I request your orders as to the custody thereof\.$/, 'त्याच्या ताब्याबाबत आपले आदेश व्हावेत ही विनंती.'],
+  [/^No form is prescribed; the content follows (.*), the layout is proposed \(the Department to confirm when built\)\.$/, 'नमुना विहित नाही; मजकूर $1 नुसार, आराखडा प्रस्तावित (तयार करताना विभाग निश्चित करेल).'],
+  [/^Form H \(see rule 12\(4\)\) · Preliminary inspection report of Seed Inspector on complaint$/, 'नमुना H (नियम 12(4) पहा) · तक्रारीवरील बियाणे निरीक्षकाचा प्राथमिक तपासणी अहवाल'],
+  [/^Date of receipt of complaint: (.*) · Date of inspection: (.*)$/, 'तक्रार मिळाल्याचा दिनांक: $1 · तपासणीचा दिनांक: $2'],
+  [/^\(a\) Complainant: (.*), village (.*), taluka (.*), district (.*)$/, '(अ) तक्रारदार: $1, गाव $2, ता. $3, जि. $4'],
+  [/^\(b\) Seed purchased: (.*)$/, '(ब) खरेदी केलेले बियाणे: $1'],
+  [/^\(c\) Sowing: date (.*) · area (.*) Ha\. · seeds per hill (.*) · depth (.*) · stage of the crop (.*)$/, '(क) पेरणी: दिनांक $1 · क्षेत्र $2 हे. · प्रति ठिकाण बिया $3 · खोली $4 · पिकाची अवस्था $5'],
+  [/^\(d\) Observation \((.*)\):$/, '(ड) निरीक्षण ($1):'], [/^Remarks: (.*)$/, 'शेरा: $1'],
+  [/^Signature of seed inspector: (.*) · of the complainant: (.*) · of the producer or representative of the seed company: (.*)$/, 'बियाणे निरीक्षकाची स्वाक्षरी: $1 · तक्रारदाराची: $2 · बियाणे उत्पादक किंवा कंपनी प्रतिनिधीची: $3'],
+].forEach((r) => TR_EN_MR.push(r));
+const LBL_MR = {
+  'Common name of the insecticide': 'कीटकनाशकाचे सामान्य नाव', 'Trade name, if any': 'व्यापारी नाव, असल्यास', 'Manufactured by': 'उत्पादक', 'Registration number': 'नोंदणी क्रमांक', 'Marketed by': 'विपणन करणारा',
+  'Manufacturing License No.': 'उत्पादन परवाना क्र.', 'Batch number': 'बॅच क्रमांक', 'Batch Number': 'बॅच क्रमांक', 'Date of manufacture': 'उत्पादन दिनांक', 'Date of expiry': 'मुदत संपण्याचा दिनांक',
+  'Stock before sampling': 'नमुना घेण्यापूर्वीचा साठा', 'Quantity of the sample taken': 'घेतलेल्या नमुन्याचे प्रमाण', 'Stock after sampling': 'नमुना घेतल्यानंतरचा साठा',
+  'Folio/page number of stock register': 'साठा नोंदवहीचा फोलिओ/पान क्रमांक', 'Any other relevant information': 'इतर संबंधित माहिती',
+  'Serial number of the sample': 'नमुन्याचा अनुक्रमांक', 'Date and place of collection': 'नमुना घेतल्याचा दिनांक व ठिकाण', 'Nature of the articles submitted for analysis/test': 'विश्लेषण/चाचणीसाठी पाठविलेल्या वस्तूचे स्वरूप',
+  'Name of insecticide (common name with active ingredient % and formulation type)': 'कीटकनाशकाचे नाव (सक्रिय घटक % व फॉर्म्युलेशन प्रकारासह सामान्य नाव)',
+  'Packing condition (original sealed / loose)': 'पॅकिंगची स्थिती (मूळ मोहोरबंद / सुटे)', 'Quantity of the sample': 'नमुन्याचे प्रमाण', 'Sample drawn on': 'नमुना घेतल्याचा दिनांक', 'Sample drawn by': 'नमुना घेणारे',
+  'Specimen seal of insecticide inspector / Licensee, if any': 'कीटकनाशक निरीक्षक / परवानाधारकाचा नमुना मोहोर, असल्यास', 'Distinct mark on the sealed packet of sample': 'मोहोरबंद पाकिटावरील वेगळी खूण',
+  'Common name of the insecticide (nominal content, type of formulation etc.)': 'कीटकनाशकाचे सामान्य नाव (नाममात्र घटक, फॉर्म्युलेशन प्रकार इ.)', 'State of packing of the sample': 'नमुन्याच्या पॅकिंगची स्थिती',
+  'Specimen Impression of the seal of the Inspector': 'निरीक्षकाच्या मोहोराचा नमुना ठसा',
+  'Rainfall pattern (enclose rainfall data)': 'पावसाचे स्वरूप (पावसाची आकडेवारी जोडावी)', 'Soil condition': 'जमिनीची स्थिती', '% pest/disease incidence based on field count': 'शेतातील मोजणीनुसार कीड/रोगाचे प्रमाण %',
+  '% pest/disease incidence in adjacent fields': 'शेजारच्या शेतांतील कीड/रोगाचे प्रमाण %', "% pest/disease of same lot in other's fields": 'त्याच लॉटचे इतरांच्या शेतांतील कीड/रोग %',
+  'Adopted package of practices/recommendations of seed producer': 'बियाणे उत्पादकाच्या शिफारशी/पद्धतींचा अवलंब', 'Expected yield, normal yield, difference in yield': 'अपेक्षित उत्पादन, सामान्य उत्पादन, उत्पादनातील फरक',
+  'Extra cost incurred towards plant protection measures': 'पीक संरक्षण उपायांवरील अतिरिक्त खर्च',
+};
+const FIX_MR = [[/not signed yet/g, 'अद्याप स्वाक्षरी नाही'], [/\(signed ([^)]*)\)/g, '(स्वाक्षरी $1)'], [/ES:eSigned/g, 'ई-स्वाक्षरी केली'], [/eSign at Finish/g, 'तपासणी पूर्ण करताना ई-स्वाक्षरी'],
+  [/signed on the phone/g, 'फोनवर स्वाक्षरी केली'], [/not present/g, 'उपस्थित नाही'], [/affected with pest and diseases/g, 'कीड व रोगाने बाधित'], [/ · lot /g, ' · लॉट '], [/, lot /g, ', लॉट '],
+  [/certification status:/g, 'प्रमाणन स्थिती:'], [/ dealer /g, ' विक्रेता '], [/quantity \/ containers:/g, 'प्रमाण / पाकिटे:'], [/cash memo:/g, 'रोख पावती:'], [/label:/g, 'लेबल:'], [/ sample (S\/)/g, ' नमुना $1'],
+  [/section (\S+) of the Insecticides Act 1968/g, 'कीटकनाशक अधिनियम 1968 चे कलम $1'], [/section (\S+) of the Seeds Act 1966/g, 'बियाणे अधिनियम 1966 चे कलम $1'], [/\bNovember\b/g, 'नोव्हेंबर'], [/\bTruthful\b/g, 'सत्यदर्शक']];
+const trLabelMr = (s) => { const m = /^((?:\d+|\([a-z0-9]+\))\.?\s*)([^:]+):\s*(.*)$/.exec(s); if (!m || !LBL_MR[m[2].trim()]) return null; return `${m[1]}${LBL_MR[m[2].trim()]}: ${m[3]}`.trim(); };
+const fixMr = (s) => FIX_MR.reduce((x, [re, out]) => x.replace(re, out), s);
 const trClause = (s) => DEVA(s).replace(/परिच्छेद/g, 'clause').replace(/कापुस\s*\(?\s*नियम 2010 चे नियम/g, 'Cotton Seeds Rules 2010, rule').replace(/कापुस/g, 'Cotton').replace(/बियाणे परवाना अट क्र\.\s*-?/g, 'seed licence condition no. ').replace(/परवाना अट क्र\.\s*/g, 'licence condition no. ').replace(/नियम/g, 'rule').replace(/खंड/g, 'clause').replace(/(\d)अ/g, '$1A').replace(/(\d)व/g, '$1 and').replace(/ व /g, ' and ').replace(/\(अ\)/g, '(a)');
 const trNode = (v, dir) => { const s = v.replace(/\s+/g, ' ').trim(); if (!s) return null; const rules = dir === 'en' ? TR_MR_EN : TR_EN_MR;
   const lead = (v.match(/^\s*/) || [''])[0]; const trail = (v.match(/\s*$/) || [''])[0];
-  for (const [re, out] of rules) { if (re.test(s)) return lead + (dir === 'en' ? DEVA(s.replace(re, out)) : s.replace(re, out)) + trail; }
+  for (const [re, out] of rules) { if (re.test(s)) return lead + (dir === 'en' ? DEVA(s.replace(re, out)) : fixMr(s.replace(re, out))) + trail; }
   if (dir === 'en' && /[\u0900-\u097F]/.test(s) && /(परिच्छेद|नियम|खंड|परवाना अट)/.test(s)) return lead + trClause(s) + trail;
+  if (dir === 'mr') { const lb = trLabelMr(s); if (lb) return lead + fixMr(lb) + trail; const fx = fixMr(s); if (fx !== s) return lead + fx + trail; }
   return null; };
-const PAPER_OF = (el) => { if (el.classList.contains('paper')) return 'mr'; const tx = (el.textContent || '').trim(); return /^(Draft\s*)?(FORM [IVX]+|Form [IVXA-H]+ \(|V\([A-E]\):)/.test(tx) ? 'en' : null; };
-const PAPER_DONE = (el) => /^(Draft\s*)?(FORM III|V\(A\):|Form VII|Form G)/.test((el.textContent || '').trim()) || el.classList.contains('paper');
+const PAPER_OF = (el) => { if (el.classList.contains('paper')) return 'mr'; const tx = (el.textContent || '').trim(); return /^(Draft\s*)?(FORM [IVX]+|Form [IVXA-H]+ \(|V\([A-E]\):|Receipt for the sample|Seizure memo|Revocation of the order|Report of seizure)/.test(tx) ? 'en' : null; };
+const PAPER_DONE = (el) => !!PAPER_OF(el);   // UXD-278: batch 2 drafted, every paper has both languages
 ACT.plang = (b) => { PLANG = b.dataset.l; log(`papers shown in ${PLANG === 'mr' ? 'Marathi' : 'English'}`); render(); };
 const plRender2 = render;
 render = function (...a) {
