@@ -208,6 +208,11 @@ html.simple .bar { display:none !important; }
       <button type="button" data-view="phone" aria-pressed="false">Phone (app)</button>
     </div>
     <span class="lbl">Same features in both; only the layout differs (RMD-21)</span>
+    <span class="lbl">Release</span>
+    <div class="seg" role="group" aria-label="Release">
+      <button type="button" data-phase="p1" aria-pressed="true">Phase 1</button>
+      <button type="button" data-phase="p2" aria-pressed="false">Phase 2</button>
+    </div>
   </div>
 
   <div class="stage" id="stage">
@@ -337,7 +342,7 @@ function fresh() {
 // seller mix per taluka: counts of sellers by the inputs their licence covers (S seeds, F fertiliser, I insecticides)
 const MIX = { Haveli:{S:60,F:80,I:30,SF:70,FI:40,SFI:50}, Baramati:{S:50,F:60,I:20,SF:55,FI:28,SFI:35}, Indapur:{S:45,F:60,I:18,SF:45,FI:25,SFI:30}, Junnar:{S:40,F:50,I:15,SF:40,FI:20,SFI:25}, Maval:{S:25,F:35,I:10,SF:25,FI:15,SFI:15} };
 
-const S = { role:ROLE_OF_CODE[SIGNED_CODE] || 'DSAO', Q:{}, view:(window.matchMedia && matchMedia('(max-width:820px)').matches ? 'phone' : 'desk'), route:'home', p:null, back:[], empty:false, slow:false, fail:false, sms:false, loading:false, toast:'', modal:null, sheet:false, log:[], dec:{}, chip:'all', D:fresh() };
+const S = { role:ROLE_OF_CODE[SIGNED_CODE] || 'DSAO', Q:{}, view:(window.matchMedia && matchMedia('(max-width:820px)').matches ? 'phone' : 'desk'), route:'home', p:null, back:[], empty:false, slow:false, fail:false, sms:false, loading:false, toast:'', modal:null, sheet:false, log:[], dec:{}, chip:'all', D:fresh(), phase:'p1' };
 
 function log(t) { S.log.unshift(`${new Date().toLocaleTimeString()}  ${t}`); document.getElementById('log').textContent = S.log.join('\n'); }
 function toast(t) { S.toast = t; clearTimeout(toast.h); toast.h = setTimeout(() => { S.toast = ''; render(); }, 3200); }
@@ -347,7 +352,7 @@ const waiting = () => S.empty ? { refs:0, divs:0, lift:0, late:0 } : {
   refs: S.D.referrals.filter((r) => r.status === 'waiting').length,
   divs: S.D.divisions.filter((d) => d.status === 'waiting').length,
   lift: S.D.orders.filter((o) => o.open && o.kind === 'cond' && o.checked).length,
-  late: S.D.late.length,
+  late: S.phase === 'p2' ? S.D.late.length : 0,
 };
 const district = () => {
   const ov = Object.values(S.D.insp).reduce((a, v) => a + v[5], 0);
@@ -372,7 +377,7 @@ const MENU_DQCI = [
   ['Communicate', [['ann', 'Announcements']]],
   ['My own work', [['inspect', 'Inspect (inspector module)']]],
 ];
-const menu = () => (S.role === 'DQCI' ? MENU_DQCI : S.role === 'DJDA' ? MENU_DJDA : S.role === 'DQC' ? MENU_DQC : S.role === 'COM' ? MENU_COM : S.role === 'SA' ? MENU_SA : MENU_DSAO);
+let menu = () => (S.role === 'DQCI' ? MENU_DQCI : S.role === 'DJDA' ? MENU_DJDA : S.role === 'DQC' ? MENU_DQC : S.role === 'COM' ? MENU_COM : S.role === 'SA' ? MENU_SA : MENU_DSAO);
 const DSAO_ONLY = new Set(['refs', 'ref', 'orders', 'order', 'divs', 'div', 'late']);
 const TOP = new Set(['home', 'refs', 'orders', 'divs', 'late', 'insp', 'samp', 'court', 'seized', 'intel', 'dash', 'people', 'ann', 'inspect', 'alerts', 'mfg', 'grades', 'forum']);
 
@@ -396,7 +401,7 @@ const SCREENS = {
         <button type="button" data-go="refs" ${w.refs ? '' : 'disabled'}><b>${w.refs}</b><span>Licence referrals to decide</span></button>
         <button type="button" data-go="divs" ${w.divs ? '' : 'disabled'}><b>${w.divs}</b><span>Shop divisions to approve</span></button>
         <button type="button" data-go="orders" ${w.lift ? '' : 'disabled'}><b>${w.lift}</b><span>Conditions reported met, to lift</span></button>
-        <button type="button" data-go="late" ${w.late ? '' : 'disabled'}><b>${w.late}</b><span>Late steps to find on</span></button></div>`}
+        <!--p2--><button type="button" data-go="late" ${w.late ? '' : 'disabled'}><b>${w.late}</b><span>Late steps to find on (Phase 2)</span></button><!--/p2--></div>`}
       <h3>The district</h3>
       <div class="figs">${fig(d.ov, 'Inspections overdue', 'insp')}${fig(d.court, 'Court cases late', 'court')}${fig(d.seized, 'Seized stock over 3 months', 'seized')}${fig(d.near, 'Shops near the sampling limit', 'samp')}</div>
       <p class="sub" style="margin-top:12px">Every figure opens the records behind it. <button type="button" class="lnk" data-go="people">Inspectors in your area</button></p>` };
@@ -569,7 +574,7 @@ const SCREENS = {
       <h3>Inspections</h3><div class="figs">${fig(sum(0), 'Seed and fertiliser shops', 'insp')}${fig(sum(1), 'Inspected before Rabi', 'insp')}${fig(d.ov, 'Overdue', 'insp')}</div>
       <h3>Samples</h3><div class="figs">${fig(S.D.samplesByInsp.reduce((a, r) => a + r[1], 0), 'Samples drawn', 'samp')}${fig(d.near, 'Shops near the limit', 'samp')}</div>
       <h3>Court cases and seizures</h3><div class="figs">${fig(d.court, 'Court cases late', 'court')}${fig(d.seized, 'Seized stock over 3 months', 'seized')}</div>
-      ${S.role !== 'DSAO' ? '' : `<h3>Time limits</h3><div class="figs">${fig(w.late, 'Late steps to find on', 'late')}</div>`}` };
+      ${S.role !== 'DSAO' ? '' : `<!--p2--><h3>Time limits <span class="tag">Phase 2</span> </h3><div class="figs">${fig(w.late, 'Late steps to find on', 'late')}</div><!--/p2-->`}` };
   },
   people() {
     return { id:'D-19', title:'Inspectors in your area', refs:'F11 · built · UXD-10', html:`
@@ -950,7 +955,7 @@ SCREENS.fcase = (id) => {
   if (S.Q.case !== id) S.Q = { case:id, status:c.status, next:'', file:'' };
   return { id:'Q-06', title:c.no, refs:'G4 · J-Q4 · RMD-40', html:`
     <h2>${esc(c.no)} · ${esc(c.firm)}</h2><p class="sub">${esc(c.forum)}</p>
-    <div class="kv"><span>Firm</span><span>${esc(c.firm)}${c.outside ? ' <span class="tag">Not in the portal\'s firms</span>' : ''}</span><span>Complaint</span><span>${esc(c.complaint || '—')}</span><span>Filed</span><span>${esc(c.filed)}</span><span>Next date</span><span>${esc(c.next)}</span><span>Status</span><span>${esc(c.status)}</span><span>Documents</span><span>${c.docs.map(esc).join('; ') || '—'}</span></div>
+    <div class="kv"><span>Firm</span><span>${esc(c.firm)}${c.outside ? ' <span class="tag">Not in the portal\'s firms</span>' : ''}</span><!--p2--><span>Complaint <span class="tag">Phase 2</span> </span><span>${esc(c.complaint || '—')}</span><!--/p2--><span>Filed</span><span>${esc(c.filed)}</span><span>Next date</span><span>${esc(c.next)}</span><span>Status</span><span>${esc(c.status)}</span><span>Documents</span><span>${c.docs.map(esc).join('; ') || '—'}</span></div>
     <h3>Update after a hearing</h3>
     <label class="f">Status</label><input class="t" value="${esc(S.Q.status)}" data-bind="q.status">
     <label class="f">Next date</label><input class="t" type="date" value="${esc(S.Q.next)}" data-bind="q.next">
@@ -965,7 +970,7 @@ SCREENS.fnew = () => {
     <h2>Add a consumer-forum case</h2>
     <label class="f">Firm</label><select class="t" data-bind="q.firm"><option value="">Choose a firm of the district</option>${['Patil Traders', 'Shree Samarth Agro', 'Kisan Seeds Centre', 'Om Sai Krushi', 'Ganesh Agro', 'Laxmi Agro'].map((x) => `<option ${f.firm === x ? 'selected' : ''}>${x}</option>`).join('')}<option value="__other" ${f.firm === '__other' ? 'selected' : ''}>Not in the portal's firms</option></select>
     ${f.firm === '__other' ? `<input class="t" style="margin-top:6px" placeholder="Firm's name as in the complaint" value="${esc(f.other || '')}" data-bind="q.other">` : ''}
-    <label class="f">Complaint it came from (optional)</label><input class="t" value="${esc(f.complaint || '')}" data-bind="q.complaint" placeholder="e.g. complaint reference">
+    <!--p2--><label class="f"><span class="tag">Phase 2</span> Complaint it came from (optional)</label><input class="t" value="${esc(f.complaint || '')}" data-bind="q.complaint" placeholder="e.g. complaint reference"><!--/p2-->
     <label class="f">Forum</label><input class="t" value="${esc(f.forum || '')}" data-bind="q.forum" placeholder="e.g. District Consumer Commission, Pune">
     <label class="f">Case number</label><input class="t" value="${esc(f.no || '')}" data-bind="q.no">
     <div class="cols2"><div><label class="f">Date filed</label><input class="t" type="date" value="${esc(f.filed || '')}" data-bind="q.filed"></div><div><label class="f">Next hearing date</label><input class="t" type="date" value="${esc(f.next || '')}" data-bind="q.next"></div></div>
@@ -1353,7 +1358,7 @@ function sdue() {
   if (S.empty) return { legal:0, refs:0, cfg:0, ofc:0, late:0, tgt:0, lift:0 };
   const D = S.D;
   return { legal:D.slegal.length, refs:D.referrals.filter((r) => r.dqc && r.status === 'waiting').length, cfg:D.scfg.filter((c) => c.status === 'waiting' && !c.mine).length,
-    ofc:D.smob.filter((m) => m.status === 'waiting').length + D.sprop.filter((p) => p.status === 'waiting').length, late:D.sacts.length, tgt:D.stgt.status === 'draft' ? 1 : 0,
+    ofc:D.smob.filter((m) => m.status === 'waiting').length + D.sprop.filter((p) => p.status === 'waiting').length, late:S.phase === 'p2' ? D.sacts.length : 0, tgt:D.stgt.status === 'draft' ? 1 : 0,
     lift:D.sorders.filter((o) => o.open && o.kind === 'cond' && o.checked).length };
 }
 function sstateTable() {
@@ -1375,7 +1380,7 @@ SCREENS.shome = () => {
       <button type="button" data-go="srefs" ${w.refs ? '' : 'disabled'}><b>${w.refs}</b><span>State-level licence referrals to decide</span></button>
       <button type="button" data-go="scfgs" ${w.cfg ? '' : 'disabled'}><b>${w.cfg}</b><span>Configuration changes to approve or return</span></button>
       <button type="button" data-go="sppl" ${w.ofc ? '' : 'disabled'}><b>${w.ofc}</b><span>Mobile-change requests and proposed transfers</span></button>
-      <button type="button" data-go="slate" ${w.late ? '' : 'disabled'}><b>${w.late}</b><span>Officers' late acts to find on</span></button>
+      <!--p2--><button type="button" data-go="slate" ${w.late ? '' : 'disabled'}><b>${w.late}</b><span>Officers' late acts to find on (Phase 2)</span></button><!--/p2-->
       <button type="button" data-go="stgt" ${w.tgt ? '' : 'disabled'}><b>${w.tgt}</b><span>District targets to issue (2026-27)</span></button></div>`}
     ${sstateTable()}
     <p class="sub" style="margin-top:12px">A division opens its districts; the figures are the same records every level reads (sample). <button type="button" class="lnk" data-go="people">Inspectors in your area</button> · <button type="button" class="lnk" data-go="sppl">Officers and posts</button></p>` };
@@ -1499,11 +1504,11 @@ SCREENS.slate = () => {
   return { id:'S-12', title:'Late acts and legal limits', refs:'K6 · J-S6 · RMD-78, RMD-83', html:`
     <h2>Late acts and legal limits</h2><p class="sub">By the built escalation ladder (interim, D-121; DQ-232).</p>
     <h3>Legal limits passed (${legal.length})</h3>${legal.length ? legal.map((l) => `<div class="card"><b>${esc(l.what)}</b><div class="k">${esc(l.who)} · passed ${esc(l.since)}</div>${D.sreminded[l.who] ? '<span class="tag">Reminded today</span>' : `<button type="button" class="btn alt" data-act="s-remind" data-who="${esc(l.who)}">Remind</button>`}</div>`).join('') : '<div class="msg note">No legal limit has passed.</div>'}
-    <h3>Officers' late acts to find on (${acts.length})</h3><p class="sub">Where you are the first level: a DSAO's, DJDA's or licensing authority's own act (RMD-78).</p>
+    <!--p2--><h3><span class="tag">Phase 2</span> Officers' late acts to find on (${acts.length})</h3><p class="sub">Where you are the first level: a DSAO's, DJDA's or licensing authority's own act (RMD-78).</p>
     ${acts.map((l) => `<div class="card"><b>${esc(l.who)}</b> · ${esc(l.step)}<div class="k">Due ${esc(l.due)} · ${l.days} days late</div><p style="margin:6px 0">Reason given: "${esc(l.reason)}"</p>${l.note ? `<p class="hint">${esc(l.note)}</p>` : ''}
       ${l.more ? `<p style="margin:6px 0">Request: ${esc(l.more)} <button type="button" class="btn alt" data-act="s-more" data-id="${l.id}" data-v="granted">Grant</button><button type="button" class="btn alt" data-act="s-more" data-id="${l.id}" data-v="refused">Refuse</button></p>` : ''}
       ${D.sreminded[l.who] ? '<span class="tag">Reminded today</span> ' : `<button type="button" class="btn alt" data-act="s-remind" data-who="${esc(l.who)}">Remind</button>`}<button type="button" class="btn alt" data-act="s-find" data-id="${l.id}" data-v="Attributable">Attributable</button><button type="button" class="btn alt" data-act="s-find" data-id="${l.id}" data-v="Not attributable">Not attributable</button></div>`).join('') || '<div class="msg note">No late acts to find on.</div>'}
-    ${D.sfound.length ? `<h3>Found today</h3>${list(['Officer', 'Step', 'Finding'], D.sfound.map((f) => ({ cells:[esc(f.who), esc(f.step), esc(f.v)] })))}` : ''}
+    ${D.sfound.length ? `<h3>Found today</h3>${list(['Officer', 'Step', 'Finding'], D.sfound.map((f) => ({ cells:[esc(f.who), esc(f.step), esc(f.v)] })))}` : ''}<!--/p2-->
     <h3>The watch: inspectors' and D.Q.C.I.s' late steps reaching the State</h3><p class="sub">Found by the first level; you remind only, so no act is judged twice.</p>
     ${list(['Division', 'Late steps at a later level', ''], (S.empty ? [] : D.swatch).map(([v, n]) => ({ cells:[esc(v), String(n), D.sreminded[v] ? '<span class="tag">Reminded today</span>' : `<button type="button" class="lnk" data-act="s-remind" data-who="${esc(v)}">Remind the division's officers</button>`] })), { empty:'Nothing late at a later level.' })}` };
 };
@@ -2126,6 +2131,25 @@ qButtons = function () {
   if (c) c.disabled = !(q.chg && q.on);
 };
 const AJUMP = [['home', 'A-01 Home: Waiting on you'], ['asets', 'A-02 All settings'], ['aset:T1', 'A-03 A rule waiting for the Director QC'], ['aset:T5a', 'A-03 A rule (portal limit)'], ['aset:R3', 'A-03 A rule from the Guideline'], ['aset:T4f', 'A-03 Proposed, to confirm'], ['aset:C1b', 'A-03 A switch'], ['aset:C7', 'A-03 A day-to-day setting'], ['alog', 'A-04 Change log'], ['aposts', 'A-05 Posts'], ['apost:P4', 'A-06 A vacant post'], ['alerts', 'A-07 Alerts'], ['srefs', 'A Director QC screen (refused)']];
+
+/* ---------- RMD-98: the release switch, Phase 1 / Phase 2 (10_phase_sorting.md). Phase 1 is the default; Phase 2 adds the
+   inspectors' explanations of late steps and the senior officers' actions on them, and the link from the consumer-forum register
+   to a farmer's complaint. Items marked <!--p2--> in a screen are removed in Phase 1 ---------- */
+const P2_ROUTES = new Set(['late']);
+const menuP = menu;
+menu = function () { const m = menuP(); return S.phase === 'p2' ? m : m.map(([g, items]) => [g, items.filter(([r]) => !P2_ROUTES.has(r))]).filter(([g, items]) => items.length); };
+const screenP = screen;
+screen = function () {
+  if (!S.loading && S.phase !== 'p2' && P2_ROUTES.has(S.route)) return { id:'', title:'Phase 2', refs:'RMD-98', html:'<h2>Phase 2</h2><div class="msg note">This screen is in Phase 2 (RMD-98): the explanations inspectors give for late steps, and the actions on them. Choose Phase 2 to see it.</div>' };
+  const sc = screenP();
+  sc.html = S.phase === 'p2' ? sc.html.replace(/<!--\/?p2-->/g, '') : sc.html.replace(/<!--p2-->[\s\S]*?<!--\/p2-->/g, '');
+  return sc;
+};
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-phase]'); if (!t) return;
+  S.phase = t.dataset.phase; document.querySelectorAll('[data-phase]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.phase === S.phase)));
+  log(`Release: ${S.phase === 'p2' ? 'Phase 2 (everything)' : 'Phase 1 (the as-is process and its supporting additions)'} (RMD-98)`); render();
+});
 
 /* RMD-60: without the controls there is no Layout switch, so the layout follows the screen, also when the
    window is resized (the phone layout at 820 px wide or less, RMD-56) */
