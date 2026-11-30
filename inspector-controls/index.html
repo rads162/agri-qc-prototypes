@@ -6411,7 +6411,7 @@ PLACES.srecord = () => {
    the placeholder (UXD-186) until their screens are designed. On the
    shared link the officer screens are the page officer.html beside this one. This block is the only change here. ---------------- */
 const OFFICER_PAGE = location.protocol === 'file:' ? '../../role-modules/prototype/index.html' : 'officer.html';
-const OFFICER_CODES = ['150028', '150041', '170012', '190001', '199001']; // the DSAO (RMD-35), the QC Nodal Officer, the D.Q.C.I. (RMD-47), the DJDA (RMD-71), the Director QC (RMD-90, O17), the Commissioner (RMD-97)
+const OFFICER_CODES = ['150028', '150041', '170012', '190001', '199001', '199901']; // the DSAO (RMD-35), the QC Nodal Officer, the D.Q.C.I. (RMD-47), the DJDA (RMD-71), the Director QC (RMD-90, O17), the Commissioner (RMD-97), the State administrator (RMD-106)
 const INSPECT_CODES = ['150028', '101101']; // whose "Inspect" in the officer screens comes back here (the D.Q.C.I.'s: observation O10); 101101: the Inspector button of the officer prototype (RMD-53)
 const pfLand35 = landInside;
 landInside = function () {
@@ -8595,6 +8595,28 @@ render = function () {
     last.insertAdjacentHTML('afterend', '<hr class="mwline" aria-hidden="true">');
   }
 };
+render();
+/* ---------------- UXD-279 (the owner, 2026-11-30: "Yes, build it", the last screen of the two-pane plan, UXD-253): on the
+   desktop layout the sample form's Portions step is two panes: left, the portions, the cost, the persons present or the
+   witnesses and the folio; right, the paper as it will be left with the dealer, always open and filling in as fields are
+   left: the memorandum (Form VIII) for seeds, the intimation (Form V(C)) and the s.22(3) receipt for insecticides, with
+   the मराठी | English switch. Below 1,180 px the paper goes under the form. The phone is unchanged. ---------------- */
+(() => { const st = document.createElement('style'); st.textContent = [
+  'html.dk .sf2 { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:0 28px; align-items:start; }',
+  'html.dk .sf2r { position:sticky; top:0; max-height:calc(100vh - 90px); overflow:auto; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }',
+  'html.dk .sf2r > h3:first-child { margin-top:0; }',
+  '@media (max-width:1180px) { html.dk .sf2 { grid-template-columns:minmax(0, 1fr); } html.dk .sf2r { position:static; max-height:none; margin-top:14px; } }',
+].join('\n'); document.head.appendChild(st); })();
+function sf2Split() {
+  const root = document.documentElement; if (!root.classList.contains('dkf') || S.place !== 'sform') return;
+  const scr = document.querySelector('#phone > .scr'); if (!scr || scr.querySelector('.sf2')) return;
+  const kids = [...scr.children]; const i = kids.findIndex((e) => e.tagName === 'H3' && /^The (memorandum|intimation)/.test(e.textContent)); if (i < 1) return;
+  const left = document.createElement('div'); left.className = 'sf2l'; const right = document.createElement('aside'); right.className = 'sf2r'; right.setAttribute('aria-label', 'The paper left with the dealer');
+  const lead = kids.slice(0, i).filter((e) => !(e.classList.contains('msg') || e.tagName === 'H2')); kids.slice(i).forEach((e) => right.appendChild(e)); lead.forEach((e) => left.appendChild(e));
+  const grid = document.createElement('div'); grid.className = 'sf2'; grid.append(left, right); scr.appendChild(grid); root.classList.add('dk2p');
+}
+const sf2Render = render;
+render = function (...a) { const r = sf2Render.apply(this, a); try { sf2Split(); } catch (e) { console.error(e); } return r; };
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
