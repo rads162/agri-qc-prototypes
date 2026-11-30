@@ -848,8 +848,7 @@ SCR.paper = function () {
   const r = P(S.pcur); const { p, m } = r; const o = p.off ? OFF[p.off] : null;
   const left = `<h2 id="h" tabindex="-1">${esc(p.form)}</h2>
   <p class="hint">${esc(bi(PLAIN[p.kind][0], PLAIN[p.kind][1]))}</p>
-  ${S.lang === 'mr' ? `<p class="hint">${t('papersEn')}</p>` : ''}
-  <div class="paper">${paperBody(p, m)}</div>`;
+  ${paperSwitch(p, m)}`;
   const right = `<div class="card"><dl class="kv"><dt>No.</dt><dd>${esc(p.no)}</dd><dt>${bi('Date', 'तारीख')}</dt><dd>${fd(p.date)}</dd>${o ? `<dt>${bi('Issued by', 'जारी करणारे')}</dt><dd>${esc(o.name)}, ${esc(o.des)}</dd>` : `<dt>${bi('Released by', 'प्रसिद्ध करणारे')}</dt><dd>${bi('The laboratory', 'प्रयोगशाळा')}</dd>`}<dt>${t('verify')}</dt><dd>${esc(p.ver)}</dd></dl>
   ${p.esign ? `<p class="hint">✓ ${esc(t('esigned', { o: o.name, d: fd(p.date) }))}</p>` : ''}
   <button class="lnk" data-act="checkPaper">${t('checkPaper')}</button></div>
@@ -857,6 +856,50 @@ SCR.paper = function () {
   if (desk()) return chrome(two(left, right), { title: bi('Paper', 'कागदपत्र'), back: true, wide: true });
   return chrome(left + right, { title: bi('Paper', 'कागदपत्र'), back: true });
 };
+
+/* SXD-36 (the owner, 2026-11-30, through the inspector session; UXD-273, UXD-278): every paper has a मराठी | English
+   switch above it. The choice holds for every paper until changed; papers start in the seller's own language. The
+   issued paper carries both languages (one document, one hash). The Department's notices are Marathi originals; the
+   forms of the Acts and Rules are English originals; the other language of each is a drafted translation, marked so. */
+const P_ORIG = { notice: 'mr', upnotice: 'mr', followup: 'mr', courtnotice: 'mr', outcome: 'mr', insreport: 'mr', order: 'mr' };
+const PT_MR = { F6: 'विक्रीसाठी ठेवलेल्या सर्व उत्पादनांचे स्रोत प्रमाणपत्रात समाविष्ट आहेत', F15: 'पावसाने भिजलेल्या खताच्या पिशव्या, गुणवत्ता खराब', S1: 'बियाणे विक्री परवाना घेतला आहे', S6: 'विक्रीसाठी ठेवलेल्या सर्व बियाण्यांची खरेदी बिले आहेत', S8: 'बियाण्याचा स्रोत साठा नोंदवहीत नोंदवला आहे', S11: 'विक्री बिलावर संपूर्ण तपशील (खरेदीदार, पीक व वाण, उत्पादक, वजन, लॉट क्र., रक्कम व दर)', U1: 'अप्रमाणित ठरलेल्या बॅच K-2291 चे उत्पादन व गुणवत्ता नियंत्रण स्पष्ट करा (अहवाल LAB-IN-2026-0512)' };
+const ptMr = (x) => PT_MR[x.key] || PT_MR[(x.key || '').replace(/f$/, '')] || x.t;
+function paperBodyMr(p, m) {
+  const b = B(); const o = p.off ? OFF[p.off] : null; const pl = placeOf(m);
+  const firm = `<p>प्रति: ${esc(b.name)}, ${esc(pl ? pl.name : b.address)}</p>`;
+  const sign = o ? `<p style="text-align:right;margin-top:10px">${esc(o.name)}<br>${esc(o.des)}</p>` : '';
+  const vii = (m.papers.find((x) => x.kind === 'formvii') || {}).no;
+  const code = '<p>नोंदणीकृत मोबाईलवरील कोडने पावती निश्चित (UXD-57).</p>';
+  switch (p.kind) {
+    case 'notice': case 'upnotice': return `<h4>${m.kind === 'up' ? 'उत्पादकास नोटीस' : 'फर्मला नोटीस'}</h4><p>क्र. ${esc(p.no)} · दिनांक ${esc(p.date)}</p>${firm}<p>${esc(m.act)} अंतर्गत${m.kind === 'up' ? ' नमुन्याबाबत' : ' तपासणीत'} खालील बाबी आढळल्या. प्रत्येक मुद्द्याला <b>${esc(m.due)}</b> पर्यंत विक्रेता पोर्टलमध्ये उत्तर द्या.</p><table><tr><th>मुद्दा</th><th>आढळले</th></tr>${m.points.map((x) => `<tr><td>${x.n}</td><td>${esc(ptMr(x))}</td></tr>`).join('')}</table>${sign}`;
+    case 'formiii': { const smp = m.kind === 'sample'; const defects = smp ? `फॉर्म VII ${vii} नुसार दर्जेदार नाही` : (m.history ? m.history.points : m.points).map(ptMr).join('; ');
+      const row = m.id === 'z0' ? ['दुकानातील सर्व उत्पादने', 'सर्व', 'तपासणीवेळी नोंदल्याप्रमाणे'] : smp ? [m.product.split(', lot')[0], m.product.replace(/.*lot /, '').replace(' (made up)', ''), '18 पिशव्या'] : ['कापूस संकरित', 'CH-207', '40 पाकिटे'];
+      return `<h4>नमुना III · साठ्याची विल्हेवाट न लावण्याचा आदेश</h4><p>[बियाणे नियम, नियम 27]</p>${firm}<p>खाली तपशील दिलेला बियाण्यांचा साठा कलम 6 च्या तरतुदींचे उल्लंघन करतो असे मानण्यास कारण असल्याने, आजपासून <b>30 दिवसांच्या</b> कालावधीसाठी त्याची विल्हेवाट लावू नये असा आदेश देण्यात येत आहे (कालावधी उदाहरण).</p><p><b>दूर करायचे दोष:</b> ${esc(defects)}</p><table><tr><th>पीक व वाण</th><th>लॉट</th><th>साठा</th></tr><tr><td>${esc(row[0])}</td><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr></table>${sign}`; }
+    case 'formva': return `<h4>नमुना V(A) · कोणत्याही साठ्याची विल्हेवाट न लावण्याचा आदेश</h4><p>[कीटकनाशक नियम, नियम 30]</p>${firm}<p>अधिनियमाच्या कलम … आणि/किंवा नियमांच्या नियम … च्या उल्लंघनामुळे (नोंदल्याप्रमाणे), खालील साठ्याचे वितरण, विक्री किंवा विक्रीसाठी प्रदर्शन ${esc(p.date)} पासून <b>… दिवसांच्या</b> कालावधीसाठी थांबवण्याचा आदेश देण्यात येत आहे.</p><table><tr><th>नाव</th><th>उत्पादक</th><th>बॅच</th><th>साठा</th></tr><tr><td>Kranti 25 EC</td><td>Sunrise Crop Care Pvt. Ltd.</td><td>K-2291</td><td>36 लिटर</td></tr></table>${sign}`;
+    case 'formvc': return `<h4>नमुना V(C) · ज्या व्यक्तीकडून / परवानाधारकाकडून नमुना घेतला त्यास सूचना</h4><p>[कीटकनाशक नियम, नियम 33]</p>${firm}<p>आज आपल्या आवारातून खालील कीटकनाशकाचा नमुना चाचणी किंवा विश्लेषणासाठी घेतला आहे.</p><table><tr><td>व्यापारी नाव</td><td>Kranti 25 EC</td></tr><tr><td>बॅच</td><td>K-2291</td></tr><tr><td>नमुन्यापूर्वीचा साठा / घेतलेले प्रमाण / नंतरचा साठा</td><td>37 / 1 / 36 लिटर</td></tr><tr><td>साठा नोंदवही फोलिओ</td><td>48</td></tr><tr><td>साक्षीदार</td><td>दोन, नाव व पत्ता नोंदवला</td></tr></table><p>एक मोहोरबंद भाग मिळाला: नोंदणीकृत मोबाईलवरील कोडने निश्चित (UXD-56).</p>${sign}`;
+    case 'receipt': return `<h4>नमुन्याची पावती</h4><p>[कीटकनाशक अधिनियम 1968, कलम 22(3)]</p>${firm}<p>Kranti 25 EC, बॅच K-2291 चा नमुना मिळाला. तो चुकीच्या लेबलचा आढळला नाही तर नमुन्याची योग्य किंमत अदा केली जाईल.</p>${sign}`;
+    case 'formvi': return `<h4>नमुना VI · नमुना घेण्याच्या इराद्याची सूचना</h4><p>[बियाणे नियम, नियम 34]</p>${firm}<p>आपल्या साठ्यातून विश्लेषणासाठी बियाण्याचा नमुना घेण्याचा माझा इरादा असल्याची सूचना याद्वारे देत आहे.</p>${sign}`;
+    case 'formviii': return `<h4>नमुना VIII · बियाणे नमुना घेतल्याचे ज्ञापन</h4><p>[बियाणे नियम, नियम 39]</p>${firm}<table><tr><td>नमुना</td><td>${esc(m.product)}</td></tr><tr><td>नमुन्याची किंमत मागितली</td><td>नाही</td></tr><tr><td>उपस्थित व्यक्ती</td><td>दोन, नाव व पत्ता नोंदवला</td></tr><tr><td>पक्षकाराची स्वाक्षरी</td><td>नोंदणीकृत मोबाईलवरील कोडने निश्चित</td></tr></table>${sign}`;
+    case 'formj': return `<h4>नमुना J · नमुना नोंद (खते)</h4><p>(मसुदा नमुना, DQ-97)</p>${firm}<table><tr><td>खत</td><td>${esc(m.product)}</td></tr><tr><td>नमुना घेतल्याचा दिनांक</td><td>${esc(m.date)}</td></tr></table>${sign}`;
+    case 'report': return `<h4>प्रयोगशाळा अहवाल</h4><p>अहवाल ${esc(p.no)} · प्रसिद्ध ${esc(p.date)}</p><table><tr><td>नमुना</td><td>${esc(m.sampleNo || 'S-2026-0388')}</td></tr><tr><td>उत्पादन</td><td>${esc(m.product)}</td></tr><tr><td>निकाल</td><td><b>${p.result === 'pass' ? 'दर्जेदार' : 'दर्जेदार नाही'}</b></td></tr><tr><td>घटक</td><td>प्रयोगशाळेने प्रसिद्ध केल्याप्रमाणे</td></tr></table><p class="hint">प्रसिद्ध झालेला अहवाल कधीही बदलत नाही; त्याच्या SHA-256 ने प्रत तपासता येते.</p>`;
+    case 'stopfail': return `<h4>साठ्याची विल्हेवाट न लावण्याचा आदेश</h4><p>(अप्रमाणित प्रयोगशाळा अहवाल ${esc(m.papers[1].no)} नंतर; खतांचा नमुना पुरवलेला नाही, DQ-25)</p>${firm}<table><tr><th>खत</th><th>लॉट</th><th>साठा</th></tr><tr><td>10:26:26</td><td>L551</td><td>120 पिशव्या</td></tr></table>${sign}`;
+    case 'outcome': { const sn = p.snap || { no: noticeNo(m), outcome: m.outcome, points: m.points }; return `<h4>उत्तराचा मुद्दानिहाय निर्णय</h4><p>नोटीस ${esc(sn.no)}</p>${firm}<table><tr><th>मुद्दा</th><th>निर्णय</th></tr>${(sn.outcome || []).map((r) => `<tr><td>${sn.points.find((x) => x.key === r[0]).n}</td><td>${esc(r[3] || r[2])}</td></tr>`).join('')}</table>${sign}`; }
+    case 'formiv': return `<h4>नमुना IV · जप्त केलेल्या नोंदींची पावती</h4><p>[बियाणे नियम, नियम 28]</p><p>प्रति: ${esc(b.name)}</p><p>${esc(b.name)} यांच्या ${esc(pl ? pl.name : b.address)} येथील आवारातून खालील नोंदी आज जप्त केल्या आहेत.</p><table><tr><th>नोंदींचा तपशील</th></tr><tr><td>साठा नोंदवही (बियाणे), 2026-27, पाने 1 ते 48</td></tr></table><p>ठिकाण: मालेगाव · दिनांक: ${esc(p.date)}</p>${code}${sign}`;
+    case 'formvb': return `<h4>नमुना V(B) · जप्त कीटकनाशकांची पावती</h4><p>[कीटकनाशक नियम, नियम 32]</p>${firm}<p>दिनांक: ${esc(p.date)}. वरील आवारातून खालील साठा जप्त केला आहे.</p><table><tr><th>नाव</th><th>उत्पादक</th><th>बॅच</th><th>जप्त साठा</th><th>शेरा (साठा नोंदवहीचे पान / फोलिओ)</th></tr><tr><td>Kranti 25 EC</td><td>Sunrise Crop Care Pvt. Ltd.</td><td>K-2291</td><td>36 लिटर</td><td>फोलिओ 48</td></tr></table><p>कीटकनाशक साठा नोंदवहीच्या पान/फोलिओ क्र. 48 वर दिनांक व मोहोरासह मी स्वाक्षरी केली असून नोंदीसाठी त्याची प्रत घेतली आहे.</p>${code}${sign}`;
+    case 'formvii': return `<h4>नमुना VII · चाचणी प्रमाणपत्र</h4><p>[बियाणे नियम, नियम 35]</p><p>${esc(m.product)} चा नमुना असल्याचे सांगितलेला, ${esc(m.date)} रोजी मिळालेला, क्रमांक ${esc(m.sampleNo)} असलेला नमुना तपासला असल्याचे प्रमाणित करण्यात येते.</p><table><tr><td>नमुन्याचा अनुक्रमांक</td><td>${esc(m.sampleNo)}</td></tr><tr><td>ज्ञापन क्र.</td><td>नमुन्यासोबत मिळाल्याप्रमाणे (नमुना V)</td></tr><tr><td>निकाल</td><td><b>${p.result === 'pass' ? 'दर्जानुसार' : 'दर्जानुसार नाही'}</b></td></tr><tr><td>मोहोरांची स्थिती</td><td>अखंड</td></tr><tr><td>शेरा</td><td>प्रमाणित केल्याप्रमाणे घटक</td></tr></table><p>बियाणे विश्लेषक</p><p class="hint">फर्मची प्रत (बियाणे अधिनियम कलम 16(1)). प्रयोगशाळेने प्रसिद्ध केलेली, कधीही न बदलणारी.</p>`;
+    case 'followup': { const h = m.history || { no: '' }; return `<h4>नोंदी सादर करण्याची पूरक नोटीस</h4><p>(आराखडा प्रस्तावित; कालावधी कृती नियमावलीनुसार, प्रस्तावित)</p><p>क्र. ${esc(p.no)} · दिनांक ${esc(p.date)}</p>${firm}<p>नोटीस ${esc(h.no)} च्या उत्तराच्या निर्णयात खालील मुद्द्यांवर पालन नसल्याचे आढळले. नमूद नोंदी <b>${esc(m.due)}</b> पर्यंत विक्रेता पोर्टलमध्ये सादर करा.</p><table><tr><th>मुद्दा</th><th>सादर करायच्या नोंदी</th></tr>${m.points.map((x) => `<tr><td>${x.n}</td><td>मुद्दा ${x.n} च्या नोंदी: ${esc(ptMr(x))}</td></tr>`).join('')}</table>${sign}`; }
+    case 'courtnotice': return `<h4>न्यायालयीन कार्यवाहीबाबत नोटीस</h4><p>(आराखडा प्रस्तावित; विभागाने नमुना निश्चित करायचा)</p><p>क्र. ${esc(p.no)} · दिनांक ${esc(p.date)}</p>${firm}<p>आपल्या आवारातून ${esc(m.date)} रोजी घेतलेला ${esc(m.product)} चा नमुना ${esc(m.sampleNo)} दर्जेदार नसल्याचे प्रमाणित झाले (फॉर्म VII ${esc(vii)}). ${esc(m.court)} यांच्या न्यायालयात प्रकरण ${esc(m.caseNo)} म्हणून फिर्याद दाखल केली आहे.</p><p>खटला दाखल झाल्यानंतर आरोपी केंद्रीय बियाणे प्रयोगशाळेत विश्लेषणासाठी न्यायालयाकडे अर्ज करू शकतो (बियाणे अधिनियम कलम 16(2)).</p>${sign}`;
+    case 'release': return `<h4>साठ्याची विल्हेवाट न लावण्याचा आदेश रद्द</h4><p>(विक्री बंदी उठवणे; नमुना विहित नाही, आराखडा प्रस्तावित)</p><p>क्र. ${esc(p.no)} · दिनांक ${esc(p.date)}</p>${firm}<p>${esc(m.date)} रोजीचा साठ्याची विल्हेवाट न लावण्याचा आदेश ${esc((m.papers.find((x) => x.kind === 'formiii') || {}).no)} आजपासून रद्द करण्यात येत आहे.</p><p><b>कारण:</b> आदेशात नमूद दोष दूर केले आहेत (बियाणे अधिनियम कलम 15(4)(c)); उदाहरण.</p><table><tr><th>विक्री बंदीवेळी नोंदलेला साठा</th><th>उठवताना आढळलेला</th></tr><tr><td>तपासणीवेळी नोंदल्याप्रमाणे दुकानातील सर्व उत्पादने</td><td>नोंदल्याप्रमाणे उपस्थित</td></tr></table>${code}${sign}`;
+    case 'seizure': return `<h4>जप्ती मेमो</h4><p>(बियाणे साठा: बियाणे नियमांत साठा जप्तीसाठी नमुना विहित नाही)</p>${firm}<table><tr><th>लॉट</th><th>जप्त प्रमाण</th></tr><tr><td>CH-207</td><td>40 पाकिटे</td></tr></table>${code}${sign}`;
+    case 'insreport': return `<h4>तपासणी अहवाल</h4>${firm}<p>${esc(p.date)} रोजी गोदामाची तपासणी: कोणतेही उल्लंघन आढळले नाही.</p>${sign}`;
+    case 'order': return `<h4>परवाना ${esc(m.licNo)} वरील आदेश</h4>${firm}<p>नोटीस NTC-PUN-2026-0122 (मुद्दा 11) बाबत निरीक्षकाच्या पडताळणीच्या संदर्भावरून परवाना प्राधिकारी आदेश देतात: <b>परवाना निलंबित</b> (उदाहरण; कालावधी व मजकूर जारी आदेशानुसार).</p>${sign}`;
+    default: return paperBody(p, m);
+  }
+}
+function paperSwitch(p, m) {
+  const pl = S.plang || S.lang; const orig = P_ORIG[p.kind] || 'en';
+  return `<div class="chips plang" role="group" aria-label="${bi('Language of the paper', 'कागदपत्राची भाषा')}"><button data-act="plang" data-l="mr" aria-pressed="${pl === 'mr'}">मराठी</button><button data-act="plang" data-l="en" aria-pressed="${pl === 'en'}">English</button></div>${pl !== orig ? `<p class="hint" style="font-style:italic">${pl === 'mr' ? 'मराठी भाषांतर प्रस्तावित; विभागाकडून निश्चित होणे बाकी.' : 'Translation proposed, to be confirmed by the Department.'}</p>` : ''}<div class="paper">${pl === 'mr' ? paperBodyMr(p, m) : paperBody(p, m)}</div>`;
+}
 
 /* The reply (S-111 reused, UXD-113 to UXD-117) */
 let clock = 10;
@@ -1156,6 +1199,7 @@ function afterSignin() {
   S.section = 'home'; S.screen = 'home'; log('landed on Home (signed in from the portal’s address)'); render();
 }
 
+ACT.plang = (b) => { S.plang = b.dataset.l; log(`papers shown in ${S.plang === 'mr' ? 'Marathi' : 'English'} (the issued paper carries both, SXD-36)`); render(); };
 ACT.pfilt = (b) => { S.pkind = b.dataset.v; render(); };
 ACT.mview = (b) => { S.mview = b.dataset.v; S.pkind = 'all'; S.pq = ''; render(); };
 
