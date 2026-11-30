@@ -322,6 +322,7 @@ html.simple .wrap { grid-template-columns:minmax(0,380px); justify-content:cente
     <div id="smsPapers"></div>
     <p class="where">One-time code from the shop (UXD-234): where the person present confirms with a code sent to the licence holder's registered mobile; tick to ask it. Never blocks: without the code a reason is recorded.</p>
     <div id="codePoints"></div>
+    <p class="where">Papers open in (UXD-273, State admin setting): <select id="plangSet"><option value="mr" selected>मराठी (Marathi)</option><option value="en">English</option></select>; every paper has a मराठी | English switch.</p>
     <p class="where">Failed-lot announcement (UXD-268, State admin setting): goes to every inspector in the <select id="flScope"><option value="State" selected>State</option><option value="division">division</option><option value="district">district</option></select> where the sample failed.</p>
     <p class="where">Time limits not set by law (UXD-267, State admin settings): verify a reply within <input id="slaVerify" type="number" min="1" max="60" value="7" style="width:3.5em"> days; issue the stop sale after a failed result within <input id="slaStop" type="number" min="1" max="30" value="3" style="width:3.5em"> working days; file a seed or fertiliser court case within <input id="slaCourt" type="number" min="1" max="180" value="30" style="width:3.5em"> days. An insecticide court case: one month, per the Guideline (not a setting).</p>
     <p class="where">eSign links (UXD-240, UXD-241): each link is valid for <input id="esValid" type="number" min="1" max="7" value="1" style="width:3.5em"> day(s); after <input id="esLimit" type="number" min="1" max="10" value="3" style="width:3.5em"> unanswered link(s) the inspector records the response. The link always goes to the firm portal and by SMS.</p>
@@ -8293,6 +8294,124 @@ const wipFix = (root) => { if (!root) return; const tw = document.createTreeWalk
 const wipRender = render;
 render = function (...a) { const r = wipRender.apply(this, a); try { wipFix($('phone')); wipFix($('hint')); } catch (e) { console.error(e); } return r; };
 const wipHint = hint; hint = function (x) { wipHint(String(x).replace(/Work to complete/g, 'Work in Progress')); };
+render();
+/* ---------------- UXD-272 (the owner, 2026-11-30: "Then mention as current location. only 'place' is not very clear"):
+   Review's "Place" block is headed "Premises and current location" and reads in two lines: "Premises: {sale point or
+   godown} (licensed)" and "Your current location: within {n} m of the premises" (or how far away it is). It stays on
+   Review: it is evidence that the notice is issued at the shop (P4, UXD-232, UXD-233). ---------------- */
+const plRender = render;
+render = function (...a) {
+  const r = plRender.apply(this, a);
+  try {
+    if (S && S.screen === 'inside' && S.place === 'review') {
+      const s = [...$('phone').querySelectorAll('.secc')].find((x) => { const h = x.querySelector(':scope > b'); return h && h.textContent.trim() === 'Place'; });
+      if (s) { const body = s.textContent.replace(/^Place/, '').trim(); const m = /^At:\s*(.*?)\s*·\s*(.*)$/.exec(body);
+        const prem = m ? m[1] : body.replace(/^At:\s*/, ''); const loc = m ? m[2] : '';
+        const locTxt = /^within/i.test(loc) ? `${loc} of the premises` : loc;
+        s.innerHTML = `<b>Premises and current location</b><span style="display:block">Premises: ${esc(prem)}</span>${locTxt ? `<span style="display:block">Your current location: ${esc(locTxt)}</span>` : ''}`; }
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+render();
+/* ---------------- UXD-273 (the owner, 2026-11-30: "Notices and all forms should be in both english and marathi"; "yes. do
+   as per recommended"). Every paper (the notice and the prescribed forms) has a मराठी | English switch above it, on
+   Review and on the records; the choice holds for every paper until changed; which language papers open in is a State
+   admin setting (Marathi to start). The issued paper carries both languages (one document, one hash). Wording: the
+   English forms are the Rules' own text; the Marathi notice is the Department's format; the other language of each is a
+   translation drafted here and shown with "Translation proposed, to be confirmed by the Department" until the
+   Department supplies or approves it (a DQ owed). The seed checklist points use the owner's sheet (English and Marathi
+   columns). Batch 1: the notice, Forms III, V(A), VII and G; the other forms keep their single language with the switch
+   saying so until drafted. ---------------- */
+let PLANG = 'mr';
+const SEED_PTS = [["Seed-sale licence obtained", "बियाणे विक्री परवाना घेतला"], ["Seed-sale licence renewed within the prescribed time", "बियाणे विक्री परवाना विहीत मुदतीत नुतनीकरण करुन घेतला"], ["Licence displayed at a prominent place", "बियाणे विक्री परवाना दर्शनीय जागी लावलेला"], ["Stock board and price list kept up to date and displayed where customers can see them", "बियाणे साठा फलक व भावफलक अद्यावत व ग्राहकास सहज दिसेल अशा ठिकाणी लावलेला"], ["Seed storage address included in the licence", "बियाणे साठवणुकीचा पत्ता परवान्यात समाविष्ट करुन घेतला"], ["Purchase bills held for all seed kept for sale", "विक्री करिता असलेल्या सर्व बियाण्याची खरेदी बिले"], ["Seed stock register and sale register maintained", "बियाणे साठा रजिस्टर व विक्री रजिस्टर ठेवलेले"], ["Source of all seed kept for sale recorded", "विक्रीस ठेवलेल्या सर्व बियाण्याचे स्त्रोत ठेवलेले"], ["Physical stock tallies with the stock register", "साठा रजिस्टरमध्ये नमुद केल्याप्रमाणे प्रत्यक्षात शिल्लक साठा जुळते"], ["Bill given to the purchaser of seed", "बियाणे खरेदीदारास खरेदी बिले दिली जात"], ["Sale bill carries full particulars (buyer, crop and variety, producer, weight, lot no., amount and rate)", "बियाणे विक्री बिलावर विहीत नमुन्यात बियाण्याचा संपुर्ण तपशिल उदा. खरेदीदाराचे नांव, पीक व वाणाचे नांव, उत्पादनाचे नांव, वजन, लॉट नं., रक्कम दर इत्यादी माहिती दिली"], ["Dealer's and customer's signature on the purchase receipt given to the customer", "ग्राहकास देण्यास येणाऱ्या खरेदी पावतीवर आपली व ग्राहकाची सही केली"], ["Expired seed, if any, kept aside with a written note that it is not for sale", "विक्री केंद्रात/गोदामात मुदतबाह्य बियाणे ठेवले आहे काय? असल्यास मुदतबाह्य बियाणे विक्री करित नाही असा मजकूर लिहून बाजुला ठेवलेला"], ["Expired stock struck off and noted in the register with a remark", "मुदतबाह्य बियाणाचा साठा नोंदवहीत शेरा मारुन नोंदविलेला"], ["Complete record of seed transactions for the last three years preserved", "बियाणे व्यवहाराचे गेल्या तीन वर्षांचे संपूर्ण अभिलेख जतन केले"], ["Sample of each lot sold preserved for one year as part of the record", "संपूर्ण अभिलेखाचा भाग म्हणून विक्री केलेल्या प्रत्येक लॉटचा नमुना एक वर्षासाठी जतन केला"], ["Lot-wise certification-agency distribution report available for certified seed stock", "प्रमाणित बियाण्याच्या साठ्याबाबत लॉटनिहाय बीज प्रमाणिकरण यंत्रणेचे वितरण अहवाल"], ["Source information kept for truthfully-labelled (non-certified) seed", "सत्यतादर्शक लेबलच्या बियाणे बाबत स्त्रोताची माहिती ठेवली"], ["Original package broken open and seed sold loose", "बियाणेचे मूळ वेष्टन फोडून विक्री केली"], ["Monthly report of seed transactions regularly submitted to the licensing officer", "बियाणे विक्रेत्याने प्रत्येक महिन्यातील बियाणे व्यवहार संबंधीत मासिक अहवाल मध्ये परवाना अधिकाऱ्याकडे नियमित सादर केले"], ["Other violations of legal provisions (give details)", "इतर कायदेशीर तरतुदीचे उल्लंघन केले (तपशील द्यावा)"]];
+const DEVA = (s) => s.replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d));
+const TR_MR_EN = [
+  [/^मसुदा \(पूर्वावलोकन\) - नोटीस अद्याप जारी केलेली नाही\.$/, 'Draft (preview) - the notice is not issued yet.'],
+  [/^नोटीस क्रमांक : जारी करताना दिला जाईल$/, 'Notice no.: given when issued'],
+  [/^नोटीस क्रमांक :$/, 'Notice no.:'], [/^तपासणी अहवाल क्रमांक :$/, 'Inspection report no.:'], [/^तपासणी दिनांक :$/, 'Inspection date:'],
+  [/^कॅम्प :- (.*)$/, 'Camp: $1'], [/^स्वतः हस्तांतरण$/, 'By hand'], [/^प्रति,$/, 'To,'], [/^मे\.$/, 'M/s'],
+  [/^\((.*)\) — परवाना \/ नोंदणी क्र\.: (.*)$/, '($1) — Licence / registration no.: $2'],
+  [/^श्री\.\/श्रीमती\. (.*)$/, 'Shri/Smt. $1'], [/^रा\. (.*) ता\. (.*) जिल्हा\. (.*)$/, 'Resident of $1, taluka $2, district $3'], [/^रा\. (.*)$/, 'Resident of $1'], [/^ता\. (.*)$/, 'Taluka $1'], [/^जिल्हा\. (.*)$/, 'District $1'],
+  [/^विषय :$/, 'Subject:'], [/^मी,$/, 'I,'],
+  [/^खत नियंत्रण आदेश १९८५ अन्वये रासायनिक खत विक्रेत्यांच्या दुकानाची\/गोदामाची तपासणी\.$/, 'Inspection of the shop/godown of a chemical fertiliser dealer under the Fertiliser (Control) Order 1985.'],
+  [/^खत नियंत्रण आदेश १९८५ अधिसूचना क्रमांक .*प्रदान केलेल्या शक्तीचा वापर करून मी,$/, 'Under Fertiliser (Control) Order 1985 notification no. Chemical Fertilisers 3710/CR-34/17A dated 13 October 2010, the Government of Maharashtra has authorised me as a Fertiliser Inspector under clause 27 of the Fertiliser (Control) Order 1985; to ensure compliance with this Order, using the powers given by clause 28 of the same Order, I,'],
+  [/^, खत निरीक्षक तथा (.*), आज दि\. (\S+) रोजी (\S+) ते (\S+) वाजता आपल्या रासायनिक खते विक्री दुकानाची\/गोदामाची सक्षम तपासणी केली असता \(श्री\.\/श्रीमती\. (.*) \(प्रतिनिधी\), हजर होते\) खालील उणीवा \/ त्रुटी आढळून आल्या आहेत\.$/, ', Fertiliser Inspector and $1, today, $2, from $3 to $4, inspected your chemical fertiliser shop/godown in person (Shri/Smt. $5 (representative) was present) and found the following deficiencies / defects.'],
+  [/^बी-बियाणे अधिनियम १९६६ व नियम १९६८ तसेच बियाणे नियंत्रण आदेश १९८३ अंतर्गत विक्री केंद्राची\/गोदामाची तपासणी\.$/, 'Inspection of the sale centre/godown under the Seeds Act 1966, the Seeds Rules 1968 and the Seeds (Control) Order 1983.'],
+  [/^, बियाणे निरीक्षक तथा (.*), शासन अधिसूचना .* माझे कार्यक्षेत्र संपूर्ण (.*) जिल्हा आहे\. .* दि\. (\S+) रोजी (\S+) ते (\S+) वाजता तपासणी केली असता श्री\.\/श्रीमती\. (.*) \(प्रतिनिधी\) विक्री केंद्रात\/गोदामात सक्षम हजर होते\. तपासणी केली असता खालील उणीवा\/त्रुटी आढळून आल्या आहेत\.$/, ', Seed Inspector and $1, have been given the powers of a Seed Inspector by Government notification no. Seeds 2010/CR.5(1)/1A under the Seeds Act 1966, dated 13 October 2010, and my jurisdiction is the whole of $2 district. Accordingly, on $3, from $4 to $5, I inspected your sale centre/godown under the Seeds Act 1966, the Seeds Rules 1968 and the Seeds (Control) Order 1983; Shri/Smt. $6 (representative) was present in person. The inspection found the following deficiencies/defects.'],
+  [/^नाही$/, 'No'], [/^होय$/, 'Yes'], [/^सोबत जोडलेली यादी$/, 'List attached'], [/^अ\.क्र\.$/, 'S. No.'], [/^उत्पादन$/, 'Product'], [/^कंपनी$/, 'Company'], [/^बॅच क्र\.$/, 'Batch no.'], [/^मुद्दा क्र\.$/, 'Point no.'],
+  [/^वरील मुद्दा क्र\.$/, 'In view of point(s) no.'],
+  [/^विचारात घेता आपणाकडून खत नियंत्रण आदेश १९८५ मधील$/, 'above, you have contravened, of the Fertiliser (Control) Order 1985,'],
+  [/^विचारात घेता आपणाकडून बियाणे आदेश १९८३ मधील$/, 'above, you have contravened, of the Seeds (Control) Order 1983,'],
+  [/^विचारात घेता आपणाकडून (.*) मधील$/, 'above, you have contravened, of the $1,'],
+  [/^चे उल्लंघन झालेले आहे\. वरील मुद्देनिहाय पूर्तता करून आपला खुलासा खाली स्वाक्षरी करणाऱ्यास$/, '. Comply with the above point by point and send your explanation to the undersigned within'],
+  [/^(\d+) दिवसांत \(दि\. (.*) पर्यंत\)$/, '$1 days (by $2)'], [/^(\d+) दिवसांत$/, '$1 days'],
+  [/^पाठवावा\. विहित मुदतीतील आपला खुलासा प्राप्त झाल[ाी] नाही तर .*$/, '. Note that if your explanation is not received within the set period, your licence may be cancelled and action taken against you under the above law.'],
+  [/^ठिकाण :- (.*)$/, 'Place: $1'], [/^वेळ :- (.*)$/, 'Time: $1'], [/^दिनांक :- (.*)$/, 'Date: $1'],
+];
+const TR_EN_MR = [
+  [/^Draft$/, 'मसुदा'], [/^FORM III$/, 'नमुना III'], [/^\(See rule 27\) · Stop sell$/, '(नियम 27 पहा) · विक्री बंद आदेश'], [/^To,$/, 'प्रति,'],
+  [/^Whereas I have reason to believe that the stock of seeds in your possession detailed below contravenes the provisions of section 6 of the Seeds Act, 1966 \(No\. 54 of 1966\)\.$/, 'खाली तपशील दिलेला आपल्या ताब्यातील बियाण्याचा साठा बियाणे अधिनियम, 1966 (1966 चा क्र. 54) च्या कलम 6 च्या तरतुदींचे उल्लंघन करतो असे मानण्यास मला कारण आहे.'],
+  [/^S\. No\.$/, 'अ.क्र.'], [/^Sl\. No\.$/, 'अ.क्र.'], [/^Name of crop & variety$/, 'पिकाचे व वाणाचे नाव'], [/^Manufactured by$/, 'उत्पादक'], [/^Marketed by$/, 'विपणन करणारा'], [/^Lot No\.$/, 'लॉट क्र.'],
+  [/^Date of test \/ Valid up to$/, 'चाचणी दिनांक / वैधता'], [/^Stock$/, 'साठा'], [/^Licence no\. (.*)$/, 'परवाना क्र. $1'],
+  [/^I hereby direct you under clause \(c\) of sub-section \(1\) of section 14 of the Seeds Act, 1966 \(No\. 54 of 1966\) not to dispose of the said stock for a period of$/, 'बियाणे अधिनियम, 1966 (1966 चा क्र. 54) च्या कलम 14 च्या उपकलम (1) च्या खंड (क) अन्वये मी आपणास निर्देश देतो की सदर साठ्याची'],
+  [/^(\d+) days$/, '$1 दिवसांच्या'],
+  [/^from this date \(up to and including (.*)\) and take action to remove the following defects:$/, 'कालावधीसाठी आजपासून ($1 पर्यंत) विल्हेवाट लावू नये आणि खालील दोष दूर करण्यासाठी कारवाई करावी:'],
+  [/^Signature of the dealer:$/, 'विक्रेत्याची स्वाक्षरी:'], [/^eSign, on your phone at Finish at this shop$/, 'ई-स्वाक्षरी, तपासणी पूर्ण करताना निरीक्षकाच्या फोनवर'],
+  [/^Place: (.*) · Date: (.*) · Seed Analyst, (.*)$/, 'ठिकाण: $1 · दिनांक: $2 · बियाणे विश्लेषक, $3'], [/^Place: (.*) · Date: (.*)$/, 'ठिकाण: $1 · दिनांक: $2'],
+  [/^Seed Inspector, (.*) taluka$/, 'बियाणे निरीक्षक, $1 तालुका'], [/^Insecticide Inspector, (.*) taluka$/, 'कीटकनाशक निरीक्षक, $1 तालुका'],
+  [/^the whole lot in stock$/, 'साठ्यातील संपूर्ण लॉट'],
+  [/^Seed of lot (\S+) found not to conform on the failed report (\S+) of (.*): (.*)$/, 'लॉट $1 चे बियाणे अप्रमाणित अहवाल $2 ($3) नुसार मानकाप्रमाणे नाही: $4'],
+  [/^V\(A\): FORM OF ORDER "NOT TO DISPOSE OF ANY STOCK"$/, 'नमुना V(अ): "कोणत्याही साठ्याची विल्हेवाट लावू नये" असा आदेश'], [/^\(See rule 30\)$/, '(नियम 30 पहा)'],
+  [/^Whereas, I have reason\(s\) to believe that the stock of following insecticides, .* provisions of section$/, 'आपल्या ताब्यातील खालील कीटकनाशकांचा साठा वितरण, विक्री, विक्रीसाठी प्रदर्शन व वापर यासाठी ठेवला असून तो कलम'],
+  [/^of Insecticides Act, 1968 and\/or$/, '(कीटकनाशक अधिनियम, 1968) आणि/किंवा नियम'], [/^of the Insecticides Rules, 1971:$/, '(कीटकनाशक नियम, 1971) यांच्या तरतुदींचे उल्लंघन करतो असे मानण्यास मला कारण आहे:'],
+  [/^Name of the insecticide with complete details$/, 'कीटकनाशकाचे संपूर्ण तपशीलासह नाव'], [/^Batch Number$/, 'बॅच क्र.'], [/^Date of manufacture and date of expiry$/, 'उत्पादन दिनांक व मुदत संपण्याचा दिनांक'],
+  [/^Stock quantity as on date \(indicate units also\)$/, 'आजचा साठा (एककासह)'], [/^Remarks$/, 'शेरा'],
+  [/^I hereby require you under clause \(d\) of sub-section \(1\) of section 21 of the Insecticides Act, 1968 to stop .* for a period of$/, 'कीटकनाशक अधिनियम, 1968 च्या कलम 21 च्या उपकलम (1) च्या खंड (ड) अन्वये मी आपणास सदर साठ्याचे वितरण, विक्री, विक्रीसाठी प्रदर्शन व वापर'],
+  [/^days from this$/, 'दिवसांसाठी थांबविण्यास सांगतो, आज'], [/^day of$/, 'दिवस,'], [/^month of the year$/, 'महिना, वर्ष'], [/^November$/, 'नोव्हेंबर'], [/^Seal$/, 'शिक्का'], [/^To (.*)$/, 'प्रति $1'],
+  [/^Form VII \(see rule 35\) · Certificate of test and\/or analysis by the Seed Analyst$/, 'नमुना VII (नियम 35 पहा) · बियाणे विश्लेषकाचे चाचणी व/किंवा विश्लेषण प्रमाणपत्र'],
+  [/^Certified that the sample bearing number (\S+) purporting to be a sample of (.*), received on (.*) with Memorandum No\. (\S+) dated (.*), has been tested; the results are as stated below\.$/, 'प्रमाणित करण्यात येते की $2 चा असल्याचे सांगितलेला क्रमांक $1 चा नमुना, ज्ञापन क्र. $4 दि. $5 सह $3 रोजी प्राप्त झाला; त्याची चाचणी करण्यात आली असून निष्कर्ष खालीलप्रमाणे आहेत.'],
+  [/^Germination: (.*) \(standard (.*) min\)$/, 'उगवण: $1 (मानक किमान $2)'], [/^Physical purity: (.*) \(standard (.*) min\)$/, 'भौतिक शुद्धता: $1 (मानक किमान $2)'], [/^Moisture: (.*) \(standard (.*) max\)$/, 'आर्द्रता: $1 (मानक कमाल $2)'],
+  [/^2\. The condition of the seals on the packet and the outer covering on receipt: Seals on the packet and the outer covering intact\.$/, '2. प्राप्त झाल्यावर पाकिटावरील व बाह्य आवरणावरील मोहोरांची स्थिती: पाकिटावरील व बाह्य आवरणावरील मोहोर अखंड.'],
+  [/^3\. Remarks: Does not conform \(germination\)\.$/, '3. शेरा: मानकाप्रमाणे नाही (उगवण).'], [/^3\. Remarks: (.*)$/, '3. शेरा: $1'], [/^Does not conform \(germination\)\.$/, 'मानकाप्रमाणे नाही (उगवण).'],
+  [/^Form G \(see rule 12\(1\)\) · Complaint of farmer$/, 'नमुना G (नियम 12(1) पहा) · शेतकऱ्याची तक्रार'], [/^To, The Seed Inspector\.$/, 'प्रति, बियाणे निरीक्षक.'],
+  [/^I, (.*), resident of village (.*), taluka (.*), district (.*), have purchased cotton seed of (.*) having Lot No\. (.*) of (.*) from (.*), Dealer\. I have sowed in an area of (.*) Ha\. of land located at Survey No\. (.*), village (.*)\. It is noticed on (.*) that the said crop was found affected with pest and diseases on an area of (.*) Ha\. It is requested to inspect my field to assess the crop losses and to arrange for compensation suitably\.$/, 'मी, $1, रा. $2, ता. $3, जि. $4, यांनी $8 या विक्रेत्याकडून $7 चे $5 कापूस बियाणे (लॉट क्र. $6) खरेदी केले. सर्वे क्र. $10, गाव $11 येथील $9 हेक्टर क्षेत्रावर पेरणी केली. $12 रोजी $13 हेक्टर क्षेत्रावरील पीक कीड व रोगाने बाधित आढळले. पिकाच्या नुकसानीचे मूल्यांकन करण्यासाठी माझ्या शेताची पाहणी करावी व योग्य भरपाईची व्यवस्था करावी, ही विनंती.'],
+  [/^Encl\.: copy of cash memorandum, labels, used packing material · signed by the complainant \(filed in MahaVISTAAR (.*), (.*)\)$/, 'सोबत: रोख पावतीची प्रत, लेबले, वापरलेले पॅकिंग साहित्य · तक्रारदाराची स्वाक्षरी (महाविस्तारमध्ये $1, $2 रोजी दाखल)'],
+];
+SEED_PTS.forEach(([en, mr]) => { const e = en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); const m = mr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  TR_MR_EN.unshift([new RegExp(`^${m}$`), en]); TR_EN_MR.unshift([new RegExp(`^${e}$`), mr]); TR_EN_MR.unshift([new RegExp(`^${e}: No \\(point (\\d+)\\)$`), `${mr}: नाही (मुद्दा $1)`]); });
+const trClause = (s) => DEVA(s).replace(/परिच्छेद/g, 'clause').replace(/कापुस\s*\(?\s*नियम 2010 चे नियम/g, 'Cotton Seeds Rules 2010, rule').replace(/कापुस/g, 'Cotton').replace(/बियाणे परवाना अट क्र\.\s*-?/g, 'seed licence condition no. ').replace(/परवाना अट क्र\.\s*/g, 'licence condition no. ').replace(/नियम/g, 'rule').replace(/खंड/g, 'clause').replace(/(\d)अ/g, '$1A').replace(/(\d)व/g, '$1 and').replace(/ व /g, ' and ').replace(/\(अ\)/g, '(a)');
+const trNode = (v, dir) => { const s = v.replace(/\s+/g, ' ').trim(); if (!s) return null; const rules = dir === 'en' ? TR_MR_EN : TR_EN_MR;
+  const lead = (v.match(/^\s*/) || [''])[0]; const trail = (v.match(/\s*$/) || [''])[0];
+  for (const [re, out] of rules) { if (re.test(s)) return lead + (dir === 'en' ? DEVA(s.replace(re, out)) : s.replace(re, out)) + trail; }
+  if (dir === 'en' && /[\u0900-\u097F]/.test(s) && /(परिच्छेद|नियम|खंड|परवाना अट)/.test(s)) return lead + trClause(s) + trail;
+  return null; };
+const PAPER_OF = (el) => { if (el.classList.contains('paper')) return 'mr'; const tx = (el.textContent || '').trim(); return /^(Draft\s*)?(FORM [IVX]+|Form [IVXA-H]+ \(|V\([A-E]\):)/.test(tx) ? 'en' : null; };
+const PAPER_DONE = (el) => /^(Draft\s*)?(FORM III|V\(A\):|Form VII|Form G)/.test((el.textContent || '').trim()) || el.classList.contains('paper');
+ACT.plang = (b) => { PLANG = b.dataset.l; log(`papers shown in ${PLANG === 'mr' ? 'Marathi' : 'English'}`); render(); };
+const plRender2 = render;
+render = function (...a) {
+  const r = plRender2.apply(this, a);
+  try {
+    const ph = $('phone'); if (!ph || !S || S.screen !== 'inside') return r;
+    const cands = [...ph.querySelectorAll('.paper, .card')].filter((el) => !el.parentElement.closest('.paper, .card') && PAPER_OF(el));
+    cands.forEach((el) => {
+      const orig = PAPER_OF(el); if (el.dataset.plang) return; el.dataset.plang = '1'; const prevSw = el.parentElement && el.parentElement.querySelectorAll(':scope > .plang, :scope > .ptrn'); if (prevSw) prevSw.forEach((x) => { if (x.nextElementSibling === el || (x.nextElementSibling && x.nextElementSibling.nextElementSibling === el)) x.remove(); });
+      const sw = document.createElement('div'); sw.className = 'plang chips';
+      sw.innerHTML = `<button data-act="plang" data-l="mr" aria-pressed="${PLANG === 'mr'}">मराठी</button><button data-act="plang" data-l="en" aria-pressed="${PLANG === 'en'}">English</button>`;
+      el.before(sw);
+      if (PLANG === orig) return;
+      if (!PAPER_DONE(el)) { const n = document.createElement('p'); n.className = 'hint'; n.textContent = PLANG === 'mr' ? 'The Marathi version of this form is still to be drafted (shown in English as prescribed).' : 'The English version of this paper is still to be drafted.'; sw.after(n); return; }
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const ns = []; while (tw.nextNode()) ns.push(tw.currentNode);
+      ns.forEach((n) => { const out = trNode(n.nodeValue, PLANG); if (out !== null) n.nodeValue = out; });
+      const note = document.createElement('p'); note.className = 'hint ptrn'; note.textContent = PLANG === 'mr' ? 'मराठी भाषांतर प्रस्तावित; विभागाकडून निश्चित होणे बाकी. Translation proposed, to be confirmed by the Department.' : 'Translation proposed, to be confirmed by the Department. The Department\'s Marathi notice is the original.';
+      sw.after(note);
+    });
+  } catch (e) { console.error(e); }
+  return r;
+};
+(() => { const st = document.createElement('style'); st.textContent = '.plang { margin:6px 0 4px; } .plang button { min-height:32px; padding:2px 12px; } .ptrn { font-style:italic; }'; document.head.appendChild(st);
+  const el = $('plangSet'); if (el) el.addEventListener('change', () => { PLANG = el.value; log(`State admin (simulated): papers open in ${PLANG === 'mr' ? 'Marathi' : 'English'}`); render(); }); })();
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
