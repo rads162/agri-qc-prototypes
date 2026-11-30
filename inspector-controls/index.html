@@ -8106,7 +8106,7 @@ const MW_SCEN = [
   ['My work · Court case to file: fertilisers', () => { hint('The referee sample also failed: the court case on the failed fertiliser is prepared.'); mwRow('f_file', /Fertilisers/); }],
   ['My work · Court case to file: insecticides', () => { hint('The JDA granted consent: file the complaint in court and record it on the prosecution.'); mwRow('f_file', /Insecticides/); }],
   ['My work · Start: unlicensed shop', () => { hint('Start something else: a shop with no licence.'); mwBtn('[data-act="j4shop"]'); }],
-  ['My work · Start: find shops by product', () => { hint('Start something else: find the shops selling a product.'); mwBtn('[data-act="j4find"]'); }],
+  ['My work · Start: find shops by product', () => { S.release = 'all'; hint('Start something else: find the shops selling a product (Phase 2, UXD-284).'); mwBtn('[data-act="j4find"]'); }],
   ['My work · Start: unclaimed stock', () => { hint('Start something else: stock that no one claims.'); mwBtn('[data-act="ucStart"]'); }],
   ['My work · Start: new inspection', () => { hint('Start something else: a new inspection once the sampling targets are met.'); const c = $('cTgtMet'); if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); } mwBtn('[data-act="niStart"]'); }],
 ];
@@ -8680,6 +8680,109 @@ render = function (...a) {
   '.secc.mw-s .topbtn { min-height:36px; background:#f0f0f0; border:0; border-radius:8px; font-size:13px; }',
   'html.dk .wipband { margin:0; border-radius:0; }',
   'html.dk .scr.mw .secc.mgsec.mw-t, html.dk .secc.mgsec.mw-t { border-top:0 !important; }',
+].join('\n'); document.head.appendChild(st); })();
+/* ---------------- UXD-282 (the owner, 2026-11-30): J1 sorted. Phase 1: user name and password, setting it the first
+   time (by a one-time code to the registered mobile, as for a forgotten password), choosing the post, forgot password
+   or user name by SMS, "No longer have this mobile?", the lock after wrong tries, the automatic sign-outs, remember
+   this device, the licence holder's link. Phase 2: signing in with a one-time code in place of the password (UXD-247)
+   and single sign-on. Every number (7 days, 5 tries, the 15-minute lock, 30 minutes idle, 8 hours, the 1-minute wait,
+   the code's 5 minutes) is a State admin setting. In the prototype's Phase 1 view the code sign-in is not offered: the
+   sign-in has no "Use a one-time OTP instead", and a locked password offers the reset only. ---------------- */
+const j1pSignin = SCREENS.signin;
+SCREENS.signin = function () {
+  let h = j1pSignin.call(SCREENS);
+  if (S.release !== 'mvp' || S.way === 'otp') return h;
+  return h.replace(/\s*<button class="lnk" data-act="useOtp">Use a one-time OTP instead<\/button>/, '')
+    .replace(/You can <button class="lnk" data-act="useOtp">use a one-time OTP<\/button>, or <button class="lnk" data-act="forgotPw">reset your password<\/button>\./, 'You can <button class="lnk" data-act="forgotPw">reset your password</button>.')
+    .replace(/; for any of them, "Use a one-time OTP instead" works/, '');
+};
+/* ---------------- UXD-284 (the owner, 2026-11-30): J3 sorted. Find shops by product is Phase 2: in the Phase 1 view
+   its buttons (My work's Start something else, "Looking for a product? Find where it is", "Find shops selling ...")
+   are not shown. Intel received stays Phase 1: entered in the portal by a government officer and shown to the inspector
+   whose area it concerns. ---------------- */
+const fsRender = render;
+render = function (...a) {
+  const r = fsRender.apply(this, a);
+  if (S && S.release === 'mvp') document.querySelectorAll('#phone [data-act="j4find"]').forEach((b) => b.remove());
+  return r;
+};
+/* ---------------- UXD-286 (the owner, 2026-11-30: "Remove ▦ Check stock: register, physical."): the stock check sheet
+   of UXD-135 is not offered on the checklist. No "▦ Check stock: ..." link under the stock points (seeds 9, fertilisers
+   10, insecticides 12) and no "Stock" button beside Photos and Products. The point itself stays: the inspector answers
+   it, with its evidence, like any other point. The stock check at the release of a stop sale (UXD-189, UXD-204) is a
+   different step and stays. ---------------- */
+const nsRender286 = render;
+render = function (...a) {
+  const r = nsRender286.apply(this, a);
+  document.querySelectorAll('#phone [data-act="j4stock"]').forEach((b) => b.remove());
+  return r;
+};
+/* ---------------- UXD-291 (the owner, 2026-11-30: "plan to have best UX UI for dashboard", then "Yes, build it"): the
+   same counts and reports as UXD-265, laid out to be read. (1) Two named parts: **Now** (My jurisdiction, Pending with
+   others: counted today) and **In the period** (Inspections, Outside my jurisdiction, Sample results, Action taken). (2)
+   The period choice heads "In the period" as one segmented bar, kept in view while that part scrolls. (3) One group per
+   row, its cards across the full width (3 a row on a phone, up to 6 on a desktop); no columns side by side. (4) No boxes
+   round groups: a heading and a thin rule, as on My work; only the cards keep a thin border, each being a button. (5)
+   Sample results as a compact table: one row per input with Pass and Fail, "▸" opening the crop, grade or product rows.
+   (6) A zero is grey and opens nothing. (7) The jurisdiction filters stay with My jurisdiction: one line on a desktop,
+   one Filter button on a phone, saying what is applied. ---------------- */
+dashTiles = function () {
+  const p = dP(); const f = dFil(); const pl = dPlaces(); const dk = document.documentElement.classList.contains('dk');
+  const cnt = (kind) => pl.filter((x) => x.kind === kind && dMatch(x, true) && (!f.kind || f.kind === kind)).length;
+  const lic = (inp) => (f.inp && f.inp !== inp) ? 0 : pl.filter((x) => x.kind === 'dealer' && x.inputs.includes(inp) && (!f.vil || x.village === f.vil) && (!f.kind || f.kind === 'dealer')).length;
+  const vill = dVillages(); const vils = [...new Set(pl.map((x) => x.village))].sort();
+  const applied = [f.inp, f.kind && KINDW[f.kind], f.vil].filter(Boolean).join(' · ');
+  const sels = `<div class="dfils">${dSel('inp', 'Input', [['', 'All inputs'], ...INP3.map((i) => [i, i])])}${dSel('kind', 'Place', [['', 'All places'], ['dealer', 'Dealer'], ['mfg', 'Manufacturing unit'], ['wh', 'Warehouse'], ['dist', 'Distributor']])}${dSel('vil', 'Village', [['', 'All villages'], ...vils.map((v) => [v, v])])}${dAnyFilter() ? '<button class="lnk" data-act="dFilClear">Clear filters</button>' : ''}</div>`;
+  const filt = dk ? sels : `<div class="dfbar"><button class="topbtn" data-act="dFilT" aria-expanded="${!!S.dFOpen}">Filter${applied ? ` · ${esc(applied)}` : ''} ▾</button></div>${S.dFOpen ? sels : ''}`;
+  const grp = (t, body) => `<div class="dgrp">${t ? `<div class="dlab">${t}</div>` : ''}<div class="dcards">${body}</div></div>`;
+  const row = (title, note, body, extra) => `<div class="drow"><div class="drh"><b>${title}</b>${note ? `<span class="hint">${note}</span>` : ''}</div>${extra || ''}<div class="dgrps">${body}</div></div>`;
+  const now = `<div class="dpart"><h3 class="dph">Now</h3>
+    ${row('My jurisdiction', 'today', grp('Area', dTile(vill ? vill.length : NOW.villages, 'Villages', 'd_vil') + dTile(cnt('dealer'), 'Shops', 'd_shops'))
+      + grp('Licences', dTile(lic('Seeds'), 'Seed', 'd_lic_Seeds') + dTile(lic('Fertilisers'), 'Fertiliser', 'd_lic_Fertilisers') + dTile(lic('Insecticides'), 'Insecticide', 'd_lic_Insecticides'))
+      + grp('Places', dTile(cnt('mfg'), 'Mfg units', 'd_mfg') + dTile(cnt('wh'), 'Warehouses', 'd_wh') + dTile(cnt('dealer'), 'Dealers', 'd_dealer') + dTile(cnt('dist'), 'Distributors', 'd_dist')), filt)}
+    ${row('Pending with others', 'now', grp('Licensing authority', dTile(NOW.laD, 'District', 'd_laD') + dTile(NOW.laS, 'State', 'd_laS'))
+      + grp('Others', dTile(NOW.dj, 'Appellate authority / DJDA', 'd_dj') + dTile(NOW.lab, 'Lab reports awaited', 'd_lab')))}</div>`;
+  const per = `<div class="dperbar" role="group" aria-label="Period"><b>In the period</b><div class="dseg">${Object.entries(DPER).map(([k, v]) => `<button data-act="dPer" data-p="${k}" aria-pressed="${(S.dPer || 'year') === k}">${v.label}</button>`).join('')}</div></div>`;
+  const open = S.dResOpen || (S.dResOpen = {});
+  const num = (n, k) => (n ? `<button class="dnum" data-act="report" data-k="${k}">${n}</button>` : '<span class="dnum dz">0</span>');
+  const tbl = `<table class="drt"><thead><tr><th>Input</th><th>Pass</th><th>Fail</th></tr></thead><tbody>${INP3.map((i) => {
+    const subs = subRes(i).map((x, si) => ({ ...x, si })).filter((x) => x.pass || x.fail);
+    const head = `<tr><th scope="row">${subs.length ? `<button class="lnk dtg" data-act="dResT" data-i="${i}" aria-expanded="${!!open[i]}">${open[i] ? '▾' : '▸'} ${i}</button>` : esc(i)}</th><td>${num(p.res[i][0], `d_pass_${i}`)}</td><td>${num(p.res[i][1], `d_fail_${i}`)}</td></tr>`;
+    return head + (open[i] ? subs.map((x) => `<tr class="dsr"><th scope="row">${esc(x.s)}</th><td>${num(x.pass, `d_sp_${i}_${x.si}`)}</td><td>${num(x.fail, `d_sf_${i}_${x.si}`)}</td></tr>`).join('') : '');
+  }).join('')}</tbody></table>`;
+  const period = `<div class="dpart">${per}
+    ${row('Inspections', '', grp('Inspections and notices', dTile(p.insp, 'Inspections', 'd_insp') + dTile(p.notices, 'Notices issued', 'd_notice') + dTile(p.nocon, 'No contravention', 'd_nocon'))
+      + grp('Notice replies', dTile(p.compl, 'Complied', 'd_compl') + dTile(p.notc, 'Not complied', 'd_notc') + dTile(p.await, 'Awaited', 'd_await')))}${p.verify ? `<p class="hint" style="margin:-4px 0 10px">${p.verify} more being verified, in My work</p>` : ''}
+    ${row('Outside my jurisdiction', '', grp('', dTile(p.outI, 'Inspections', 'd_outI') + dTile(p.outS, 'Samples drawn by me', 'd_outS')))}
+    ${row('Sample results', '', tbl)}
+    ${row('Action taken', '', grp('', dTile(p.stop, 'Stop sale', 'd_stop') + dTile(failStop(), 'Stop sale after a failed lab report', 'd_failstop') + dTile(p.seize, 'Stock seized', 'd_seize') + dTile(p.fir, 'FIR', 'd_fir') + dTile(p.court, 'Court case submitted', 'd_court') + dTile(p.susp, 'Licence suspended', 'd_susp') + dTile(p.canc, 'Licence cancelled', 'd_canc')))}</div>`;
+  return `<h2 id="h" tabindex="-1" class="sr-only">Dashboard</h2>${now}${period}`;
+};
+ACT.dFilT = () => { S.dFOpen = !S.dFOpen; render(); };
+ACT.dResT = (b) => { const o = S.dResOpen || (S.dResOpen = {}); o[b.dataset.i] = !o[b.dataset.i]; render(); };
+(() => { const st = document.createElement('style'); st.textContent = [
+  '.dpart { grid-column:1 / -1; margin:0 0 6px; }',
+  '.dph { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--soft); margin:4px 0 2px; }',
+  '.drow { border-top:1px solid var(--line); padding:14px 0 10px; }',
+  '.drh { display:flex; gap:8px; align-items:baseline; margin:0 0 8px; } .drh b { font-size:15px; }',
+  '.dlab { font-size:12px; color:var(--soft); margin:10px 0 4px; }',
+  '.dcards { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }',
+  '.dgrps { display:flex; flex-direction:column; gap:4px; } html.dk .dgrps { flex-direction:row; flex-wrap:wrap; gap:6px 28px; align-items:flex-start; }',
+  'html.dk .dgrp .dcards { display:flex; flex-wrap:wrap; } html.dk .dgrp .figb { width:136px; flex:none; }',
+  '.dgrp .dlab { margin-top:2px; }',
+  '.dcards .figb { min-height:64px; border-color:var(--line); }',
+  '.dcards .figb b { font-size:22px; } .dcards .figb span { font-size:12px; line-height:1.25; }',
+  '.dcards .figb[aria-disabled="true"] { color:var(--soft); background:var(--fill2); }',
+  '.dperbar { position:sticky; top:-14px; z-index:3; background:#fff; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; padding:10px 0; border-top:2px solid var(--ink); }',
+  '.dseg { display:inline-flex; border:1px solid var(--ink); border-radius:6px; overflow:hidden; flex-wrap:wrap; }',
+  '.dseg button { border:0; border-right:1px solid var(--ink); background:#fff; padding:6px 12px; min-height:36px; font-size:12px; cursor:pointer; } .dseg button:last-child { border-right:0; }',
+  '.dseg button[aria-pressed="true"] { background:var(--ink); color:#fff; }',
+  '.dfbar { margin:0 0 8px; }',
+  'table.drt { border-collapse:collapse; width:100%; max-width:520px; font-size:13px; }',
+  'table.drt th, table.drt td { border-bottom:1px solid var(--fill); padding:6px 8px; text-align:left; } table.drt thead th { color:var(--soft); font-weight:600; font-size:12px; }',
+  'table.drt td { width:90px; } table.drt tr.dsr th { font-weight:400; padding-left:28px; color:var(--soft); }',
+  '.dnum { border:1px solid var(--line); border-radius:6px; background:#fff; min-width:48px; min-height:36px; font-weight:700; font-size:15px; cursor:pointer; padding:2px 10px; color:inherit; } .dnum.dz { display:inline-block; text-align:center; line-height:32px; color:var(--soft); background:var(--fill2); cursor:default; }',
+  '.dtg { margin:0; padding:0; min-height:0; text-decoration:none; font-weight:700; }',
 ].join('\n'); document.head.appendChild(st); })();
 render();
 
