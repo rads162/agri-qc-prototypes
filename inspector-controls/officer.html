@@ -196,7 +196,7 @@ html.simple .bar { display:none !important; }
 </style>
 </head>
 <body>
-<div class="banner"><b>PROTOTYPE</b> · Officer modules · <b>DSAO, D.Q.C.I., DJDA and Director QC so far</b> (journeys J-D1 to J-D7, J-Q1 to J-Q6, J-J1 to J-J8, J-S1 to J-S8); the Commissioner is not designed yet · Low fidelity · <b>All data is SAMPLE and every server answer is SIMULATED</b>: nothing is sent, no SMS goes out, all names and numbers are made up.</div>
+<div class="banner"><b>PROTOTYPE</b> · Officer modules · <b>DSAO, D.Q.C.I., DJDA, Director QC and Commissioner</b> (journeys J-D1 to J-D7, J-Q1 to J-Q6, J-J1 to J-J9, J-S1 to J-S8, J-C1 and J-C2) · Low fidelity · <b>All data is SAMPLE and every server answer is SIMULATED</b>: nothing is sent, no SMS goes out, all names and numbers are made up.</div>
 
 <div class="page">
   <div class="bar">
@@ -261,12 +261,12 @@ const TODAY = '23 Nov 2026';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const TALUKAS = ['Haveli', 'Baramati', 'Indapur', 'Junnar', 'Maval'];
 const INSPECTORS = TALUKAS.flatMap((t) => [`A.O.(TAO) ${t}`, `A.O.(PS) ${t}`]);
-const ROLES = [['Inspector', true], ['DSAO', true], ['D.Q.C.I.', true], ['DJDA', true], ['Director QC', true], ['Commissioner', false]];
+const ROLES = [['Inspector', true], ['DSAO', true], ['D.Q.C.I.', true], ['DJDA', true], ['Director QC', true], ['Commissioner', true]];
 // RMD-53: "Inspector" opens the inspector prototype (the inspector workstream's file) as its sample field inspector, 101101
 const FIELD_INSPECTOR_CODE = '101101';
-const ROLE_OF_CODE = { '150028':'DSAO', '150041':'DQCI', '170012':'DJDA', '190001':'DQC' };
-const CODE_OF_ROLE = { DSAO:'150028', DQCI:'150041', DJDA:'170012', DQC:'190001' };
-const ROLE_NAME = { DSAO:'DSAO', DQCI:'D.Q.C.I.', DJDA:'DJDA', DQC:'Director QC' };
+const ROLE_OF_CODE = { '150028':'DSAO', '150041':'DQCI', '170012':'DJDA', '190001':'DQC', '199001':'COM' };
+const CODE_OF_ROLE = { DSAO:'150028', DQCI:'150041', DJDA:'170012', DQC:'190001', COM:'199001' };
+const ROLE_NAME = { DSAO:'DSAO', DQCI:'D.Q.C.I.', DJDA:'DJDA', DQC:'Director QC', COM:'Commissioner' };
 // the DJDA's out-of-state referee laboratories (a list kept as configuration, proposed; RMD-51); here because jfresh() uses it at start
 const JLABS = ['Referee laboratory A (out of state, sample)', 'Referee laboratory B (out of state, sample)', 'Referee laboratory C (out of state, sample)'];
 
@@ -372,7 +372,7 @@ const MENU_DQCI = [
   ['Communicate', [['ann', 'Announcements']]],
   ['My own work', [['inspect', 'Inspect (inspector module)']]],
 ];
-const menu = () => (S.role === 'DQCI' ? MENU_DQCI : S.role === 'DJDA' ? MENU_DJDA : S.role === 'DQC' ? MENU_DQC : MENU_DSAO);
+const menu = () => (S.role === 'DQCI' ? MENU_DQCI : S.role === 'DJDA' ? MENU_DJDA : S.role === 'DQC' ? MENU_DQC : S.role === 'COM' ? MENU_COM : MENU_DSAO);
 const DSAO_ONLY = new Set(['refs', 'ref', 'orders', 'order', 'divs', 'div', 'late']);
 const TOP = new Set(['home', 'refs', 'orders', 'divs', 'late', 'insp', 'samp', 'court', 'seized', 'intel', 'dash', 'people', 'ann', 'inspect', 'alerts', 'mfg', 'grades', 'forum']);
 
@@ -702,14 +702,14 @@ function modalHtml() {
 /* ---------- render ---------- */
 function screen() {
   if (S.loading) return { id:'', title:'Loading', refs:'loading state', html:'<div class="skel w6"></div><div class="skel box"></div><div class="skel w8"></div><div class="skel box"></div>' };
-  if ((S.role !== 'DSAO' && DSAO_ONLY.has(S.route)) || (S.role !== 'DQCI' && DQCI_ONLY.has(S.route)) || (S.role !== 'DJDA' && DJDA_ONLY.has(S.route)) || (S.role !== 'DQC' && DQC_ONLY.has(S.route)) || (S.role === 'DQC' && DQC_NOT.has(S.route))) return SCREENS.qdenied();
+  if ((S.role !== 'DSAO' && DSAO_ONLY.has(S.route)) || (S.role !== 'DQCI' && DQCI_ONLY.has(S.route)) || (S.role !== 'DJDA' && DJDA_ONLY.has(S.route)) || (S.role !== 'DQC' && !(S.role === 'COM' && S.route === 'sdiv') && DQC_ONLY.has(S.route)) || (S.role === 'COM' && !COM_OK.has(S.route)) || (S.role !== 'COM' && COM_ONLY.has(S.route)) || (S.role === 'DQC' && DQC_NOT.has(S.route))) return SCREENS.qdenied();
   const f = SCREENS[S.route]; return f ? f(S.p) : SCREENS.home();
 }
-function counts() { return S.role === 'DQCI' ? qdue() : S.role === 'DJDA' ? jdue() : S.role === 'DQC' ? sdue() : waiting(); }
+function counts() { return S.role === 'DQCI' ? qdue() : S.role === 'DJDA' ? jdue() : S.role === 'DQC' ? sdue() : S.role === 'COM' ? cdue() : waiting(); }
 function render() {
-  const sc = screen(), w = counts(), alerts = S.empty ? 0 : (S.role === 'DQCI' ? S.D.qalerts : S.role === 'DJDA' ? S.D.jalerts : S.role === 'DQC' ? S.D.salerts : S.D.alerts).length;
+  const sc = screen(), w = counts(), alerts = S.empty ? 0 : (S.role === 'DQCI' ? S.D.qalerts : S.role === 'DJDA' ? S.D.jalerts : S.role === 'DQC' ? S.D.salerts : S.role === 'COM' ? S.D.calerts : S.D.alerts).length;
   const MENU = menu();
-  const post = S.role === 'DQCI' ? 'D.Q.C.I., Pune (sample post)' : S.role === 'DJDA' ? 'DJDA, Pune division (sample post)' : S.role === 'DQC' ? 'Director QC, Maharashtra (sample post)' : 'DSAO, Pune (sample post)';
+  const post = S.role === 'DQCI' ? 'D.Q.C.I., Pune (sample post)' : S.role === 'DJDA' ? 'DJDA, Pune division (sample post)' : S.role === 'DQC' ? 'Director QC, Maharashtra (sample post)' : S.role === 'COM' ? 'Commissioner of Agriculture, Maharashtra (sample post)' : 'DSAO, Pune (sample post)';
   const fr = document.getElementById('frame');
   document.getElementById('stage').className = 'stage' + (S.view === 'phone' ? ' phone-mode' : '');
   const toastHtml = S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '';
@@ -719,13 +719,14 @@ function render() {
       <div class="inner"><div class="wide"><nav class="side" aria-label="Menu">${side}</nav><main class="dmain">${sc.html}</main></div></div>${modalHtml()}${toastHtml}</div>`;
   } else {
     const isTop = TOP.has(S.route);
-    const q = S.role === 'DQCI', jj = S.role === 'DJDA', dq = S.role === 'DQC';
+    const q = S.role === 'DQCI', jj = S.role === 'DJDA', dq = S.role === 'DQC', cm = S.role === 'COM';
     const bb = q ? [['home', 'Home', ''], ['mfg', 'Manufacturers', 'mfg'], ['dash', 'District', ''], ['ann', 'Announce', ''], ['more', 'More', '']]
       : jj ? [['home', 'Home', ''], ['jcons', 'Consent', 'cons'], ['dash', 'Division', ''], ['ann', 'Announce', ''], ['more', 'More', '']]
       : dq ? [['home', 'Home', ''], ['srefs', 'Licences', 'refs'], ['dash', 'State', ''], ['sppl', 'Officers', 'ofc'], ['more', 'More', '']]
+      : cm ? [['home', 'Home', ''], ['capps', 'Appeals', 'app'], ['dash', 'State', ''], ['alerts', 'Alerts', ''], ['more', 'More', '']]
       : [['home', 'Home', ''], ['refs', 'Referrals', 'refs'], ['dash', 'District', ''], ['ann', 'Announce', ''], ['more', 'More', '']];
-    const inBar = q ? ['mfg', 'ann'] : jj ? ['jcons', 'ann'] : dq ? ['srefs', 'sppl'] : ['refs', 'ann'];
-    const moreN = q ? w.grades + w.forum : jj ? w.ref + w.tgt + w.late + (w.app || 0) : dq ? w.cfg + w.tgt + w.late + w.legal : w.divs + w.lift + w.late;
+    const inBar = q ? ['mfg', 'ann'] : jj ? ['jcons', 'ann'] : dq ? ['srefs', 'sppl'] : cm ? ['capps', 'dash', 'alerts'] : ['refs', 'ann'];
+    const moreN = q ? w.grades + w.forum : jj ? w.ref + w.tgt + w.late + (w.app || 0) : dq ? w.cfg + w.tgt + w.late + w.legal : cm ? 0 : w.divs + w.lift + w.late;
     fr.innerHTML = `<div class="phone"><div class="ptop">${isTop ? '' : '<button type="button" class="topbtn" data-act="back" aria-label="Back">‹ Back</button>'}<span class="grow">${esc(sc.title)}</span><button type="button" class="topbtn" data-go="alerts" aria-label="Alerts">Alerts${alerts ? ` ${alerts}` : ''}</button></div>
       <main class="pmain">${sc.html}</main>
       <nav class="bbar" aria-label="Main">${bb.map(([r, t, n]) => `<button type="button" ${r === 'more' ? 'data-act="more"' : `data-go="${r}"`} class="${(r === 'more' ? S.sheet : navOn(r)) ? 'on' : ''}">${esc(t)}${n && w[n] ? `<i class="badge">${w[n]}</i>` : ''}${r === 'more' && moreN ? `<i class="badge">${moreN}</i>` : ''}</button>`).join('')}</nav>
@@ -1639,12 +1640,12 @@ const SJUMP = [['home', 'S-01 Home: Waiting on you'], ['sdiv:Nashik', 'S-02 A di
 /* ---------- controls ---------- */
 function renderControls() {
   document.getElementById('roles').innerHTML = ROLES.map(([r, on]) => {
-    const key = r === 'D.Q.C.I.' ? 'DQCI' : r === 'Director QC' ? 'DQC' : r;
+    const key = r === 'D.Q.C.I.' ? 'DQCI' : r === 'Director QC' ? 'DQC' : r === 'Commissioner' ? 'COM' : r;
     const title = r === 'Inspector' ? `title="Opens the inspector prototype as its sample field inspector (${FIELD_INSPECTOR_CODE}); the inspector screens are the inspector workstream's"` : (on ? '' : 'title="Not designed yet: its Gate 2 has not started"');
     return `<button type="button" ${on ? `data-role="${key}"` : 'disabled'} aria-pressed="${key === S.role}" ${title}>${esc(r)}${on ? '' : ' · not yet'}</button>`;
   }).join('');
   document.getElementById('c-empty-label').textContent = `Nothing waits on the ${ROLE_NAME[S.role]} (empty states)`;
-  document.getElementById('jump').innerHTML = (S.role === 'DQCI' ? QJUMP : S.role === 'DJDA' ? JJUMP : S.role === 'DQC' ? SJUMP : DJUMP).map(([g, t]) => `<button type="button" class="sc" data-go="${esc(g)}">${esc(t)}</button>`).join('');
+  document.getElementById('jump').innerHTML = (S.role === 'DQCI' ? QJUMP : S.role === 'DJDA' ? JJUMP : S.role === 'DQC' ? SJUMP : S.role === 'COM' ? CJUMP : DJUMP).map(([g, t]) => `<button type="button" class="sc" data-go="${esc(g)}">${esc(t)}</button>`).join('');
   document.querySelectorAll('[data-dsao-only]').forEach((el) => { el.style.display = S.role === 'DSAO' ? '' : 'none'; });
   document.querySelectorAll('[data-dqc-only]').forEach((el) => { el.style.display = S.role === 'DQC' ? '' : 'none'; });
 }
@@ -1774,6 +1775,149 @@ fireEvent = function (ev) {
 const renderControlsAP = renderControls;
 renderControls = function () { renderControlsAP(); document.querySelectorAll('[data-appeal-ev]').forEach((el) => { el.style.display = S.role === 'DSAO' || S.role === 'DJDA' ? '' : 'none'; }); };
 JJUMP.splice(5, 0, ['japps', 'J-13 Licensing appeals'], ['japp:AP1', 'J-14 Appeal against a cancellation'], ['japp:AP3', 'J-14 Appeal after the period']);
+
+/* ---------- the Commissioner (small role): screens C-01 to C-05 (M1, M2; journeys J-C1, J-C2; RMD-92 to RMD-96; commissioner/04) ---------- */
+const COM_ONLY = new Set(['capps', 'capp']);
+const COM_OK = new Set(['home', 'capps', 'capp', 'dash', 'sdiv', 'alerts']); // the matrix gives the Commissioner nothing else (RMD-07)
+TOP.add('capps');
+const MENU_COM = [
+  [null, [['home', 'Home']]],
+  ['Decide', [['capps', 'Licensing appeals', 'app']]],
+  ['State', [['dash', 'State dashboard']]],
+];
+const CA_REF = {
+  CA1:{ inspection:'02 Oct 2026 by A.O.(TAO) Latur (sample): point 3, a variety sold without its release (sample)', notice:'Notice issued 02 Oct 2026; reply within 8 days (by 10 Oct 2026)', reply:'Reply 09 Oct 2026: "The release order is with the head office."', verify:'Not complied: no release produced by 16 Oct 2026; the licence covers depots in 4 districts' },
+  CA2:{ inspection:'15 Sep 2026 by A.O.(TAO) Alibag (sample): fertiliser sold above the notified price (sample)', notice:'Notice issued 15 Sep 2026; reply within 8 days', reply:'No reply within the period', verify:'Not complied (the period ran out)' },
+  CA3:{ inspection:'02 Sep 2026 by A.O.(PS) Paithan (sample): insecticide stock register not maintained (sample)', notice:'Notice issued 02 Sep 2026; reply within 8 days', reply:'Reply 09 Sep 2026: "The register is computerised at the head office."', verify:'Not complied: no register at the depot on 15 Sep 2026' },
+  CA4:{ inspection:'20 Oct 2026 by A.O.(TAO) Niphad (sample): point 17, the lot-wise distribution report not available', notice:'Notice issued 20 Oct 2026; reply within 8 days', reply:'Reply 27 Oct 2026: "The report has been asked of the certification agency."', verify:'Not complied: no report by 01 Nov 2026' },
+};
+function cappsFresh() {
+  return [
+    { id:'CA1', order:'0018', orderNo:'DQC-MH/2026/0018', firm:'Deccan Hybrid Seeds (sample)', district:'Latur', lic:'MH/SEED/2019/0044', input:'Seeds', orderDate:'22 Oct 2026', orderStatus:'Variety Soybean · SB-35 (sample) suspended until 31 Dec 2026', orderReasons:'Seed sold without a valid release (point 3).', appealed:'18 Nov 2026', periodEnd:'21 Dec 2026', within:true, grounds:'The release order was issued on 30 Sep 2026 (sample copy attached); the depot did not hold a copy. Asks that the order be set aside.', docs:['Release order (sample).pdf'], due:'18 Dec 2026', status:'waiting' },
+    { id:'CA2', orderNo:'DQC-MH/2026/0015', firm:'Konkan Fertilisers Ltd (sample)', district:'Raigad', lic:'MH/FERT/2017/0102 (sample)', input:'Fertiliser', orderDate:'10 Oct 2026', orderStatus:'Cancelled', orderReasons:'Sold above the notified price; no reply to the notice (sample).', appealed:'12 Nov 2026', periodEnd:'09 Nov 2026', within:false, grounds:'The notice reached a closed depot during the Diwali holidays (sample). Asks for a suspension instead of the cancellation.', docs:['Depot closure notice (sample).pdf'], due:'12 Dec 2026', status:'waiting' },
+    { id:'CA3', orderNo:'DQC-MH/2026/0012', firm:'Godavari Crop Care (sample)', district:'Chh.Sambhajinagar', lic:'MH/INS/2018/0061 (sample)', input:'Insecticides', orderDate:'22 Sep 2026', orderStatus:'Licence suspended until 31 Jan 2027', orderReasons:'Stock register not maintained at the depot (sample).', appealed:'25 Nov 2026', periodEnd:'', within:null, grounds:'The register is kept electronically for every depot (sample print attached). Asks for a shorter suspension.', docs:['Register print (sample).pdf'], due:'25 Dec 2026', status:'waiting' },
+  ];
+}
+function caInit(d) {
+  d.capps = cappsFresh(); d.nextCApp = 1;
+  const o = (d.sorders || []).find((x) => x.no === '0018'); if (o) o.appeal = 'CA1';
+  d.calerts = [['Appeal against the Director QC\'s order: Deccan Hybrid Seeds (CA1)', 'capp:CA1'], ['Appeal after the period, flagged: Konkan Fertilisers (CA2)', 'capp:CA2']];
+  if (d.salerts) d.salerts.unshift(['Your order 0018 is under appeal to the Commissioner (Deccan Hybrid Seeds)', 'sorder:0018']);
+  return d;
+}
+const freshCA = fresh;
+fresh = function () { return caInit(freshCA()); };
+caInit(S.D);
+function cdue() { return { app:S.empty ? 0 : S.D.capps.filter((a) => a.status === 'waiting').length }; }
+const caPeriod = (a) => (a.input === 'Insecticides' || a.within === null ? 'Period not set (Department)' : a.within ? `Within the period (to ${esc(a.periodEnd)}${a.input === 'Fertiliser' ? '; 30 days, proposed' : ''})` : `<span class="tag solid">After the period</span> (it ended ${esc(a.periodEnd)}${a.input === 'Fertiliser' ? '; 30 days, proposed' : ''})`);
+const caState = (a) => (a.status === 'waiting' ? '<span class="tag solid">To decide</span>' : `<span class="tag">${AP_OUT[a.status]}</span>`);
+const homeC = SCREENS.home, dashC = SCREENS.dash, alertsC = SCREENS.alerts;
+SCREENS.home = () => (S.role !== 'COM' ? homeC() : (() => {
+  const n = cdue().app;
+  return { id:'C-01', title:'Home', refs:'M1, M2 · J-C2 · RMD-92', html:`
+    <h2>Waiting on you</h2><p class="sub">Commissioner of Agriculture, Maharashtra (sample post) · ${TODAY}</p>
+    ${n ? `<div class="wait"><button type="button" data-go="capps"><b>${n}</b><span>Appeals against the Director QC's order to decide</span></button></div>` : '<div class="msg ok">Nothing waits on you.</div>'}
+    ${sstateTable()}
+    <p class="sub" style="margin-top:12px">The same State figures as the Director QC's (RMD-92); each division opens its districts, read only.</p>` };
+})());
+SCREENS.capps = () => {
+  const rows = S.empty ? [] : S.D.capps.slice().sort((a, b) => (a.status === 'waiting' ? 0 : 1) - (b.status === 'waiting' ? 0 : 1) || (jdaysLeft(a) ?? 99) - (jdaysLeft(b) ?? 99));
+  return { id:'C-02', title:'Licensing appeals', refs:'M1 · J-C1 · RMD-92, RMD-93', html:`
+    <h2>Appeals against the Director QC's licensing order</h2><p class="sub">A seller appeals against the Director QC's order suspending or cancelling a State-level licence; you decide it (the owner's matrix). If your decision is not accepted, the seller goes to court.</p>
+    ${list(['Order appealed', 'Seller', 'Input', 'The order', 'Appealed', 'Period', 'Decide by (30 days, customised)', 'State'], rows.map((a) => ({ go:`capp:${a.id}`, cells:[esc(a.orderNo), esc(a.firm), esc(a.input), esc(a.orderStatus), esc(a.appealed), caPeriod(a), a.status === 'waiting' ? `${esc(a.due)} ${jdueTag(a)}` : '—', caState(a)] })), { empty:'No appeals.' })}
+    <p class="hint">The period is a setting per input (RMD-93): seeds sixty days from the date of the order, a fee of fifty rupees, the decision final (Seeds (Control) Order 1983 cl.16); fertiliser 30 days as printed in the orders (proposed, the FCO not supplied); insecticides not stated. An appeal is never refused for its timing. The Director QC's order stays in force while the appeal waits, and there is no hearing step: both are for the Department (RMQ-19).</p>` };
+};
+SCREENS.capp = (id) => {
+  const a = S.D.capps.find((x) => x.id === id); if (!a) return SCREENS.capps();
+  if (S.Q.cap !== id) S.Q = { cap:id, out:'', text:'', mkind:'', mend:'', mcond:'', mscope:'whole', mvar:'' };
+  const r = CA_REF[a.id] || {};
+  const file = `
+    <details class="sec" open><summary>The Director QC's order</summary><div><b>${esc(a.orderNo)}</b> of ${esc(a.orderDate)}: ${esc(a.orderStatus)}.<br>Reasons: ${esc(a.orderReasons)} <button type="button" class="lnk" data-act="doc">Open the order</button><br><span class="ghost">In force while the appeal waits (RMD-92).</span></div></details>
+    <details class="sec" open><summary>The referral behind it</summary><div><ul class="steps"><li>Inspection: ${esc(r.inspection)}</li><li>${esc(r.notice)}</li><li>${esc(r.reply)}</li><li>The inspector's verification: ${esc(r.verify)}</li></ul><button type="button" class="lnk" data-act="doc">Open the inspection and the notice</button></div></details>
+    <details class="sec" open><summary>The seller's appeal</summary><div>Filed ${esc(a.appealed)} in the seller portal · ${caPeriod(a)}<br>Grounds: ${esc(a.grounds)}<br>Documents: ${a.docs.map((d) => `${esc(d)} <button type="button" class="lnk" data-act="doc">Open</button>`).join(' · ')}${a.input === 'Seeds' ? '<br><span class="ghost">How the fee of fifty rupees is paid is the Department\'s to say.</span>' : ''}</div></details>
+    <details class="sec" open><summary>Time</summary><div>${a.status === 'waiting' ? `Decide by ${esc(a.due)} ${jdueTag(a)}: 30 days from the appeal, a portal service level marked customised (FD-08).` : `Decided ${esc(a.when)}.`}</div></details>`;
+  let side;
+  if (a.status !== 'waiting') {
+    side = `<div class="msg ok">${AP_OUT[a.status]} on ${esc(a.when)}.</div>
+      <div class="doc"><div class="hd">APPELLATE ORDER (SIMULATED)</div><p class="ghost" style="margin-top:0">The wording of the order is the Department's (no form supplied).</p>
+      <div class="kv"><span>Order</span><span>${esc(a.decNo)}</span><span>Appeal against</span><span>${esc(a.orderNo)} of ${esc(a.orderDate)}</span><span>Decision</span><span>${AP_OUT[a.status]}${a.status === 'modified' ? `: ${esc(a.terms)}` : ''}</span><span>Licence now</span><span>${esc(a.licNow)}</span><span>Reasons</span><span>${esc(a.reasons)}</span><span>Final</span><span>${a.input === 'Seeds' ? 'For seeds the decision is final (Order cl.16); the seller may go to court (the owner\'s matrix)' : 'The seller may go to court (the owner\'s matrix)'}</span><span>By</span><span>Commissioner of Agriculture (sample post), with the act's own button</span></div></div>
+      <p class="sub">Fixed (never changed). The Director QC's order is not edited: this order changes the licence from ${esc(a.when)}. The seller, the Director QC, the DSAOs of the districts where the firm trades and the inspector are told.</p>`;
+  } else {
+    const o = (v, t, s) => `<label class="opt ${S.Q.out === v ? 'on' : ''}"><input type="radio" name="capp" value="${v}" data-bind="q.out" ${S.Q.out === v ? 'checked' : ''}><span><b>${t}</b><span>${s}</span></span></label>`;
+    const sel = (b, opts) => `<select class="t" data-bind="q.${b}">${opts.map(([v, t]) => `<option value="${v}" ${S.Q[b] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+    const terms = S.Q.out !== 'modify' ? '' : `<label class="f">The order becomes</label>${sel('mkind', [['', 'Choose'], ['date', 'Suspended until a date'], ['cond', 'Suspended until a condition is met'], ['cancel', 'Cancelled']])}
+      ${S.Q.mkind === 'date' ? `<label class="f">Until</label><input class="t" type="date" data-bind="q.mend" value="${esc(S.Q.mend)}">` : ''}
+      ${S.Q.mkind === 'cond' ? `<label class="f">Until (the condition)</label><input class="t" data-bind="q.mcond" value="${esc(S.Q.mcond)}" placeholder="for example, the register is kept at every depot">` : ''}
+      <label class="f">For</label>${sel('mscope', [['whole', 'The whole licence'], ['variety', 'One variety']])}
+      ${S.Q.mscope === 'variety' ? `<label class="f">Variety</label><input class="t" data-bind="q.mvar" value="${esc(S.Q.mvar)}">` : ''}
+      ${caSame() ? '<div class="msg note">That is the Director QC\'s order as it stands: choose Uphold instead.</div>' : ''}`;
+    side = `${o('uphold', 'Uphold', 'The Director QC\'s order stands')}${o('modify', 'Modify', 'For example cancel becomes suspend, a shorter suspension, one variety instead of the whole licence')}${o('setaside', 'Set aside', 'The licence is in force again from today')}
+      ${terms}
+      ${S.Q.out ? `<label class="f">Reasons (required)</label><textarea class="t" data-bind="q.text">${esc(S.Q.text)}</textarea>` : ''}
+      ${S.err ? `<div class="msg err">${esc(S.err)}</div>` : ''}
+      <button type="button" class="btn main full" id="c-app-btn" data-act="c-app" data-id="${a.id}" ${caOk() ? '' : 'disabled'}>${esc(({ uphold:'Uphold the order', modify:'Modify the order', setaside:'Set aside the order' })[S.Q.out] || 'Choose an outcome')}</button>
+      <p class="hint">Pressing it takes the act at once: a new order on your post, dated today and never changed; no confirm step (UXD-146).</p>`;
+  }
+  return { id:'C-03', title:`Appeal · ${a.id}`, refs:'M1 · J-C1 · RMD-92, RMD-93, RMD-94', html:`
+    <h2>${esc(a.firm)}</h2><p class="sub">${esc(a.district)} · ${esc(a.lic)} (State-level) · ${esc(a.input)} · appeal against ${esc(a.orderNo)}</p>
+    <div class="two"><div>${file}</div><div class="sticky"><h3 style="margin-top:0">Your decision</h3>${side}</div></div>` };
+};
+function caSame() { const q = S.Q, a = (S.D.capps || []).find((x) => x.id === q.cap); return !!(a && q.out === 'modify' && q.mkind === 'cancel' && q.mscope !== 'variety' && a.orderStatus === 'Cancelled'); }
+function caOk() {
+  const q = S.Q; if (!q.cap || !q.out || !(q.text || '').trim()) return false;
+  if (q.out !== 'modify') return true;
+  if (caSame()) return false;
+  return !!(q.mkind && (q.mkind !== 'date' || q.mend) && (q.mkind !== 'cond' || (q.mcond || '').trim()) && (q.mscope !== 'variety' || (q.mvar || '').trim()));
+}
+SCREENS.dash = () => (S.role !== 'COM' ? dashC() : { id:'C-04', title:'State dashboard', refs:'M2 · RMD-92 · RMD-07', html:`
+  <h2>State dashboard · Maharashtra</h2>
+  <div class="chips"><button type="button" aria-pressed="true">Plan year 2026-27</button><button type="button" aria-pressed="false">Rabi 2026</button><button type="button" aria-pressed="false">November 2026</button></div>
+  <div class="sim">Sample figures: the Director QC's dashboard, the same figures (RMD-92). Each figure's written definition and source are settled before it is built.</div>
+  ${sstateTable()}
+  <h3>Your appeals</h3><div class="figs">${fig(cdue().app, 'Appeals waiting', 'capps')}${fig(S.empty ? 0 : S.D.capps.filter((a) => a.status !== 'waiting').length, 'Appeals decided', 'capps')}</div>` });
+SCREENS.alerts = () => (S.role !== 'COM' ? alertsC() : { id:'C-05', title:'Alerts', refs:'Alerts bell · App Q5', html:`
+  <h2>Alerts</h2><p class="sub">On the phone app each alert is also a notification that says only "Agri QC: 1 new alert" (App Q5).</p>
+  ${list(['Alert'], (S.empty ? [] : S.D.calerts).map((x) => ({ go:x[1], cells:[esc(x[0])] })), { empty:'No alerts.' })}` });
+const sorderC = SCREENS.sorder;
+SCREENS.sorder = (no) => {
+  const s = sorderC(no), o = S.D.sorders.find((x) => x.no === no), a = o && o.appeal && S.D.capps.find((x) => x.id === o.appeal);
+  if (!a) return s;
+  s.html += a.status === 'waiting' ? `<div class="msg note">Appealed to the Commissioner on ${esc(a.appealed)}. This order stays in force while the appeal waits (RMD-92).</div>`
+    : `<div class="msg ok">Appeal decided by the Commissioner on ${esc(a.when)}: ${AP_OUT[a.status]}. Licence now: ${esc(a.licNow)} (order ${esc(a.decNo)}). This order is not changed.</div>`;
+  return s;
+};
+const navOnC = navOn;
+navOn = function (r) { return navOnC(r) || (S.route === 'capp' && r === 'capps'); };
+const qactCommitCA = qactCommit;
+qactCommit = function (a, t) {
+  if (a === 'c-app') {
+    const ap = S.D.capps.find((x) => x.id === t.dataset.id); if (!caOk()) return true;
+    const q = S.Q, decNo = `COM-MH/2026/A-${String(S.D.nextCApp++).padStart(3, '0')}`;
+    ap.status = ({ uphold:'upheld', modify:'modified', setaside:'setaside' })[q.out]; ap.when = TODAY; ap.reasons = q.text.trim(); ap.decNo = decNo;
+    if (ap.status === 'modified') ap.terms = `${q.mscope === 'variety' ? `Variety ${q.mvar.trim()}` : 'Licence'} ${q.mkind === 'cancel' ? 'cancelled' : `suspended until ${q.mkind === 'date' ? fmt(q.mend) : q.mcond.trim()}`}`;
+    ap.licNow = ap.status === 'upheld' ? `${ap.orderStatus} (the Director QC's order stands)` : ap.status === 'setaside' ? `In force again from ${TODAY}` : `${ap.terms}, from ${TODAY}`;
+    log(`Appeal ${ap.id}: ${AP_OUT[ap.status].toLowerCase()} by the Commissioner; order ${decNo} issued (hash fixed); the Director QC's order ${ap.orderNo} not changed; licence now: ${ap.licNow}; the seller, the Director QC, the DSAOs and the inspector told`);
+    S.Q = {}; toast(`${AP_OUT[ap.status]}. Order ${decNo} issued.`); render(); return true;
+  }
+  return qactCommitCA(a, t);
+};
+const qButtonsCA = qButtons;
+qButtons = function () { qButtonsCA(); const b = document.getElementById('c-app-btn'); if (b) b.disabled = !caOk(); };
+const fireEventCA = fireEvent;
+fireEvent = function (ev) {
+  if (ev === 'c-appeal') {
+    const D = S.D, o = D.sorders.find((x) => x.no === '0021');
+    if (!o || o.appeal) { log('Western Seeds Corporation has already appealed order 0021'); render(); return; }
+    D.capps.push({ id:'CA4', order:'0021', orderNo:'DQC-MH/2026/0021', firm:o.firm, district:o.district, lic:o.lic, input:'Seeds', orderDate:o.date, orderStatus:o.status, orderReasons:o.reasons, appealed:TODAY, periodEnd:'03 Jan 2027', within:true, grounds:'The certification agency issued the report late (sample letter attached). Asks that the suspension be set aside.', docs:['Agency letter (sample).pdf'], due:'23 Dec 2026', status:'waiting' });
+    o.appeal = 'CA4'; D.calerts.unshift(['Appeal against the Director QC\'s order: Western Seeds Corporation (CA4)', 'capp:CA4']);
+    log('Seller (seller portal): Western Seeds Corporation appeals order DQC-MH/2026/0021 to the Commissioner, within the period; the Director QC and the inspector see it; the order stays in force'); render(); return;
+  }
+  return fireEventCA(ev);
+};
+(() => { const g = document.querySelector('[data-ev="reset"]'); if (g) g.insertAdjacentHTML('beforebegin', '<button type="button" class="sc" data-com-ev data-ev="c-appeal">Seller appeals order 0021 to the Commissioner (seller portal)</button>'); })();
+const renderControlsCA = renderControls;
+renderControls = function () { renderControlsCA(); document.querySelectorAll('[data-com-ev]').forEach((el) => { el.style.display = S.role === 'DQC' || S.role === 'COM' ? '' : 'none'; }); };
+const CJUMP = [['home', 'C-01 Home: Waiting on you'], ['capps', 'C-02 Licensing appeals'], ['capp:CA1', 'C-03 Appeal within the period (seeds)'], ['capp:CA2', 'C-03 Appeal after the period (fertiliser)'], ['capp:CA3', 'C-03 Appeal, period not set (insecticides)'], ['dash', 'C-04 State dashboard'], ['sdiv:Latur', 'S-02 A division (shared)'], ['alerts', 'C-05 Alerts'], ['srefs', 'A Director QC screen (refused)']];
 
 /* RMD-60: without the controls there is no Layout switch, so the layout follows the screen, also when the
    window is resized (the phone layout at 820 px wide or less, RMD-56) */
