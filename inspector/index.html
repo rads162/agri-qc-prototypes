@@ -8413,6 +8413,64 @@ render = function (...a) {
 };
 (() => { const st = document.createElement('style'); st.textContent = '.plang { margin:6px 0 4px; } .plang button { min-height:32px; padding:2px 12px; } .ptrn { font-style:italic; }'; document.head.appendChild(st);
   const el = $('plangSet'); if (el) el.addEventListener('change', () => { PLANG = el.value; log(`State admin (simulated): papers open in ${PLANG === 'mr' ? 'Marathi' : 'English'}`); render(); }); })();
+/* ---------------- UXD-274 (the owner, 2026-11-30): one account menu. Profile, Language, a switch of post and Sign out
+   live only in the menu under the officer's name, top right, on the desktop, the phone and the app alike. The phone's
+   More keeps the places only (Cases, My targets, My time limits; Division of shops for a supervisory inspector), with no
+   name heading; the desktop's left menu drops "Account: Profile". Nothing is removed but the duplicates. ---------------- */
+const amSheet = sheetHtml;
+sheetHtml = function (sup) {
+  return amSheet(sup)
+    .replace(/\s*<div><b>[^<]*<\/b><br><span class="ghost">Acting as [^<]*<\/span><\/div>/, '')
+    .replace(/<button role="menuitem" data-act="switch"[^>]*>[^<]*<\/button>/g, '')
+    .replace(/<button role="menuitem" data-act="nav" data-place="profile">Profile<\/button>/, '')
+    .replace(/\s*<button role="menuitem" data-act="nav" data-place="cases">Cases<\/button>/, '')   // UXD-275: no Cases
+    .replace(/\s*<button role="menuitem" data-act="lang">[^<]*<\/button>/, '')
+    .replace(/\s*<button role="menuitem" data-act="signOut"><b>Sign out<\/b><\/button>/, '');
+};
+const amSide = dkSide;
+dkSide = function () {
+  const nav = amSide();
+  nav.querySelectorAll('.grp').forEach((g) => { if (g.textContent.trim() === 'Account') g.remove(); });
+  const p = nav.querySelector('[data-place="profile"]'); if (p) p.remove();
+  const c = nav.querySelector('[data-place="cases"]'); if (c) c.remove();   // UXD-275: no Cases
+  return nav;
+};
+/* ---------------- UXD-276 (the owner, 2026-11-30): My targets and My time limits fold into My work. The places are
+   My work, Dashboard and Alerts on the phone's bottom bar, the app and the desktop's left menu; More goes (a
+   supervisory inspector keeps More for Division of shops). My targets opens from My work's Sampling target card
+   ("Targets and history ›"); My time limits from the foot of My work ("All my time limits ›"), as well as from the
+   Pending and Overdue counts as before. Both screens keep "‹ My work". ---------------- */
+const fdSheet = sheetHtml;
+sheetHtml = function (sup) {
+  return fdSheet(sup).replace(/\s*<button role="menuitem" data-act="nav" data-place="targets">My targets<\/button>/, '')
+    .replace(/\s*<button role="menuitem" data-act="nav" data-place="tlim">My time limits<\/button>/, '');
+};
+const fdSide = dkSide;
+dkSide = function () {
+  const nav = fdSide();
+  ['targets', 'tlim'].forEach((k) => { const b = nav.querySelector(`[data-place="${k}"]`); if (b) b.remove(); });
+  return nav;
+};
+const fdInside = SCREENS.inside;
+SCREENS.inside = function () {
+  let h = fdInside.call(SCREENS);
+  const sup = S.me && S.me.kind === 'supervisory';
+  if (!sup) h = h.replace(/<nav class="bbar" style="grid-template-columns:repeat\(4,1fr\)"/, '<nav class="bbar" style="grid-template-columns:repeat(3,1fr)"')
+    .replace(/<button data-act="more" data-place="more"[^>]*>More<\/button>/, '');
+  return h;
+};
+const fdMywork = PLACES.mywork;
+PLACES.mywork = (sup) => {
+  let h = fdMywork(sup); if (sup) return h;
+  return `${h}<button class="lnk" data-act="nav" data-place="tlim" style="display:block;margin-top:10px">All my time limits ›</button>`;
+};
+const fdRender = render;
+render = function () {
+  fdRender();
+  if (!S || S.screen !== 'inside' || S.place !== 'mywork' || !S.me || S.me.kind === 'supervisory') return;
+  const b = [...document.querySelectorAll('#phone .secc > b')].find((x) => /^Sampling target/.test(x.textContent.trim()));
+  if (b && !b.querySelector('[data-place="targets"]')) b.insertAdjacentHTML('beforeend', '<button class="lnk" data-act="nav" data-place="targets" style="float:right;margin:0;min-height:0;padding:0;font-weight:400;font-size:12px">Targets and history ›</button>');
+};
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
