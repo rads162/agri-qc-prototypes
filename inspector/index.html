@@ -323,6 +323,7 @@ html.simple .wrap { grid-template-columns:minmax(0,380px); justify-content:cente
     <div id="smsPapers"></div>
     <p class="where">One-time code from the shop (UXD-234): where the person present confirms with a code sent to the licence holder's registered mobile; tick to ask it. Never blocks: without the code a reason is recorded.</p>
     <div id="codePoints"></div>
+    <p class="where">Failed-lot announcement (UXD-268, State admin setting): goes to every inspector in the <select id="flScope"><option value="State" selected>State</option><option value="division">division</option><option value="district">district</option></select> where the sample failed.</p>
     <p class="where">Time limits not set by law (UXD-267, State admin settings): verify a reply within <input id="slaVerify" type="number" min="1" max="60" value="7" style="width:3.5em"> days; issue the stop sale after a failed result within <input id="slaStop" type="number" min="1" max="30" value="3" style="width:3.5em"> working days; file a seed or fertiliser court case within <input id="slaCourt" type="number" min="1" max="180" value="30" style="width:3.5em"> days. An insecticide court case: one month, per the Guideline (not a setting).</p>
     <p class="where">eSign links (UXD-240, UXD-241): each link is valid for <input id="esValid" type="number" min="1" max="7" value="1" style="width:3.5em"> day(s); after <input id="esLimit" type="number" min="1" max="10" value="3" style="width:3.5em"> unanswered link(s) the inspector records the response. The link always goes to the firm portal and by SMS.</p>
     <h3>Conditions</h3>
@@ -1417,8 +1418,8 @@ PLACES.review = () => {
   const nl = notOnLic(j); const unl = anyFirm(j.firm).unlisted;
   return `<h2 id="h" tabindex="-1">Review</h2>
     ${un.length ? `<div class="secc"><b>Unanswered (${un.length})</b>${un.slice(0, 8).map((p) => `<button class="lnk" data-act="j4goto" data-i="${p.inp}" data-g="${p.gi}">${p.inp} ${p.n}. ${esc(p.t)}</button>`).join('<br>')}${un.length > 8 ? `<br><span class="hint">and ${un.length - 8} more</span>` : ''}</div>` : ''}
-    <div class="secc"><b>Contraventions (${cs.length})</b>${cs.map((p) => { const lic = p.prod.includes('LIC-COVER') && notOnLic(j, p.inp).length; return `<div style="padding:4px 0">${p.inp} ${p.n}. ${esc(p.t)} · ${lic ? `${notOnLic(j, p.inp).length} product(s) not on the licence` : (j.ev[p.key] === 'photo' ? 'Photo ✓' : 'No photo')}
-      ${!lic && !j.ev[p.key] ? ` <button class="topbtn" data-act="j4ev" data-k="${p.key}">Take photo</button>` : ''}</div>`; }).join('') || '<span class="hint">No contravention.</span>'}
+    <div class="secc"><b>Contraventions (${cs.length})</b>${cs.map((p) => { const lic = p.prod.includes('LIC-COVER') && notOnLic(j, p.inp).length; return `<div style="padding:4px 0">${p.inp} ${p.n}. ${esc(p.t)} · ${lic ? `${notOnLic(j, p.inp).length} ${notOnLic(j, p.inp).length === 1 ? 'product' : 'products'} not on the licence` : evWord(p, j)}
+      ${!lic && !j.ev[p.key] && !EP_POINT(p.key) ? ` <button class="topbtn" data-act="j4ev" data-k="${p.key}">Take photo</button>` : ''}</div>`; }).join('') || '<span class="hint">No contravention.</span>'}
       ${(() => { const np = cs.filter((p) => !(p.prod.includes('LIC-COVER') && notOnLic(j, p.inp).length) && j.ev[p.key] !== 'photo').length; return np ? `<p class="msg note" style="margin-top:6px">${np} ${np === 1 ? 'contravention' : 'contraventions'} without a photo. You can still submit.</p>` : ''; })()}</div>
     <div class="secc"><b>Products (${j.prods.length})</b>${[...nl, ...j.prods.filter((p) => !nl.includes(p))].map((p) => `${esc(p.name)} · ${esc(p.cover)}`).join('<br>') || '<span class="hint">None recorded.</span>'}</div>
     <div class="secc"><b>Place</b>${esc(placeLine(j))} · within 12 m</div>
@@ -1442,7 +1443,7 @@ PLACES.record = () => {
     return `<div class="card"><b>${esc(p.name)} · ${esc(p.mfr)} · ${esc(p.lot || 'no lot')}</b><span class="hint">${esc(p.input)}</span> <span class="tag" style="margin-left:0">${esc(p.cover)}</span>${p.typed ? ' <span class="tag">typed</span>' : ''}<br>${act}</div>`;
   };
   return `<h2 id="h" tabindex="-1">${esc(f.name)} · today</h2><p class="hint">${esc(j.no)} · ${esc(placeLine(j))} · ${j.sent ? `Sent ${esc(j.sentAt || 'now')}` : 'Waiting to send'}${f.unlisted ? ' · No licence found' : ''}</p>
-    <div class="secc"><b>What was found</b>${cs.length ? cs.map((p) => `${p.inp} ${p.n}. ${esc(p.t)} · <span class="hint">${p.prod.includes('LIC-COVER') && notOnLic(j, p.inp).length ? 'products listed' : j.ev[p.key] === 'photo' ? 'Photo' : 'No photo'}</span>`).join('<br>') : 'No contravention'}</div>
+    <div class="secc"><b>What was found</b>${cs.length ? cs.map((p) => `${p.inp} ${p.n}. ${esc(p.t)} · <span class="hint">${p.prod.includes('LIC-COVER') && notOnLic(j, p.inp).length ? 'products listed' : evWord(p, j)}</span>`).join('<br>') : 'No contravention'}</div>
     <div class="secc"><b>Next steps</b>
       ${j7StopButtons(j, cs, stop)}
       ${j6NoticeButtons(j)}
@@ -7864,6 +7865,8 @@ document.addEventListener('input', (e) => { const el = e.target; if (!el.matches
    own evidence (the Products list). ---------------- */
 // scenario set-ups take the evidence as an inspector would before issuing (UXD-261)
 function evFill() { const j = J(); if (j) evMissing(j).forEach((q) => { j.ev[q.key] = 'photo'; }); }
+// UXD-270: the evidence word on Review and the record (seed points 1 and 2: the e-Parwana licence record, UXD-261)
+function evWord(p, j) { if (EP_POINT(p.key)) return 'Evidence: the e-Parwana licence record'; const v = j.ev[p.key]; return v === 'photo' ? 'Photo ✓' : v === 'video' ? 'Video ✓' : 'No evidence yet'; }
 const EV_OK = (v) => v === 'photo' || v === 'video';
 const EP_POINT = (key) => key === 'Seeds:1' || key === 'Seeds:2';
 const evRow = (key) => { const [inp, n] = key.split(':'); return (tableFor(inp) || {})[n] || {}; };
@@ -8163,6 +8166,134 @@ render = function (...a) {
   num('slaStop', 1, 30, 'stop', (v) => `issue the stop sale after a failed result within ${v} working days`);
   num('slaCourt', 1, 180, 'court', (v) => `file a seed or fertiliser court case within ${v} days`);
 })();
+render();
+/* ---------------- UXD-268 (the owner, 2026-11-29: "Failed sample lot to be announced to all inspectors from the system
+   itself"; 2026-11-30: "Failed-lot announcement first"). When the laboratory releases a failed report, the system
+   announces the lot to every inspector (and the officers above) in the State, the reach a State admin setting
+   (State, division or district). It shows at the top of Alerts ("Failed lot: {product}, lot {lot}"), unread; it opens
+   the Failed lot screen: input, product, company, lot, what failed, laboratory, report date, where it was sampled, and
+   for a fertiliser "First report: the seller may appeal until {date}". "All failed lots" lists every announced lot,
+   searchable by lot or product. Nothing is forced: if the lot is found at a shop the failed-lot watch (UXD-64) prepares
+   the stop sale; stopping the sale stays the officer's judgement. The phone notification names nothing ("Agri QC: 1
+   new alert", UXD-180). Made-up lots and companies. ---------------- */
+let FL_SCOPE = 'State';
+const FLOTS = [
+  { id: 'fert', input: 'Fertilisers', prod: 'DAP 18:46:0', co: 'Company Y', lot: 'D-5520', what: 'Total nitrogen below the standard', lab: 'Fertiliser Testing Laboratory, Pune', date: '02 Nov 2026', where: 'Shree Krishi Seva Kendra, Malegaon (Pune district)', note: 'First report: the seller may appeal until 02 Dec 2026.' },
+  { id: 'seed', input: 'Seeds', prod: 'Soybean JS-335', co: 'Company X', lot: 'SB-2291', what: 'Germination below the standard', lab: 'Seed Testing Laboratory, Pune', date: '05 Nov 2026', where: 'Patil Traders, Baramati (Pune district)', note: '' },
+  { id: 'insect', input: 'Insecticides', prod: 'Kisan Chem 20 EC', co: 'Kisan Chem', lot: 'KC-114', what: 'Active ingredient below the label claim (misbranded)', lab: 'Insecticide Testing Laboratory, Pune', date: '07 Nov 2026', where: 'Krishi Sahayak Agro, Baramati (Pune district)', note: '' },
+  { id: 'ngp', input: 'Seeds', prod: 'Cotton B-220', co: 'Company X', lot: 'C-7781', what: 'Germination below the standard', lab: 'Seed Testing Laboratory, Nagpur', date: '16 Nov 2026', where: 'Shetkari Krushi Kendra, Katol (Nagpur district)', note: '' },
+];
+function alertsFor() {
+  const k = S.acting;
+  if (!S.alerts[k]) {
+    const fl = FLOTS.slice().reverse().map((f, i) => ({ t: `Failed lot: ${f.prod}, lot ${f.lot}`, rec: `${f.input} · ${f.co} · ${f.what} · report ${f.date.slice(0, 6)}`, when: `announced ${f.date.slice(0, 6)}`, firm: `FLOT:${f.id}`, unread: i === 0 }));
+    S.alerts[k] = [...fl, ...(ALERTS[k] || []).map((a, i) => ({ t: a[0], rec: a[1], when: a[2], firm: a[3], unread: i < 2 }))];
+  }
+  return S.alerts[k];
+}
+const flOpenAlert = ACT.openAlert;
+ACT.openAlert = (b) => { const a = alertsFor()[+b.dataset.i]; if (a && typeof a.firm === 'string' && a.firm.startsWith('FLOT:')) { a.unread = false; log(`alert read: ${a.t}`); S.flot = a.firm.slice(5); S.place = 'flot'; return go('inside', { info: '', err: '' }); } return flOpenAlert(b); };
+ACT.flOpen = (b) => { S.flot = b.dataset.f; const a = alertsFor().find((x) => x.firm === `FLOT:${S.flot}`); if (a) a.unread = false; S.place = 'flot'; go('inside', { info: '', err: '' }); };
+ACT.flAll = () => { S.place = 'flots'; S.flq = ''; go('inside', { info: '', err: '' }); };
+PLACES.flot = () => {
+  const f = FLOTS.find((x) => x.id === S.flot) || FLOTS[0];
+  const row = (k, v) => `<tr><td class="hint" style="width:38%;padding:5px 6px 5px 0;vertical-align:top">${k}</td><td style="padding:5px 0">${esc(v)}</td></tr>`;
+  return `<h2 id="h" tabindex="-1">Failed lot: ${esc(f.prod)}, lot ${esc(f.lot)}</h2>
+    <p class="hint">Announced to every inspector in the ${esc(FL_SCOPE)} by the system when the laboratory released the report.</p>
+    ${f.note ? `<div class="msg note">${esc(f.note)}</div>` : ''}
+    <div class="card"><table style="width:100%;border-collapse:collapse">${row('Input', f.input)}${row('Product', f.prod)}${row('Company', f.co)}${row('Lot', f.lot)}${row('What failed', f.what)}${row('Laboratory', f.lab)}${row('Report', f.date)}${row('Sampled at', f.where)}</table></div>
+    <div class="secc"><b>If you find this lot at a shop</b>Scan or record it during the inspection: you are warned at once and the stop sale is prepared for you to check and issue (failed-lot watch). Whether to stop the sale is your judgement.</div>
+    <button class="btn alt" data-act="j4find">Find shops selling ${esc(f.prod)}</button>
+    <button class="lnk" data-act="flAll">All failed lots (${FLOTS.length})</button>`;
+};
+PLACES.flots = () => {
+  const qy = (S.flq || '').toLowerCase(); const rows = FLOTS.filter((f) => !qy || `${f.lot} ${f.prod} ${f.co} ${f.input}`.toLowerCase().includes(qy));
+  return `<h2 id="h" tabindex="-1">All failed lots (${FLOTS.length})</h2>
+    <label class="f" for="flq">Search by lot or product</label><input class="t" id="flq" data-flq="1" value="${esc(S.flq || '')}" placeholder="For example: SB-2291 or Soybean" autocomplete="off">
+    ${rows.map((f) => `<button class="choice" data-act="flOpen" data-f="${f.id}"><b>${esc(f.prod)} · lot ${esc(f.lot)}</b><span>${esc(f.input)} · ${esc(f.co)} · ${esc(f.what)} · report ${esc(f.date.slice(0, 6))}${f.note ? ' · first report, may appeal' : ''}</span></button>`).join('') || '<p class="hint">No failed lot matches.</p>'}`;
+};
+document.addEventListener('input', (e) => { const el = e.target; if (el && el.dataset && el.dataset.flq) { S.flq = el.value; const pos = el.selectionStart; render(); const n = $('flq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } } });
+const flRender = render;
+render = function (...a) {
+  const r = flRender.apply(this, a);
+  try {
+    const ph = $('phone');
+    if (ph && S && S.screen === 'inside' && (S.place === 'flot' || S.place === 'flots')) {
+      const top = ph.querySelector(':scope > .top'); const back = S.place === 'flot' && S.flFrom === 'flots' ? ['flAll', 'All failed lots'] : ['nav', 'Alerts'];
+      const al = ph.querySelector('.dside [data-place="alerts"]'); if (al) { al.classList.add('on'); al.setAttribute('aria-current', 'page'); }
+      if (top && !top.dataset.fl) { top.dataset.fl = '1'; top.innerHTML = `<button class="topbtn" data-act="${back[0]}" ${back[0] === 'nav' ? 'data-place="alerts"' : ''}>‹ ${back[1]}</button><span class="grow"></span><b style="font-size:13px">${S.place === 'flot' ? 'Failed lot' : 'Failed lots'}</b>`; }
+    }
+    if (ph && S && S.screen === 'inside' && S.place === 'alerts' && !ph.querySelector('[data-act="flAll"]')) {
+      const scr = ph.querySelector(':scope > .scr'); const h = scr && scr.querySelector('h2'); if (h) { const b = document.createElement('button'); b.className = 'lnk'; b.dataset.act = 'flAll'; b.textContent = `All failed lots (${FLOTS.length})`; b.style.margin = '0 0 6px'; h.after(b); }
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+const flOpen2 = ACT.flOpen; ACT.flOpen = (b) => { S.flFrom = S.place === 'flots' ? 'flots' : 'alerts'; return flOpen2(b); };
+const flOA2 = ACT.openAlert; ACT.openAlert = (b) => { S.flFrom = 'alerts'; return flOA2(b); };
+(() => { const el = $('flScope'); if (el) el.addEventListener('change', () => { FL_SCOPE = el.value; log(`State admin (simulated): failed-lot announcements go to every inspector in the ${FL_SCOPE}`); render(); }); })();
+SCEN.push(['Go to · Failed lot announced to every inspector', () => { reset(); hint('The laboratory released a failed report: the system announces the lot to every inspector in the State. Alerts has it at the top; open it for the lot and what to do; All failed lots is searchable by lot or product. The phone notification names nothing (UXD-180).'); const s = SCEN.find((x) => x[0].startsWith('J3 My work')); s[1](); S.place = 'alerts'; go('inside', { info: '' }); toast('Phone notification: "Agri QC: 1 new alert"'); }]);
+$('scenarios').innerHTML = SCEN.map(([tt], i) => `<button class="sc" data-sc="${i}">${tt}</button>`).join('');
+render();
+/* ---------------- UXD-269 (the owner, 2026-11-30): My work in this order: Sampling target, Inspection target, Action on
+   Notice replies, Action on Failed Samples, Intel received, then the four Start buttons (Work to complete, when there is
+   any, stays above). The targets become cards: each row keeps its name and its Guideline line (UXD-257) and has two tap
+   buttons, Pending and Overdue; no tables, small underlined numbers or totals rows. Every Overdue count above 0 is red.
+   Desktop: the two targets side by side at equal height; the three action blocks in one row across the width; the
+   Start buttons below. ---------------- */
+const MW_ORDER = ['Sampling target', 'Inspection target', 'Action on Notice replies', 'Action on Failed Samples', 'Intel received', 'Start something else'];
+const mwCount = (cell) => { const b = cell && cell.querySelector('button'); const n = parseInt((cell ? cell.textContent : '').replace(/[^0-9]/g, ''), 10); return { b, n: Number.isFinite(n) ? n : 0 }; };
+const mwTgtCard = (name, line, pend, over) => {
+  const btn = (c, lab, late) => { if (c.b && c.n) { const x = c.b.cloneNode(false); x.className = `figb${late ? ' slaod' : ''}`; x.removeAttribute('style'); x.innerHTML = `<b>${c.n}</b><span>${lab}</span>`; return x.outerHTML; } return `<div class="figb" aria-disabled="true" style="cursor:default"><b>0</b><span>${lab}</span></div>`; };
+  return `<div class="tgc"><div class="tgn1">${esc(name)}</div>${line ? `<div class="tgl">${esc(line)}</div>` : ''}<div class="figs">${btn(pend, 'Pending', false)}${btn(over, 'Overdue', true)}</div></div>`;
+};
+const mw9Render = render;
+render = function (...a) {
+  const r = mw9Render.apply(this, a);
+  try {
+    if (!(S && S.screen === 'inside' && S.place === 'mywork' && S.me && S.me.kind !== 'supervisory')) return r;
+    const scr = $('phone').querySelector(':scope > .scr'); if (!scr || scr.dataset.mw) return r; scr.dataset.mw = '1';
+    // targets as cards
+    scr.querySelectorAll(':scope > .secc').forEach((s) => {
+      const h = s.querySelector(':scope > b'); const tb = s.querySelector('table.tt'); if (!h || !tb || !/^(Sampling|Inspection) target$/.test(h.textContent)) return;
+      const cards = [...tb.querySelectorAll('tr')].filter((tr) => tr.cells.length >= 3 && tr.cells[0].tagName === 'TD' && !/^Total$/.test(tr.cells[0].textContent.trim())).map((tr) => {
+        const td = tr.cells[0]; const line = td.querySelector('.tgn'); const name = (td.firstChild && td.firstChild.nodeType === 3 ? td.firstChild.nodeValue : td.textContent.replace(line ? line.textContent : '', '')).trim();
+        return mwTgtCard(name, line ? line.textContent : '', mwCount(tr.cells[1]), mwCount(tr.cells[2])); });
+      const box = document.createElement('div'); box.className = 'tgcs'; box.innerHTML = cards.join(''); tb.replaceWith(box); s.classList.add('mw-t');
+    });
+    // overdue counts in red elsewhere (intel)
+    scr.querySelectorAll('.figb').forEach((b) => { const lab = b.querySelector('span'); const n = parseInt((b.querySelector('b') || {}).textContent, 10); if (lab && /^Overdue$/.test(lab.textContent.trim()) && n > 0) b.classList.add('slaod'); });
+    // the order
+    const secs = [...scr.querySelectorAll(':scope > .secc')]; const byName = (n) => secs.find((s) => { const h = s.querySelector(':scope > b'); return h && h.textContent.trim() === n; });
+    const ordered = MW_ORDER.map(byName).filter(Boolean); const first = secs[0];
+    if (ordered.length && first) { const mark = document.createComment('mw'); first.before(mark); ordered.forEach((s) => mark.before(s)); mark.remove(); }
+    ordered.forEach((s) => { const n = s.querySelector(':scope > b').textContent.trim(); s.classList.add(/target$/.test(n) ? 'mw-t' : n === 'Start something else' ? 'mw-s' : 'mw-a'); });
+  } catch (e) { console.error(e); }
+  return r;
+};
+(() => { const st = document.createElement('style'); st.textContent = [
+  '.tgcs { display:flex; flex-direction:column; gap:8px; margin-top:6px; }',
+  '.tgc { border:1px solid var(--line); border-radius:10px; padding:8px 10px; }',
+  '.tgc .tgn1 { font-weight:700; }',
+  '.tgc .tgl { font-size:12px; color:var(--soft, #666); margin:2px 0 6px; line-height:1.35; }',
+  '.tgc .figs { margin:0; }',
+  'html.dk .scr.dkgrid { grid-template-columns:repeat(6, minmax(0, 1fr)); }',
+  'html.dk .tgcs { gap:6px; } html.dk .tgc { padding:5px 8px; } html.dk .tgc .tgl { margin:1px 0 4px; }',
+  'html.dk .scr.dkgrid > .secc.mw-t .figb, html.dk .scr.dkgrid > .secc.mw-a .figb { min-height:0; padding:3px 8px; }',
+  'html.dk .scr.dkgrid > .secc.mw-s .btn { min-height:36px; margin:4px 0; }',
+  'html.dk .scr.dkgrid > .secc.mw-t { grid-column:span 3; }',
+  'html.dk .scr.dkgrid > .secc.mw-a { grid-column:span 2; }',
+  'html.dk .scr.dkgrid > .secc.mw-s { grid-column:1 / -1; }',
+].join('\n'); document.head.appendChild(st); })();
+render();
+/* ---------------- UXD-271 (the owner, 2026-11-30): "Work to complete" reads "Work in Progress" everywhere it is shown
+   (My work's list heading, the act lines "stays in Work in Progress", messages and scenario hints). The code that adds
+   items under the heading still finds it by its old name, so the rename is made where the words are shown. ------- */
+const wipFix = (root) => { if (!root) return; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const ns = []; while (tw.nextNode()) ns.push(tw.currentNode);
+  ns.forEach((n) => { if (n.nodeValue.includes('Work to complete')) n.nodeValue = n.nodeValue.replace(/Work to complete/g, 'Work in Progress'); }); };
+const wipRender = render;
+render = function (...a) { const r = wipRender.apply(this, a); try { wipFix($('phone')); wipFix($('hint')); } catch (e) { console.error(e); } return r; };
+const wipHint = hint; hint = function (x) { wipHint(String(x).replace(/Work to complete/g, 'Work in Progress')); };
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
