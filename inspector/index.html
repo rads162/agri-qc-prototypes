@@ -8969,6 +8969,95 @@ ACT.d294Inp = (b) => { dFil().inp = b.dataset.v; render(); };
   '.d294h { margin:10px 0 2px; font-size:13px; }',
   'html.dk .drow > .dcards, html.dk .d294sub > .dcards { display:flex; flex-wrap:wrap; } html.dk .drow > .dcards > .figb, html.dk .d294sub > .dcards > .figb { width:150px; flex:none; }',
 ].join('\n'); document.head.appendChild(st); })();
+/* ---------------- UXD-296 (the owner, 2026-12-02): the Dashboard's filters. (1) The period tabs read **FY 2026-27**
+   (was Plan year), Kharif 2026, Rabi 2026-27; the month tab (November 2026) goes. (2) Every section has the filter
+   that fits it, in the same format as Jurisdiction's (tabs for a few short choices, a dropdown for a long list):
+   Inspections, Notice replies, Action taken, Sampling and Higher authority work each get **Input** tabs (All, Seeds,
+   Fertilisers, Insecticides); Misc gets a **Village** dropdown. Jurisdiction keeps its Input tabs and Village
+   dropdown. Each section's filter changes only that section. Made-up figures, split by input. ---------------- */
+DPER.year.label = 'FY 2026-27'; delete DPER.nov;
+const d296 = () => S.d296 || (S.d296 = {});
+const d296Split = (n, inp) => (inp ? subSplit(n, INP3)[INP3.indexOf(inp)] : n);
+const d296Tabs = (sec) => { const v = d296()[sec] || ''; return `<div class="dseg d294tabs" role="tablist" aria-label="Input">${[['', 'All'], ...INP3.map((i) => [i, i])].map(([k, t]) => `<button role="tab" data-act="d296Inp" data-s="${sec}" data-v="${k}" aria-selected="${v === k}" aria-pressed="${v === k}">${t}</button>`).join('')}</div>`; };
+dashTiles = function () {
+  if (!DPER[S.dPer || 'year']) S.dPer = 'year';
+  const p = dP(); const f = dFil(); const pl = dPlaces(); const open = d294Open(); const sf = d296();
+  const tile = (n, label, k, att) => (n ? `<button class="figb${att ? ' d294att' : ''}" data-act="report" data-k="${k}"><b>${n}</b><span>${label}</span></button>` : `<div class="figb" aria-disabled="true" style="cursor:default"><b>0</b><span>${label}</span></div>`);
+  const xtile = (id, n, label) => `<button class="figb d294x" data-act="d294T" data-id="${id}" aria-expanded="${!!open[id]}"><b>${n}</b><span>${label} ${open[id] ? '▴' : '▾'}</span></button>`;
+  const cards = (body) => `<div class="dcards">${body}</div>`;
+  const sub = (id, body) => (open[id] ? `<div class="d294sub">${body}</div>` : '');
+  const fl = (html) => `<div class="d294f">${html}</div>`;
+  const row = (title, note, body, extra) => `<div class="drow"><div class="drh"><b>${title}</b>${note ? `<span class="hint">${note}</span>` : ''}</div>${extra || ''}${body}</div>`;
+  const lab = (t) => `<div class="dlab">${t}</div>`;
+  const rep = (key, title, n, word) => d294Rep(key, title, n, word);
+  // Jurisdiction (as UXD-294)
+  const inpOn = f.inp || ''; const vils = [...new Set(pl.map((x) => x.village))].sort();
+  const jtabs = `<div class="dseg d294tabs" role="tablist" aria-label="Input">${[['', 'All'], ...INP3.map((i) => [i, i])].map(([v, t]) => `<button role="tab" data-act="d294Inp" data-v="${v}" aria-selected="${inpOn === v}" aria-pressed="${inpOn === v}">${t}</button>`).join('')}</div>`;
+  const vsel = (key, val) => `<label class="dfl"><span class="hint">Village</span><select class="t" ${key}>${[['', 'All villages'], ...vils.map((v) => [v, v])].map(([v, t]) => `<option value="${esc(v)}" ${val === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const lic = INP3.filter((i) => !inpOn || i === inpOn).reduce((n, i) => n + pl.filter((x) => x.kind === 'dealer' && x.inputs.includes(i) && (!f.vil || x.village === f.vil)).length, 0);
+  const holders = pl.filter((x) => x.kind === 'dealer' && (!inpOn || x.inputs.includes(inpOn)) && (!f.vil || x.village === f.vil)).length;
+  const vill = f.vil ? 1 : (inpOn ? [...new Set(pl.filter((x) => x.inputs.includes(inpOn)).map((x) => x.village))].length : NOW.villages);
+  const ls = { ...D294.lic }; const others = ls.Expired + ls.Renewed + ls.Suspended + ls.Cancelled; ls.Valid = Math.max(0, lic - Math.min(lic, others));
+  const jur = row('Jurisdiction', 'today', cards(tile(vill, 'Villages', 'd_vil') + xtile('lic', lic, 'Licences') + tile(holders, 'Licencees', 'd_shops'))
+    + sub('lic', cards(['Valid', 'Expired', 'Renewed', 'Suspended', 'Cancelled'].map((k) => tile(Math.min(ls[k], lic), k, rep(`d294_lic_${k}`, `Licences: ${k.toLowerCase()}`, Math.min(ls[k], lic), `Licence ${k.toLowerCase()}`))).join(''))),
+    fl(jtabs + vsel('data-dfil="vil"', f.vil)));
+  const per = `<div class="dperbar" role="group" aria-label="Period"><b>In the period</b><div class="dseg">${Object.entries(DPER).map(([k, v]) => `<button data-act="dPer" data-p="${k}" aria-pressed="${(S.dPer || 'year') === k}">${v.label}</button>`).join('')}</div></div>`;
+  const tag = (sec) => (sf[sec] ? ` · ${sf[sec]}` : '');
+  // Inspections
+  const ii = sf.insp || ''; const ins = subSplit(p.insp, INP3); const inspN = d296Split(p.insp, ii); const notN = d296Split(p.notices, ii);
+  const insp = row('Inspections', '', cards(xtile('insp', inspN, 'Inspections done') + tile(notN, 'Notices issued', ii ? rep(`d296_not_${ii}`, `${ii}: notices issued`, notN, 'Notice issued') : 'd_notice'))
+    + sub('insp', cards((ii ? '' : tile(p.insp, 'All', 'd_insp')) + INP3.filter((i) => !ii || i === ii).map((i) => tile(ins[INP3.indexOf(i)], i, rep(`d294_insp_${i}`, `${i} inspections`, ins[INP3.indexOf(i)], 'Inspected'))).join(''))), fl(d296Tabs('insp')));
+  // Notice replies
+  const ri = sf.rep || ''; const cN = d296Split(p.compl, ri); const nN = d296Split(p.notc, ri);
+  const repl = row('Notice replies', '', cards(xtile('rep', cN + nN, 'Replies received'))
+    + sub('rep', cards(tile(cN, 'Complied', ri ? rep(`d296_c_${ri}`, `${ri}: complied`, cN, 'Complied') : 'd_compl') + tile(nN, 'Not complied', ri ? rep(`d296_n_${ri}`, `${ri}: not complied`, nN, 'Not complied') : 'd_notc', true))), fl(d296Tabs('rep')));
+  // Action taken
+  const ai = sf.act || ''; const A = (n, label, k) => { const v = d296Split(n, ai); return tile(v, label, ai ? rep(`d296_a_${k}_${ai}`, `${ai}: ${label.toLowerCase()}`, v, label) : k); };
+  const act = row('Action taken', '', cards(A(p.stop, 'Stop sale', 'd_stop') + A(failStop(), 'Stop sale after a failed lab report', 'd_failstop') + A(p.seize, 'Stock seized', 'd_seize') + A(p.fir, 'FIR', 'd_fir') + A(p.court, 'Court case submitted', 'd_court') + A(p.susp, 'Licence suspended', 'd_susp') + A(p.canc, 'Licence cancelled', 'd_canc')), fl(d296Tabs('act')));
+  // Sampling
+  const si = sf.smp || ''; const sm = D294.smp; const ins3 = INP3.filter((i) => !si || i === si); const tot = (j) => ins3.reduce((n, i) => n + sm[i][j], 0);
+  const W = ['samples drawn', 'passed', 'failed', 'results awaited']; const WW = ['Drawn', 'Passed', 'Failed', 'At the laboratory'];
+  const tk = (j) => rep(`d296_st_${si || 'all'}_${j}`, `${si ? si + ': ' : ''}${['Samples drawn', 'Samples passed', 'Samples failed', 'Results awaited'][j]}`, tot(j), WW[j]);
+  const num = (n, k, att) => (n ? `<button class="dnum${att ? ' d294att' : ''}" data-act="report" data-k="${k}">${n}</button>` : '<span class="dnum dz">0</span>');
+  const smt = `<table class="drt d294t"><thead><tr><th>Input</th><th>Drawn</th><th>Passed</th><th>Failed</th><th>Awaited</th></tr></thead><tbody>${ins3.map((i) => `<tr><th scope="row">${i}</th>${[0, 1, 2, 3].map((j) => `<td>${num(sm[i][j], rep(`d294_s_${i}_${j}`, `${i}: ${W[j]}`, sm[i][j], WW[j]), j === 2)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const smp = row('Sampling', '', cards(tile(tot(0), 'Samples drawn', tk(0)) + tile(tot(1), 'Passed', tk(1)) + tile(tot(2), 'Failed', tk(2), true) + tile(tot(3), 'Results awaited', tk(3)))
+    + (si ? '' : `<button class="lnk d294by" data-act="d294T" data-id="smp" aria-expanded="${!!open.smp}">${open.smp ? 'By input ▴' : 'By input ▾'}</button>` + (open.smp ? smt : '')), fl(d296Tabs('smp')));
+  // Higher authority work
+  const hi = sf.ha || ''; const ha = D294.ha; const hv = (v) => v.map((x) => d296Split(x, hi));
+  const pair = (key, who, v0) => { const v = hv(v0); return `<div class="dgrp">${lab(who)}${cards(tile(v[0], 'Approved', rep(`d296_${key}_a_${hi}`, `${who}: approved${tag('ha')}`, v[0], 'Approved')) + tile(v[1], 'Pending', rep(`d296_${key}_p_${hi}`, `${who}: pending${tag('ha')}`, v[1], 'Pending')))}</div>`; };
+  const cons = hi && hi !== 'Insecticides' ? [0, 0] : ha.cons; const refs = hi && hi !== 'Fertilisers' ? [0, 0] : ha.ref;
+  const hiw = row('Higher authority work', 'now',
+    `<div class="d294h"><b>Licensing</b></div><div class="dgrps">${pair('licD', 'District', ha.licD)}${pair('licS', 'State', ha.licS)}</div>`
+    + `<div class="d294h"><b>Appellate</b></div><div class="dgrps">${pair('appJ', 'JDA', ha.appJ)}${pair('appS', 'State', ha.appS)}</div>`
+    + `<div class="d294h"><b>Consent and referee</b></div><div class="dgrps"><div class="dgrp">${lab('Insecticide consent')}${cards(tile(cons[0], 'Granted', 'd294_cons_a') + tile(cons[1], 'Pending', 'd294_cons_p'))}</div>`
+    + `<div class="dgrp">${lab('Fertiliser referee')}${cards(tile(refs[0], 'First referee', 'd294_ref_1') + tile(refs[1], 'Second referee', 'd294_ref_2'))}</div></div>`, fl(d296Tabs('ha')));
+  ['d294_cons_a', 'd294_cons_p', 'd294_ref_1', 'd294_ref_2'].forEach((k, i) => { if (!REPORT_DEFS[k]) rep(k, ['Insecticide consent: granted', 'Insecticide consent: pending', 'Fertiliser referee: first', 'Fertiliser referee: second'][i], [ha.cons[0], ha.cons[1], ha.ref[0], ha.ref[1]][i], ['Consent granted', 'Awaiting consent', 'First referee', 'Second referee'][i]); });
+  // Misc
+  const mv = sf.miscV || ''; const mN = (n) => (mv ? Math.min(n, 1) : n);
+  const misc = row('Misc', '', cards(tile(mN(D294.misc.unclaimed), 'Unclaimed stock', rep(`d296_unc_${mv}`, `Unclaimed stock${mv ? ' · ' + mv : ''}`, mN(D294.misc.unclaimed), 'Recorded')) + tile(mN(D294.misc.unlicensed), 'Unlicensed shops', rep(`d296_unl_${mv}`, `Unlicensed shops${mv ? ' · ' + mv : ''}`, mN(D294.misc.unlicensed), 'Recorded'))), fl(vsel('data-d296v="miscV"', mv)));
+  return `<h2 id="h" tabindex="-1" class="sr-only">Dashboard</h2><div class="dpart">${jur}</div><div class="dpart">${per}${insp}${repl}${act}${smp}</div><div class="dpart">${hiw}${misc}</div>`;
+};
+ACT.d296Inp = (b) => { d296()[b.dataset.s] = b.dataset.v; render(); };
+document.addEventListener('change', (e) => { const el = e.target; if (el && el.dataset && el.dataset.d296v) { d296()[el.dataset.d296v] = el.value; render(); } });
+/* ---------------- UXD-297 (the owner, 2026-12-02): on the Dashboard the screen stays where it is when anything on it is
+   tapped (a card that opens or closes, a period tab, an Input tab, a Village choice): it is redrawn in place, with no
+   jump to the top. Leaving for a report and coming back with "‹ Dashboard" also returns to the same place. ---------------- */
+document.addEventListener('scroll', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('scr') && t.closest('#phone') && S && S.screen === 'inside' && S.place === 'dash') S.dashY = t.scrollTop; }, true);
+document.addEventListener('click', () => { if (S && S.screen === 'inside' && S.place === 'dash') { const t = document.querySelector('#phone .scr'); if (t) S.dashY = t.scrollTop; } }, true);   // the position at the moment of the tap
+const stayRender = render;
+render = function (...a) {
+  const sc = document.querySelector('#phone .scr');
+  const wasDash = window.lastDrawn === 'dash';   // the screen being replaced, not the one being opened
+  if (wasDash && sc) S.dashY = sc.scrollTop;
+  const r = stayRender.apply(this, a);
+  window.lastDrawn = S && S.screen === 'inside' ? S.place : '';
+  if (S && S.screen === 'inside' && S.place === 'dash' && S.dashY) {
+    const y = S.dashY; const put = () => { const s2 = document.querySelector('#phone .scr'); if (s2 && S.place === 'dash') s2.scrollTop = y; };
+    put(); setTimeout(put, 0); setTimeout(put, 30);
+  }
+
+  return r;
+};
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
