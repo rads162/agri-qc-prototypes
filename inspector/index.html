@@ -9058,6 +9058,88 @@ render = function (...a) {
 
   return r;
 };
+/* ---------------- UXD-298 and UXD-299 (the owner, 2026-12-02): Review is a list, and every action is taken on its own page.
+   Review shows the contraventions with their action and then "Take actions": the actions, in order, the notice always last.
+   One action of a kind covers every point that calls for it (UXD-299: one stop order for points 5 and 6). The button under
+   the list opens the next action: its form, then its draft, then its own named button ("Issue the stop order"); back on
+   Review the action reads "Issued hh:mm ✓" and the button moves on. When every action is issued, "Issue notice" opens the
+   notice details (reply within, person present), then the draft notice and "Issue the notice". Review stays the same
+   screen throughout; progress shows only in Take actions. ---------------- */
+const r298Prev = PLACES.review;
+const r298Acts = (j) => { const inp = rvInp(j); const st = nsState(inp); const a = [];
+  if (st.on && st.matrix.length) a.push({ k: 'stop', t: `Stop sale${soFormName(inp) ? ` (${soFormName(inp)})` : ''}`, pts: st.matrix.slice() });
+  a.push({ k: 'notice', t: 'Notice', pts: j6cs(j).filter((p) => p.inp === inp || !p.inp).map((p) => p.n) });
+  return a; };
+const r298Pts = (ns) => (ns.length === 1 ? `Point ${ns[0]}` : `Points ${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}`);
+const r298Now = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const r298Cut = (h, from, to) => { const i = h.indexOf(from); if (i < 0) return ''; const k = to ? h.indexOf(to, i) : -1; return k < 0 ? h.slice(i) : h.slice(i, k); };
+PLACES.review = () => {
+  const h0 = r298Prev(); const j = J(); if (!j || j.submitted) return h0;
+  const cs = allPts(j).filter((p) => contra(p, j.ans[p.key])); if (!cs.length) { S.rvStep = ''; return h0; }
+  const inp = rvInp(j); const st = nsState(inp); const A = j.r298 || (j.r298 = {}); const acts = r298Acts(j);
+  const head = `<h2 id="h" tabindex="-1">${{ act: 'Stop sale', sodraft: 'Draft stop order', notice: 'Notice', ndraft: 'Draft notice' }[S.rvStep] || 'Review'}</h2>`;
+  const firm = `<p class="hint" style="margin:0 0 6px">${esc(anyFirm(j.firm).name)} · ${esc(inp)}</p>`;
+  const place = r298Cut(h0, '<div class="secc"><b>Place</b>', '</div>') + (h0.includes('<div class="secc"><b>Place</b>') ? '</div>' : '');
+  const stopA = acts.find((a) => a.k === 'stop');
+  if (S.rvStep === 'act' && stopA) {
+    const card = r298Cut(h0, '<div class="card" style="margin:4px 0 6px;background:var(--fill2)"><b>Stop sale with the notice</b>', '<div style="padding:4px 0">');
+    let fields = r298Cut(card, '<label', '<p class="hint" style="margin:10px 0 0">'); if (!fields) fields = r298Cut(card, '<label', '');
+    const scope = (card.match(/<span class="hint" style="display:block">(Stop the sale of [^<]*)<\/span>/) || [])[1] || '';
+    return `${head}<p class="hint" style="margin:0 0 6px">${esc(soFormName(inp) || 'Stop order')} · ${r298Pts(stopA.pts).toLowerCase()} · one order</p>
+      ${scope ? `<p class="hint">${scope}</p>` : ''}<div class="secc">${fields}</div>
+      <button class="btn main" data-act="r298Draft">See the draft</button>`;
+  }
+  if (S.rvStep === 'sodraft' && stopA) {
+    return `${head}<p class="hint" style="margin:0 0 6px">Draft · not yet issued. Read it before you issue it.</p>
+      ${soFormName(inp) ? soPaper(soDraft(inp), true) : ''}${place}
+      <button class="btn main" data-act="r298IssueStop">Issue the stop order</button>
+      <button class="btn alt" data-act="r298Go" data-s="act">Change the form</button>`;
+  }
+  if (S.rvStep === 'notice') {
+    const nf = r298Cut(h0, '<div class="secc"><b>The notice</b>', '<button class="lnk" data-act="rvPreview"').replace('<div class="secc"><b>The notice</b>', '<div class="secc">');
+    const na = acts.find((a) => a.k === 'notice');
+    return `${head}<p class="hint" style="margin:0 0 6px">${r298Pts(na.pts)}${A.stop ? ' · the stop order goes with it' : ''}</p>${nf}</div>
+      <button class="btn main" data-act="r298NDraft">See the draft notice</button>`;
+  }
+  if (S.rvStep === 'ndraft') {
+    return `${head}<p class="hint" style="margin:0 0 6px">Draft · not yet issued. Read it before you issue it.</p>
+      ${noticePaper(inp)}<p class="hint">Not in the notice: your remarks and photos.</p>${place}
+      <button class="btn main" data-act="rvSubmitIssue">Issue the notice</button>
+      <button class="btn alt" data-act="r298Go" data-s="notice">Change the details</button>`;
+  }
+  S.rvStep = '';
+  const rows = cs.map((p) => { const tag = st.on && st.matrix.includes(p.n) ? 'Stop sale' : 'Notice';
+    return `<div class="r298row"><span>${p.n}. ${esc(p.t)}</span><span class="tag">${tag}</span></div>`; }).join('');
+  const next = acts.find((a) => a.k !== 'notice' && !A[a.k]);
+  const list = acts.map((a, i) => { const done = A[a.k]; const st2 = done ? `Issued ${esc(done.at)} ✓` : a.k === 'notice' && next ? `After ${acts.indexOf(next) + 1}` : 'To do';
+    return `<div class="r298row"><span><b style="font-weight:600">${i + 1}. ${esc(a.t)}</b><span class="hint" style="display:block">${r298Pts(a.pts)}${a.k === 'stop' && a.pts.length > 1 ? ' · one order' : ''}</span></span><span class="hint" style="white-space:nowrap">${st2}</span></div>`; }).join('');
+  const btn = next ? `<button class="btn main" data-act="r298Go" data-s="act">${esc(next.t.replace(/ \(.*\)$/, ''))}: fill the form</button>`
+    : `<button class="btn main" data-act="r298Go" data-s="notice">Issue notice</button>`;
+  return `${head}${firm}<div class="secc"><b>Contraventions (${cs.length})</b>${rows}</div>
+    <div class="secc"><b>Take actions</b>${list}</div>${btn}`;
+};
+Object.assign(ACT, {
+  r298Go: (b) => { S.rvStep = b.dataset.s || ''; S.dashY = 0; go('inside', { info: '', err: '' }); const sc = document.querySelector('#phone .scr'); if (sc) sc.scrollTop = 0; },
+  r298Draft: () => { const j = J(); const e = rvCheck(j); if (e) return go('inside', { err: e }); S.rvStep = 'sodraft'; go('inside', { info: '', err: '' }); const sc = document.querySelector('#phone .scr'); if (sc) sc.scrollTop = 0; },
+  r298IssueStop: () => { const j = J(); const A = j.r298 || (j.r298 = {}); A.stop = { at: r298Now() }; log(`inspection ${j.no}: stop order issued on its own press (UXD-298)`);
+    S.rvStep = ''; go('inside', { info: `Stop order issued at ${A.stop.at}.`, err: '' }); const sc = document.querySelector('#phone .scr'); if (sc) sc.scrollTop = 0; },
+  r298NDraft: () => { const j = J(); const e = rvCheck(j); if (e) return go('inside', { err: e }); S.rvStep = 'ndraft'; go('inside', { info: '', err: '' }); const sc = document.querySelector('#phone .scr'); if (sc) sc.scrollTop = 0; },
+});
+const r298Back = { act: ['', 'Review'], sodraft: ['act', 'Stop sale'], notice: ['', 'Review'], ndraft: ['notice', 'Notice'] };
+const r298Inside = SCREENS.inside;
+SCREENS.inside = function (...a) {
+  let h = r298Inside.apply(this, a);
+  if (S.place === 'review' && S.rvStep && r298Back[S.rvStep]) { const [s, t] = r298Back[S.rvStep];
+    h = h.replace(/<button class="topbtn" data-act="j4go" data-place="check">‹ [^<]*<\/button>/, `<button class="topbtn" data-act="r298Go" data-s="${s}">‹ ${t}</button>`)
+      .replace(/(data-act="r298Go" data-s="[^"]*">‹ [^<]*<\/button><span class="grow"><\/span><b style="font-size:13px">)Review(<\/b>)/, `$1${{ act: 'Stop sale', sodraft: 'Draft stop order', notice: 'Notice', ndraft: 'Draft notice' }[S.rvStep]}$2`); }
+  return h;
+};
+const r298Render = render;
+render = function (...a) { if (S && (S.place !== 'review' || S.screen !== 'inside')) S.rvStep = ''; return r298Render.apply(this, a); };
+const r298Reset = ACT.reset;
+if (r298Reset) ACT.reset = (...a) => { S.rvStep = ''; return r298Reset(...a); };
+(() => { const c = document.createElement('style'); c.textContent = '.r298row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line,#ddd)}.r298row:last-child{border-bottom:0}.r298row .tag{white-space:nowrap;margin-left:0}'; document.head.appendChild(c); })();
+
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
