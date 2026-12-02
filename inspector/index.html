@@ -9140,6 +9140,27 @@ const r298Reset = ACT.reset;
 if (r298Reset) ACT.reset = (...a) => { S.rvStep = ''; return r298Reset(...a); };
 (() => { const c = document.createElement('style'); c.textContent = '.r298row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line,#ddd)}.r298row:last-child{border-bottom:0}.r298row .tag{white-space:nowrap;margin-left:0}'; document.head.appendChild(c); })();
 
+/* ---------------- UXD-300 (the owner, 2026-12-02): where the search is. Phone: the search icon only on the main tabs (My work,
+   Dashboard, Notifications, Shops in Phase 2) and on Inspect, where a search for a firm often starts an inspection; no icon on a
+   page opened from somewhere (an announcement, a firm, Profile, Targets, the area, requests) nor on Announcements, which keeps its
+   own "Search announcements" box. Desktop: a search box in the header on every screen, as on websites; none inside an
+   inspection, a sample or a notice (as before). ---------------- */
+const s300Main = ['mywork', 'dash', 'alerts', 'inspect', 'shops'];
+const s300Render = render;
+render = function (...a) {
+  const r = s300Render.apply(this, a);
+  try {
+    const ph = document.getElementById('phone'); if (!ph || !S || S.screen !== 'inside') return r;
+    const desk = document.documentElement.classList.contains('dk');
+    ph.querySelectorAll('button.topbtn[data-act="nav"][data-place="search"]').forEach((b) => {
+      if (desk) { b.textContent = '🔍  Search firms and records'; b.classList.add('s300box'); b.removeAttribute('aria-label'); }
+      else if (!s300Main.includes(S.place)) b.remove();
+    });
+  } catch (e) { console.error(e); }
+  return r;
+};
+(() => { const c = document.createElement('style'); c.textContent = '.s300box{font-size:13px!important;min-width:230px;text-align:left;border:1px solid #999!important;border-radius:6px;padding:6px 10px;color:#555;background:#fff}'; document.head.appendChild(c); })();
+
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
