@@ -8785,6 +8785,189 @@ ACT.dResT = (b) => { const o = S.dResOpen || (S.dResOpen = {}); o[b.dataset.i] =
   '.dnum { border:1px solid var(--line); border-radius:6px; background:#fff; min-width:48px; min-height:36px; font-weight:700; font-size:15px; cursor:pointer; padding:2px 10px; color:inherit; } .dnum.dz { display:inline-block; text-align:center; line-height:32px; color:var(--soft); background:var(--fill2); cursor:default; }',
   '.dtg { margin:0; padding:0; min-height:0; text-decoration:none; font-weight:700; }',
 ].join('\n'); document.head.appendChild(st); })();
+/* ---------------- UXD-292 (the owner, 2026-12-01: "ok. do as recommended"): targets in one place. My work keeps what
+   is left to do (pending, overdue). The Dashboard gets a **Targets** group (plan year), first under Now: samples drawn
+   against the sampling target, and required inspections done against those required this round; each opens My
+   targets (as issued, with its history) or Required inspections. My work's "Targets and history ›" link goes. Brings
+   back, as one group, the Against target figures UXD-265 removed. ---------------- */
+const tg292Dash = dashTiles;
+dashTiles = function () {
+  const h = tg292Dash();
+  const sum = (k) => TGT.reduce((n, t) => n + t[k], 0);
+  const g = rqGroups(); const tot = g.reduce((n, x) => n + x.places.length, 0); const left = g.reduce((n, x) => n + x.due + x.over, 0);
+  const tile = (val, label, attrs) => `<button class="figb" ${attrs}><b>${val}</b><span>${label}</span></button>`;
+  const row = `<div class="drow"><div class="drh"><b>Targets</b><span class="hint">plan year</span></div><div class="dgrps"><div class="dgrp"><div class="dcards">${tile(`${sum('done')} / ${sum('target')}`, 'Samples drawn', 'data-act="nav" data-place="targets"')}${tile(`${tot - left} / ${tot}`, 'Required inspections', 'data-act="reqGl" data-t="all" data-f=""')}</div></div></div></div>`;
+  return h.replace('<div class="dpart"><h3 class="dph">Now</h3>', `<div class="dpart"><h3 class="dph">Now</h3>${row}`);
+};
+const tg292Render = render;
+render = function (...a) {
+  const r = tg292Render.apply(this, a);
+  // UXD-294: the Targets group is off the Dashboard for now, so My work keeps its "Targets and history ›" link (UXD-276)
+  return r;
+};
+/* ---------------- UXD-293 (the owner, 2026-12-01: "Yes, build it"): Notifications and Announcements. (1) "Alerts" is
+   named **Notifications** everywhere (the bottom bar, the desktop left menu, the screen title); it stays a place in the
+   bar (thumb reach), and its unread count is a small dark badge on the bell (phone) or at the end of the menu row
+   (desktop), shown only above zero. Profile stays in the account menu (UXD-274). Shops as a fourth place is Phase 2.
+   (2) **Announcements** from the Department's officers (RMD-17 to RMD-19) have a permanent list of their own, opened
+   from a fixed row at the top of Notifications ("Announcements · 1 new · 5 in all ›") and, while one is unread, from a
+   line at the top of My work ("1 new announcement from the DSAO ›"). The list keeps every announcement received,
+   newest first, never removed; search by words, filter by who published it; unread in bold. Each announcement has its
+   own page: title, full text, the attached circular, who published it and on which post, when, to whom, and when it
+   was read. For information only: nothing to act on. Made-up announcements. ---------------- */
+const ANN = [
+  { t: 'Kharif cotton sampling: lots to prefer', from: 'DSAO', who: 'D. Officer, DSAO, Pune', d: '28 Nov 2026, 10:15', to: 'All inspectors of Pune district', body: 'Prefer lots received after 15 November when drawing cotton samples this week. Report any lot without a SATHI tag.', att: 'Circular QC-2026-118.pdf', read: '' },
+  { t: 'Revised steps for releasing a stop sale', from: 'Director QC', who: 'G. Officer, Director QC, Maharashtra', d: '15 Nov 2026, 16:40', to: 'All inspectors of the State', body: 'Check every line of stock noted at the stop sale before releasing it. The release paper records the check line by line.', att: 'Circular QC-2026-104.pdf', read: '16 Nov 2026' },
+  { t: 'Fertiliser availability watch for Rabi', from: 'D.Q.C.I.', who: 'E. Officer, QC Nodal Officer (D.Q.C.I.), Pune', d: '02 Nov 2026, 11:05', to: 'All inspectors of Pune district', body: 'Note any shortage of DAP or urea seen during inspections in the remarks of the inspection.', att: '', read: '02 Nov 2026' },
+  { t: 'Sampling targets for Rabi issued', from: 'DJDA', who: 'F. Officer, DJDA, Pune division', d: '25 Oct 2026, 09:30', to: 'All inspectors of Pune division', body: 'District targets for Rabi 2026-27 are issued. Each inspector sees their own in My targets.', att: '', read: '25 Oct 2026' },
+  { t: 'Offices closed on 31 October', from: 'Department', who: 'Commissionerate of Agriculture', d: '28 Oct 2026, 12:00', to: 'All officers', body: 'Offices remain closed on 31 October. Time limits falling that day move to the next working day as per the settings.', att: '', read: '28 Oct 2026' },
+];
+const annUnread = () => ANN.filter((a) => !a.read).length;
+const annReset = reset; reset = function (...x) { ANN[0].read = ''; S && (S.annF = null); return annReset.apply(this, x); };   // a fresh start has the DSAO's announcement unread again
+const annF = () => S.annF || (S.annF = { q: '', from: '' });
+PLACES.annc = () => {
+  const f = annF(); const q = f.q.trim().toLowerCase();
+  const list = ANN.map((a, i) => ({ ...a, i })).filter((a) => (!f.from || a.from === f.from) && (!q || (a.t + ' ' + a.body + ' ' + a.who).toLowerCase().includes(q)));
+  const froms = [...new Set(ANN.map((a) => a.from))];
+  return `<h2 id="h" tabindex="-1" class="sr-only">Announcements</h2>
+    <input class="t" id="annq" placeholder="Search announcements" value="${esc(f.q)}" style="margin:0 0 8px">
+    <label class="f" for="annfrom" style="margin:0 0 4px">From</label><select class="t" id="annfrom" style="margin:0 0 10px"><option value="">Everyone</option>${froms.map((x) => `<option ${f.from === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+    <p class="hint" style="margin:0 0 6px">${list.length} of ${ANN.length} · kept here for good, newest first</p>
+    ${list.map((a) => `<button class="choice" data-act="annOpen" data-i="${a.i}"><b>${a.read ? '' : '● '}${esc(a.t)}</b><span>${esc(a.from)} · ${esc(a.d.split(',')[0])} · to ${esc(a.to.replace(/^All /, 'all '))}${a.read ? ` · read ${esc(a.read)}` : ' · not read yet'}</span></button>`).join('') || '<p class="hint">No announcement matches.</p>'}`;
+};
+PLACES.anncv = () => {
+  const a = ANN[S.annI || 0];
+  return `<h2 id="h" tabindex="-1" style="margin-top:0">${esc(a.t)}</h2>
+    <p class="hint" style="margin:0 0 10px">${esc(a.who)} · ${esc(a.d)}<br>To: ${esc(a.to)}</p>
+    <p style="line-height:1.55">${esc(a.body)}</p>
+    ${a.att ? `<div class="card" style="margin-top:10px">⤓ ${esc(a.att)}</div>` : ''}
+    <p class="hint" style="margin-top:14px">Read on ${esc(a.read)}. For information: nothing to act on here.</p>`;
+};
+ACT.annOpen = (b) => { const i = +b.dataset.i; S.annI = i; if (!ANN[i].read) { ANN[i].read = '01 Dec 2026'; log(`announcement "${ANN[i].t}" read (recorded with the date)`); } S.place = 'anncv'; go('inside', { info: '', err: '' }); };
+ACT.annFirst = () => { const i = ANN.findIndex((a) => !a.read); ACT.annOpen({ dataset: { i: String(i < 0 ? 0 : i) } }); };
+const nbRender = render;
+render = function (...a) {
+  const r = nbRender.apply(this, a);
+  if (!S || S.screen !== 'inside') return r;
+  const ph = document.getElementById('phone'); if (!ph) return r;
+  // the name
+  ph.querySelectorAll('.bbar button[data-place="alerts"], .dside button[data-place="alerts"]').forEach((b) => { const t = [...b.childNodes].find((n) => n.nodeType === 3 && /Alerts/.test(n.textContent)); if (t) t.textContent = t.textContent.replace('Alerts', 'Notifications'); });
+  const tb = ph.querySelector('.top > b.grow'); if (tb && tb.textContent.trim() === 'Alerts') tb.textContent = 'Notifications';
+  const h2 = ph.querySelector('.scr > h2.sr-only'); if (h2 && h2.textContent === 'Alerts') h2.textContent = 'Notifications';
+  // the announcement screens: a way back, and Notifications marked as the place
+  if (['annc', 'anncv'].includes(S.place)) {
+    const top = ph.querySelector('.top');
+    if (top) { const back = S.place === 'annc' ? ['alerts', 'Notifications'] : ['annc', 'Announcements']; const title = S.place === 'annc' ? 'Announcements' : 'Announcement';
+      const g = top.querySelector('b.grow'); if (g) g.outerHTML = `<button class="topbtn" data-act="nav" data-place="${back[0]}">‹ ${back[1]}</button><b class="grow" style="font-size:14px;padding-left:4px">${title}</b>`; }
+    ph.querySelectorAll('.bbar button, .dside button').forEach((b) => { const on = b.dataset.place === 'alerts'; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    const qi = document.getElementById('annq'); if (qi) qi.addEventListener('input', () => { annF().q = qi.value; render(); const n = document.getElementById('annq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
+    const fs = document.getElementById('annfrom'); if (fs) fs.addEventListener('change', () => { annF().from = fs.value; render(); });
+  }
+  // the fixed row at the top of Notifications
+  if (S.place === 'alerts' && !ph.querySelector('[data-act="nav"][data-place="annc"]')) {
+    const scr = ph.querySelector('.scr'); const h = scr && scr.querySelector(':scope > h2');
+    const u = annUnread();
+    const html = `<button class="choice annrow" data-act="nav" data-place="annc"><b>Announcements ›</b><span>${u ? `${u} new · ` : ''}${ANN.length} in all · kept for good</span></button><p class="hint" style="margin:12px 0 2px">Alerts on your work</p>`;
+    if (h) h.insertAdjacentHTML('afterend', html);
+  }
+  // the line on My work while one is unread
+  if (S.place === 'mywork' && annUnread() && !ph.querySelector('.annline')) {
+    const scr = ph.querySelector('.scr'); const first = ANN.find((x) => !x.read);
+    const html = `<button class="choice annline" data-act="annFirst"><b>${annUnread()} new announcement${annUnread() > 1 ? 's' : ''} from the ${esc(first.from)} ›</b><span>${esc(first.t)}</span></button>`;
+    const h = scr && scr.querySelector(':scope > h2'); if (h) h.insertAdjacentHTML('afterend', html); else if (scr) scr.insertAdjacentHTML('afterbegin', html);
+  }
+  return r;
+};
+(() => { const st = document.createElement('style'); st.textContent = [
+  '.bbar .badge { top:2px !important; right:calc(50% - 20px) !important; background:var(--ink) !important; color:#fff !important; border-color:var(--ink) !important; min-width:16px; height:16px; line-height:14px; border-radius:8px; text-align:center; }',
+  '.dside .n { background:var(--ink) !important; color:#fff !important; border-color:var(--ink) !important; }',
+  '.choice.annrow, .choice.annline { border:1.5px solid var(--ink); margin:0 0 8px; }',
+].join('\n'); document.head.appendChild(st); })();
+/* ---------------- UXD-294 (the owner, 2026-12-02): the Dashboard in the owner's sections, in the current box design.
+   (1) **Jurisdiction** (today): filters Input (tabs: All, Seeds, Fertilisers, Insecticides) and Village (a dropdown,
+   the list being long); cards Villages, Licences (expands: Valid, Expired, Renewed, Suspended, Cancelled) and
+   Licencees. (2) The period tabs (Plan year, Kharif, Rabi, month) head the period sections. (3) **Inspections**:
+   Inspections done (expands: Seeds, Fertilisers, Insecticides) and Notices issued. (4) **Notice replies**: Replies
+   received (expands: Complied, Not complied). (5) **Action taken**: as before. (6) **Sampling**: Samples drawn,
+   Passed, Failed, Results awaited; one "By input ▾" opens a small table of the same four per input (seed, fertiliser,
+   insecticide), each figure opening its list. (7) **Higher authority work** (now): Licensing (District, State:
+   approved, pending), Appellate (JDA, State: approved, pending), Consent and referee (insecticide consent: granted,
+   pending; fertiliser referee: first, second). (8) **Misc**: Unclaimed stock, Unlicensed shops. Outside my
+   jurisdiction is removed. Every card opens its report; an expandable card shows ▾ and opens its breakdown, the
+   breakdown's "All {n}" opening the whole list. Made-up figures (the sampling table is the owner's). ---------------- */
+const D294 = {
+  lic: { Valid: 0, Expired: 1, Renewed: 1, Suspended: 1, Cancelled: 0 },
+  smp: { Seeds: [40, 25, 5, 10], Fertilisers: [50, 25, 5, 20], Insecticides: [60, 35, 10, 15] },   // drawn, passed, failed, awaited
+  ha: { licD: [3, 2], licS: [1, 1], appJ: [1, 1], appS: [0, 1], cons: [1, 1], ref: [2, 1] },
+  misc: { unclaimed: 2, unlicensed: 3 },
+};
+const d294Rep = (key, title, n, word) => { REPORT_DEFS[key] = [title, () => dGen(n, (i, f) => R(f.id, `${title} · ${f.village || ''}`, word, dDay(i), null, 'open'))]; return key; };
+const d294Open = () => S.d294 || (S.d294 = {});
+dashTiles = function () {
+  const p = dP(); const f = dFil(); const pl = dPlaces(); const open = d294Open();
+  const tile = (n, label, k, att) => (n ? `<button class="figb${att ? ' d294att' : ''}" data-act="report" data-k="${k}"><b>${n}</b><span>${label}</span></button>` : `<div class="figb" aria-disabled="true" style="cursor:default"><b>0</b><span>${label}</span></div>`);
+  const xtile = (id, n, label) => `<button class="figb d294x" data-act="d294T" data-id="${id}" aria-expanded="${!!open[id]}"><b>${n}</b><span>${label} ${open[id] ? '▴' : '▾'}</span></button>`;
+  const cards = (body) => `<div class="dcards">${body}</div>`;
+  const sub = (id, body) => (open[id] ? `<div class="d294sub">${body}</div>` : '');
+  const row = (title, note, body, extra) => `<div class="drow"><div class="drh"><b>${title}</b>${note ? `<span class="hint">${note}</span>` : ''}</div>${extra || ''}${body}</div>`;
+  const lab = (t) => `<div class="dlab">${t}</div>`;
+  // Jurisdiction
+  const inpOn = f.inp || ''; const vils = [...new Set(pl.map((x) => x.village))].sort();
+  const tabs = `<div class="dseg d294tabs" role="tablist" aria-label="Input">${[['', 'All'], ...INP3.map((i) => [i, i])].map(([v, t]) => `<button role="tab" data-act="d294Inp" data-v="${v}" aria-selected="${inpOn === v}" aria-pressed="${inpOn === v}">${t}</button>`).join('')}</div>`;
+  const vsel = `<label class="dfl"><span class="hint">Village</span><select class="t" data-dfil="vil">${[['', 'All villages'], ...vils.map((v) => [v, v])].map(([v, t]) => `<option value="${esc(v)}" ${f.vil === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const lic = INP3.filter((i) => !inpOn || i === inpOn).reduce((n, i) => n + pl.filter((x) => x.kind === 'dealer' && x.inputs.includes(i) && (!f.vil || x.village === f.vil)).length, 0);
+  const holders = pl.filter((x) => x.kind === 'dealer' && (!inpOn || x.inputs.includes(inpOn)) && (!f.vil || x.village === f.vil)).length;
+  const vill = f.vil ? 1 : (inpOn ? [...new Set(pl.filter((x) => x.inputs.includes(inpOn)).map((x) => x.village))].length : NOW.villages);
+  const ls = { ...D294.lic }; const others = ls.Expired + ls.Renewed + ls.Suspended + ls.Cancelled; ls.Valid = Math.max(0, lic - Math.min(lic, others));
+  const lsk = (k) => d294Rep(`d294_lic_${k}`, `Licences: ${k.toLowerCase()}`, Math.min(ls[k], lic), `Licence ${k.toLowerCase()}`);
+  const jur = row('Jurisdiction', 'today', cards(tile(vill, 'Villages', 'd_vil') + xtile('lic', lic, 'Licences') + tile(holders, 'Licencees', 'd_shops'))
+    + sub('lic', cards(['Valid', 'Expired', 'Renewed', 'Suspended', 'Cancelled'].map((k) => tile(Math.min(ls[k], lic), k, lsk(k))).join(''))),
+    `<div class="d294f">${tabs}${vsel}</div>`);
+  // period tabs
+  const per = `<div class="dperbar" role="group" aria-label="Period"><b>In the period</b><div class="dseg">${Object.entries(DPER).map(([k, v]) => `<button data-act="dPer" data-p="${k}" aria-pressed="${(S.dPer || 'year') === k}">${v.label}</button>`).join('')}</div></div>`;
+  // Inspections
+  const ins = subSplit(p.insp, INP3);
+  const insp = row('Inspections', '', cards(xtile('insp', p.insp, 'Inspections done') + tile(p.notices, 'Notices issued', 'd_notice'))
+    + sub('insp', cards(tile(p.insp, 'All', 'd_insp') + INP3.map((i, k) => tile(ins[k], i, d294Rep(`d294_insp_${i}`, `${i} inspections`, ins[k], 'Inspected'))).join(''))));
+  // Notice replies
+  const rep = p.compl + p.notc;
+  const repl = row('Notice replies', '', cards(xtile('rep', rep, 'Replies received'))
+    + sub('rep', cards(tile(p.compl, 'Complied', 'd_compl') + tile(p.notc, 'Not complied', 'd_notc', true))));
+  // Action taken
+  const act = row('Action taken', '', cards(tile(p.stop, 'Stop sale', 'd_stop') + tile(failStop(), 'Stop sale after a failed lab report', 'd_failstop') + tile(p.seize, 'Stock seized', 'd_seize') + tile(p.fir, 'FIR', 'd_fir') + tile(p.court, 'Court case submitted', 'd_court') + tile(p.susp, 'Licence suspended', 'd_susp') + tile(p.canc, 'Licence cancelled', 'd_canc')));
+  // Sampling
+  const sm = D294.smp; const tot = (j) => INP3.reduce((n, i) => n + sm[i][j], 0);
+  const sk = (i, j) => d294Rep(`d294_s_${i}_${j}`, `${i}: ${['samples drawn', 'passed', 'failed', 'results awaited'][j]}`, sm[i][j], ['Drawn', 'Passed', 'Failed', 'At the laboratory'][j]);
+  const tk = (j) => d294Rep(`d294_st_${j}`, ['Samples drawn', 'Samples passed', 'Samples failed', 'Results awaited'][j], tot(j), ['Drawn', 'Passed', 'Failed', 'At the laboratory'][j]);
+  const num = (n, k, att) => (n ? `<button class="dnum${att ? ' d294att' : ''}" data-act="report" data-k="${k}">${n}</button>` : '<span class="dnum dz">0</span>');
+  const smt = `<table class="drt d294t"><thead><tr><th>Input</th><th>Drawn</th><th>Passed</th><th>Failed</th><th>Awaited</th></tr></thead><tbody>${INP3.map((i) => `<tr><th scope="row">${i}</th>${[0, 1, 2, 3].map((j) => `<td>${num(sm[i][j], sk(i, j), j === 2)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const smp = row('Sampling', '', cards(tile(tot(0), 'Samples drawn', tk(0)) + tile(tot(1), 'Passed', tk(1)) + tile(tot(2), 'Failed', tk(2), true) + tile(tot(3), 'Results awaited', tk(3)))
+    + `<button class="lnk d294by" data-act="d294T" data-id="smp" aria-expanded="${!!open.smp}">${open.smp ? 'By input ▴' : 'By input ▾'}</button>` + (open.smp ? smt : ''));
+  // Higher authority work
+  const ha = D294.ha;
+  const pair = (key, who, v) => `<div class="dgrp">${lab(who)}${cards(tile(v[0], 'Approved', d294Rep(`d294_${key}_a`, `${who}: approved`, v[0], 'Approved')) + tile(v[1], 'Pending', d294Rep(`d294_${key}_p`, `${who}: pending`, v[1], 'Pending')))}</div>`;
+  const hiw = row('Higher authority work', 'now',
+    `<div class="d294h"><b>Licensing</b></div><div class="dgrps">${pair('licD', 'District', ha.licD)}${pair('licS', 'State', ha.licS)}</div>`
+    + `<div class="d294h"><b>Appellate</b></div><div class="dgrps">${pair('appJ', 'JDA', ha.appJ)}${pair('appS', 'State', ha.appS)}</div>`
+    + `<div class="d294h"><b>Consent and referee</b></div><div class="dgrps"><div class="dgrp">${lab('Insecticide consent')}${cards(tile(ha.cons[0], 'Granted', d294Rep('d294_cons_a', 'Insecticide consent: granted', ha.cons[0], 'Consent granted')) + tile(ha.cons[1], 'Pending', d294Rep('d294_cons_p', 'Insecticide consent: pending', ha.cons[1], 'Awaiting consent')))}</div>`
+    + `<div class="dgrp">${lab('Fertiliser referee')}${cards(tile(ha.ref[0], 'First referee', d294Rep('d294_ref_1', 'Fertiliser referee: first', ha.ref[0], 'First referee')) + tile(ha.ref[1], 'Second referee', d294Rep('d294_ref_2', 'Fertiliser referee: second', ha.ref[1], 'Second referee')))}</div></div>`);
+  // Misc
+  const misc = row('Misc', '', cards(tile(D294.misc.unclaimed, 'Unclaimed stock', d294Rep('d294_unc', 'Unclaimed stock', D294.misc.unclaimed, 'Recorded')) + tile(D294.misc.unlicensed, 'Unlicensed shops', d294Rep('d294_unl', 'Unlicensed shops', D294.misc.unlicensed, 'Recorded'))));
+  return `<h2 id="h" tabindex="-1" class="sr-only">Dashboard</h2><div class="dpart">${jur}</div><div class="dpart">${per}${insp}${repl}${act}${smp}</div><div class="dpart">${hiw}${misc}</div>`;
+};
+ACT.d294T = (b) => { const o = d294Open(); o[b.dataset.id] = !o[b.dataset.id]; render(); };
+ACT.d294Inp = (b) => { dFil().inp = b.dataset.v; render(); };
+(() => { const st = document.createElement('style'); st.textContent = [
+  '.d294f { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:flex-end; margin:0 0 10px; } .d294f .dfl { min-width:160px; flex:0 1 220px; display:flex; flex-direction:column; } .d294f select.t { min-height:38px; padding:6px 8px; }',
+  '.d294tabs button[aria-selected="true"] { background:var(--ink); color:#fff; }',
+  '.figb.d294x span { font-weight:600; }',
+  '.d294sub { margin:8px 0 2px; padding:8px 0 0 10px; border-left:2px solid var(--ink); }',
+  '.figb.d294att, .dnum.d294att { border:2px solid var(--ink) !important; }',
+  '.d294by { margin:8px 0 0; }',
+  'table.drt.d294t { max-width:560px; } table.drt.d294t td { width:auto; }',
+  '.d294h { margin:10px 0 2px; font-size:13px; }',
+  'html.dk .drow > .dcards, html.dk .d294sub > .dcards { display:flex; flex-wrap:wrap; } html.dk .drow > .dcards > .figb, html.dk .d294sub > .dcards > .figb { width:150px; flex:none; }',
+].join('\n'); document.head.appendChild(st); })();
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
