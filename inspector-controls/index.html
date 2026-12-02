@@ -8691,6 +8691,7 @@ render = function (...a) {
 const j1pSignin = SCREENS.signin;
 SCREENS.signin = function () {
   let h = j1pSignin.call(SCREENS);
+  return h;   // UXD-295 (the owner, 2026-12-02): signing in with a one-time code is Phase 1 again; nothing is hidden
   if (S.release !== 'mvp' || S.way === 'otp') return h;
   return h.replace(/\s*<button class="lnk" data-act="useOtp">Use a one-time OTP instead<\/button>/, '')
     .replace(/You can <button class="lnk" data-act="useOtp">use a one-time OTP<\/button>, or <button class="lnk" data-act="forgotPw">reset your password<\/button>\./, 'You can <button class="lnk" data-act="forgotPw">reset your password</button>.')
