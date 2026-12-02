@@ -9161,6 +9161,16 @@ render = function (...a) {
 };
 (() => { const c = document.createElement('style'); c.textContent = '.s300box{font-size:13px!important;min-width:230px;text-align:left;border:1px solid #999!important;border-radius:6px;padding:6px 10px;color:#555;background:#fff}'; document.head.appendChild(c); })();
 
+/* ---------------- Fix (the owner, 2026-12-02), restoring UXD-143 and UXD-187 after UXD-267: the Pending and Overdue counts of
+   "Replies to verify" open one reply only, the one waiting longest, on its overview; never a list. The next reply comes up only
+   when this one is done. ---------------- */
+const fifoFixReport = ACT.report;
+ACT.report = (b, e) => {
+  const k = b && b.dataset && b.dataset.k;
+  if (k === 'n_verify_p' || k === 'n_verify_o') return fifoFixReport({ dataset: { ...b.dataset, k: 'n_verify' } }, e);
+  return fifoFixReport(b, e);
+};
+
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
