@@ -9365,6 +9365,67 @@ SCREENS.inside = function (...a) {
   return S.place === 'sform' && S.smp && S.smp.part === 1 ? h.replace(/(data-act="j5next">)Next part</, '$1Portions ›<') : h;
 };
 
+/* ---------------- UXD-306 (the owner, 2026-12-09): one pattern for every report the Dashboard opens. (1) The heading names
+   the report fully: "{Report} · {n}", with "{period} · {area} · as of today" under it (the Dashboard's period). (2) Up to three
+   status tiles that filter the list; none where the report has one status. (3) Input chips (All, Seeds, Fertilisers,
+   Insecticides) where the rows carry the input; ⚙ Filter for the rest. (4) A list, not a table of buttons: the firm in bold,
+   one quiet line with the number, input, place and the date that matters with its word ("due", "closed", "result"), the
+   status badge on the right; the whole row opens the record. (5) A sort that fits the report (oldest first for open work,
+   newest first for closed, by name for places), and Download beside it. (6) Rows with nothing in them (villages with no
+   shops) are folded at the end. (7) Desktop: a real table with sortable column headings, the whole row opening the record.
+   Reports opened from My work keep their own pattern (UXD-132). ---------------- */
+const W306_OPENWORDS = /due|awaited|verified|overdue|pending|not complied|first|second|referee|being/i;
+const w306Date = (k, d) => { if (!d) return ''; if (/^[a-z]/i.test(d)) return d; const w = /st_all|pass|fail|res/.test(k) ? 'result' : /ref/.test(k) ? 'sent' : /cons|app/.test(k) ? 'applied' : /lic/.test(k) ? 'licence' : /notice/.test(k) ? 'issued' : 'on'; return `${w} ${d}`; };
+const w306Ms = (d) => { const m = String(d || '').match(/(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)( \d{4})?/); if (!m) return 0; return new Date(`${m[1]} ${m[2]} ${m[3] ? m[3].trim() : '2026'}`).getTime(); };
+const w306Input = (r) => (INP3.find((i) => (r.l2 || '').includes(i)) || '');
+const w306Rep = PLACES.report;
+PLACES.report = () => {
+  if (S.reportFrom !== 'dash' || !REPORT_DEFS[S.rep] || isTgt()) return w306Rep();
+  const k = S.rep; const [title] = REPORT_DEFS[k];
+  const all = defRows(k).map((r, i) => ({ ...r, i, inp: w306Input(r), name: r.firm ? firm(r.firm).name : r.l2.split(' · ')[0], det: (r.firm ? r.l2 : r.l2.split(' · ').slice(1).join(' · ')).split(' · ').filter((x) => x !== title).join(' · ').replace(/1 places/, '1 place') }));
+  const words = [...new Set(all.map((r) => r.word))]; const inps = INP3.filter((i) => all.some((r) => r.inp === i));
+  let rows = all.filter((r) => (!S.repWord || r.word === S.repWord) && (!S.repInF || r.inp === S.repInF) && (!S.repQ || norm(r.name + r.l2).includes(norm(S.repQ))));
+  const places = /vil|shops|unl|unc/.test(k); const open = all.some((r) => W306_OPENWORDS.test(r.word));
+  const sortDef = places ? 'name' : open ? 'old' : 'new'; const sort = S.w306Sort || sortDef;
+  const col = S.w306Col;
+  rows = [...rows].sort((a, b) => (col ? ((col.k === 'date' ? w306Ms(a.date) - w306Ms(b.date) : String(a[col.k] || '').localeCompare(String(b[col.k] || ''))) * col.d)
+    : sort === 'name' ? a.name.localeCompare(b.name) : sort === 'old' ? w306Ms(a.date) - w306Ms(b.date) : w306Ms(b.date) - w306Ms(a.date)));
+  const isEmpty = (r) => /^0 places$|· 0 places/.test(r.l2);
+  const full = rows.filter((r) => !isEmpty(r)); const empt = rows.filter(isEmpty);
+  const post = (POSTS[(S.me.posts || [])[0] ? S.me.posts[0][0] : ''] || {}).area || '';
+  const per = (DPER[S.dPer || 'year'] || DPER.year).label;
+  const tiles = words.length > 1 ? `<div style="display:flex;gap:6px;margin:10px 0 4px">${words.slice(0, 3).map((w) => `<button class="figb" data-act="repWordSet" data-w="${S.repWord === w ? '' : esc(w)}" aria-pressed="${S.repWord === w}" style="flex:1;${S.repWord === w ? 'border:2px solid var(--ink)' : ''}"><b>${all.filter((r) => r.word === w).length}</b><span>${esc(w)}</span></button>`).join('')}</div>${words.length > 3 ? `<p class="hint" style="margin:0">${words.slice(3).map((w) => `${esc(w)} ${all.filter((r) => r.word === w).length}`).join(' · ')} under ⚙ Filter</p>` : ''}` : '';
+  const chips = inps.length > 1 ? `<div class="chips" style="flex-wrap:wrap">${[['', 'All'], ...inps.map((i) => [i, i])].map(([v, t]) => `<button data-act="w306Inp" data-v="${v}" aria-pressed="${(S.repInF || '') === v}">${t}</button>`).join('')}</div>` : '';
+  const SORTW = { old: 'Oldest first', new: 'Newest first', name: 'By name' };
+  const tools = `<div class="row" style="align-items:center;gap:6px;margin-top:6px"><button class="topbtn" data-act="repFilters">⚙ Filter${S.repWord && words.indexOf(S.repWord) > 2 ? ' · 1' : ''}</button><span class="grow"></span><button class="lnk" data-act="w306Sort" style="margin:0">${col ? 'Sorted by column' : SORTW[sort]}</button><button class="lnk" data-act="w306Dl" style="margin:0 0 0 10px">⇩ Download</button></div>`;
+  const line = (r) => [r.det, w306Date(k, r.date)].filter(Boolean).join(' · ');
+  const act = (r) => (r.btn ? `data-act="rowAct" data-i="${r.i}"` : `data-act="rowAct" data-i="${r.i}"`);
+  const phoneRow = (r) => `<div class="card w306r" ${act(r)} role="button" tabindex="0" style="cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span><b>${esc(r.name)}</b><span class="hint" style="display:block;margin:0">${esc(line(r))}${r.who ? ` · with ${esc(r.who)}` : ''}</span>${r.btn ? `<span class="hint" style="display:block;margin:2px 0 0;font-weight:700">${esc(r.btn)} ›</span>` : ''}</span><span class="tag" style="margin-left:0;white-space:nowrap">${esc(r.word)}</span></div>`;
+  const th = (key, t) => `<th><button class="lnk" data-act="w306Col" data-k="${key}" style="margin:0;font-weight:700">${t}${col && col.k === key ? (col.d > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
+  const deskTable = (rs) => `<table class="dkt w306t"><thead><tr>${th('name', 'Name')}${th('det', 'Details')}${th('date', 'Date')}${th('word', 'Status')}</tr></thead><tbody>${rs.map((r) => `<tr ${act(r)} tabindex="0" style="cursor:pointer"><td class="dkn">${esc(r.name)}</td><td>${esc(r.det)}${r.who ? ` · with ${esc(r.who)}` : ''}</td><td style="white-space:nowrap">${esc(w306Date(k, r.date))}</td><td><span class="tag" style="margin-left:0">${esc(r.word)}</span>${r.btn ? `<br><span class="hint">${esc(r.btn)} ›</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
+  const wide = typeof DK_WIDE !== 'undefined' && DK_WIDE.matches;
+  const list = (rs) => (wide ? (rs.length ? deskTable(rs) : '') : rs.map(phoneRow).join(''));
+  const fold = empt.length ? `<h3 style="margin:14px 0 2px;font-size:14px"><button class="lnk" data-act="w306Fold" style="margin:0;font-weight:700">${empt.length} with no shops ${S.w306Fold ? '▴' : '▾'}</button></h3>${S.w306Fold ? list(empt) : ''}` : '';
+  const none = rows.length ? '' : `<p class="hint">Nothing matches.</p>${S.repQ || S.repWord || S.repInF ? '<button class="btn alt" data-act="repClearAll">Clear filters</button>' : ''}`;
+  const sheet = S.repFOpen ? `<div class="shade sheet-pos" data-act="repFClose"><div class="sheet" data-stop="1"><div><b>Filter</b></div>
+      <label class="f" for="w306q">Firm, licence or number</label><input class="t" id="w306q" type="search" value="${esc(S.repQ || '')}">
+      ${words.length > 1 ? `<label class="f" for="w306w">Status</label><select class="t" id="w306w"><option value="">All</option>${words.map((w) => `<option ${S.repWord === w ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select>` : ''}
+      <label class="f" for="w306s">Sort</label><select class="t" id="w306s">${Object.entries(SORTW).map(([v, t]) => `<option value="${v}" ${sort === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <button class="btn main" data-act="w306Apply">Apply</button><button class="btn alt" data-act="repClearAll">Clear all</button></div></div>` : '';
+  return `<h2 id="h" tabindex="-1" style="margin-bottom:0">${esc(title)} · ${all.length}</h2><p class="hint" style="margin:2px 0 0">${esc(per)}${post ? ' · ' + esc(post) : ''} · as of today</p>
+    ${tiles}${chips}${tools}${list(full)}${fold}${none}${sheet}`;
+};
+Object.assign(ACT, {
+  w306Inp: (b) => { S.repInF = b.dataset.v; render(); },
+  w306Sort: () => { const o = ['old', 'new', 'name']; const k = S.rep; const cur = S.w306Sort || (/vil|shops|unl|unc/.test(k) ? 'name' : 'old'); S.w306Col = null; S.w306Sort = o[(o.indexOf(cur) + 1) % 3]; render(); },
+  w306Col: (b) => { const c = S.w306Col; S.w306Col = { k: b.dataset.k, d: c && c.k === b.dataset.k ? -c.d : 1 }; render(); },
+  w306Fold: () => { S.w306Fold = !S.w306Fold; render(); },
+  w306Apply: () => { S.repQ = $('w306q').value.trim(); const w = $('w306w'); if (w) S.repWord = w.value; S.w306Sort = $('w306s').value; S.w306Col = null; S.repFOpen = false; render(); },
+  w306Dl: () => { const [t] = REPORT_DEFS[S.rep]; log(`download: "${t}" as a spreadsheet or PDF, headed with the period, the area and today's date, with the filters in force`); toast('Download: the list as shown, headed with the period, the area and the date.'); },
+});
+const w306Act = ACT.report;
+ACT.report = (b, e) => { S.w306Sort = null; S.w306Col = null; S.w306Fold = false; return w306Act(b, e); };
+
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
