@@ -9312,6 +9312,58 @@ SCREENS.inside = function (...a) {
   return S.place === 'sform' && S.smp ? h.replace(/· part (\d) of 3/, () => `· part ${S.smp.part === 1 ? 1 : 2} of 2`) : h;
 };
 
+/* ---------------- UXD-305 (the owner, 2026-12-09): the sample form's product part, organised. One product summary (crop and
+   variety or name, maker, lot, label photo) with Change; the firm as one quiet line; "From the label" with the claims in compact
+   rows (the percentages side by side, made and expires side by side) and short choice lists as chips (Seed class: Truthful,
+   Certified 1, Certified 2, More); the stock where the form asks for it; "Tests to ask the laboratory" as chips; optional
+   fields folded under "More details"; the button "Portions ›". No field is removed and no form wording changes. ---------------- */
+const W305_KNOWN = ['crop', 'variety', 'lot_no', 'name', 'trade_name', 'sample_taken_at'];
+const W305_FIRST = { seed_class: ['Truthful', 'Certified 1', 'Certified 2'] };
+const w305Chips = (f) => { const m = S.smp; const v = m.v[f.id] || ''; const pref = W305_FIRST[f.id] || []; const opts = [...(f.options || [])].sort((a, b) => ((pref.indexOf(a.label) + 1 || 99) - (pref.indexOf(b.label) + 1 || 99))); const more = !!(S.w305More || {})[f.id];
+  const first = opts.slice(0, 3); const shown = more ? opts : (first.some((o) => o.id === v) || !v ? first : [...first, opts.find((o) => o.id === v)].filter(Boolean));
+  const bad = m.tried && reqOf(f, m.v) && !v ? '<div class="hint" style="color:var(--ink);font-weight:700">Required</div>' : '';
+  return `<label class="f">${esc(f.label_en)}${reqOf(f, m.v) ? ' *' : ''}</label><div class="chips" style="flex-wrap:wrap">${shown.map((o) => `<button data-act="j5pick" data-f="${f.id}" data-o="${esc(o.id)}" aria-pressed="${v === o.id}">${esc(o.label)}</button>`).join('')}${opts.length > 3 ? `<button class="lnk" data-act="w305More" data-f="${f.id}" style="margin:0">${more ? 'Fewer ▴' : 'More ▾'}</button>` : ''}</div>${bad}`; };
+const w305Field = (f) => (f.type === 'select' && !f.allow_free && (f.options || []).length > 1 && (f.options || []).length <= 12 ? w305Chips(f) : sField(f).replace(/<div class="hint">Choose from the list or type \(the lists are provisional\)<\/div>/, ''));
+const w305Grid = (fs, n) => (fs.length > 1 ? `<div style="display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:8px">${fs.map((f) => `<div>${w305Field(f)}</div>`).join('')}</div>` : fs.map(w305Field).join(''));
+const w305Group = (fs) => { const pct = fs.filter((f) => f.type === 'percent'); const dts = fs.filter((f) => f.type === 'date'); const rest = fs.filter((f) => !pct.includes(f) && !dts.includes(f));
+  const yn = rest.filter((f) => f.type === 'yesno'); const other = rest.filter((f) => f.type !== 'yesno');
+  return other.map(w305Field).join('') + w305Grid(pct, 3) + w305Grid(dts, 2) + yn.map(w305Field).join(''); };
+const w305Sform = PLACES.sform;
+PLACES.sform = () => {
+  const m = S.smp; if (!m || m.part !== 1) return w305Sform();
+  const p = J().prods[m.k]; const v = m.v; const fs = smpFields(m.input, 1); const edit = !!S.w305Edit;
+  const known = fs.filter((f) => W305_KNOWN.includes(f.id) && String(v[f.id] ?? '').trim() && !edit && !(m.tried && reqOf(f, v) && !filled(f, v, m.x)));
+  const f0 = anyFirm(J().firm); const wIds = f0.unlisted ? w303Fields(m.input, 2).filter((x) => !w303Prod.includes(x.id)).map((x) => x.id) : [];
+  const wf = fs.filter((f) => wIds.includes(f.id));
+  const rest = fs.filter((f) => !known.includes(f) && !wf.includes(f));
+  const tests = rest.filter((f) => /test/.test(f.id)); const stock = rest.filter((f) => /stock/.test(f.id));
+  const more = rest.filter((f) => !tests.includes(f) && !stock.includes(f) && !reqOf(f, v) && f.type !== 'yesno' && !W305_KNOWN.includes(f.id) && !(f.type === 'percent'));
+  const label = rest.filter((f) => !tests.includes(f) && !stock.includes(f) && !more.includes(f));
+  const title = m.input === 'Seeds' ? [v.crop, v.variety].filter(Boolean).join(' · ') : (v.name || p.name);
+  const where = f0.unlisted ? '' : `<p class="hint" style="margin:4px 0 0">At ${esc(f0.name)}, ${esc(v.place_of_sampling || v.locality || '')} · ${esc(v.licence_no || '')} · ${esc(String(v.sampling_date || '').split('-').reverse().join('/'))}</p>`;
+  const sec = (t, body) => (body ? `<h3 style="margin:14px 0 2px;padding-top:10px;border-top:1px solid #ddd;font-size:14px">${t}</h3>${body}` : '');
+  const moreOpen = !!S.w305Fold || more.some((f) => m.tried && reqOf(f, v) && !filled(f, v, m.x));
+  return `<h2 id="h" tabindex="-1">The product</h2>
+    <div class="card" style="margin-top:4px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span><b>${esc(title || p.name)}</b><span class="hint" style="display:block">${esc(p.mfr || '')} · Lot ${esc(v.lot_no || 'to give')}${p.photo ? ' · label photo ✓' : ''}</span></span><button class="lnk" data-act="w305Edit" style="margin:0">${edit ? 'Done' : 'Change'}</button></div>
+    ${where}${edit || !known.length ? '' : ''}
+    ${sec(m.input === 'Seeds' ? 'From the label' : 'The product details', w305Group(label))}
+    ${sec('Stock', w305Group(stock))}
+    ${wf.length ? sec('Where', `<p class="hint" style="margin:0">No licensed place is known: give the place.</p>${w305Group(wf)}`) : ''}
+    ${sec('Tests to ask the laboratory', tests.map((f) => w305Field(f).replace(/^<label class="f"[^>]*>[^<]*<\/label>/, '')).join(''))}
+    ${more.length ? `<h3 style="margin:14px 0 2px;padding-top:10px;border-top:1px solid #ddd;font-size:14px"><button class="lnk" data-act="w305Fold" style="margin:0;font-weight:700">More details ${moreOpen ? '▴' : '▾'}</button></h3>${moreOpen ? more.map(w305Field).join('') : `<p class="hint" style="margin:0">${more.map((f) => esc(f.label_en)).join(', ')}</p>`}` : ''}
+    <p class="hint" style="margin-top:12px">${esc(SAMPLEFORMS[m.input].title)} · draft wording (DQ-96 to DQ-103)</p>`;
+};
+Object.assign(ACT, {
+  w305Edit: () => { S.w305Edit = !S.w305Edit; render(); },
+  w305Fold: () => { S.w305Fold = !S.w305Fold; render(); },
+  w305More: (b) => { S.w305More = S.w305More || {}; S.w305More[b.dataset.f] = !S.w305More[b.dataset.f]; render(); },
+});
+const w305Inside = SCREENS.inside;
+SCREENS.inside = function (...a) {
+  const h = w305Inside.apply(this, a);
+  return S.place === 'sform' && S.smp && S.smp.part === 1 ? h.replace(/(data-act="j5next">)Next part</, '$1Portions ›<') : h;
+};
+
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
