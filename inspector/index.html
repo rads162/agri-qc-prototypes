@@ -9239,6 +9239,80 @@ SCEN.push(['Setting · Accept a reply after the reply-by date: On', () => { rese
 const r302Reset = reset;
 reset = function (...a) { REPLY_SET.late = false; return r302Reset.apply(this, a); };
 
+/* ---------------- UXD-303 (the owner, 2026-12-09): no "Where and from whom" step in the sample form. The sample is drawn inside
+   an inspection of a known firm and place, so the dealer's name, address, district, taluka, pincode, contact, licence number,
+   the sampling date, the place and the source come from the inspection and the firm's e-Parwana record, never typed. The form is
+   three parts (The product, The sample, Portions); The product opens with one read-only line naming the firm, the place, the
+   licence and the date, and holds Hybrid (seeds) and the bag type (fertilisers). Only where no licensed place is known (an
+   unlicensed shop, unclaimed stock) does The product carry a short "Where" block. Forms VI and VIII print the same names and
+   address as before. ---------------- */
+const w303Fields = smpFields;
+const w303Prod = ['hybrid', 'bag_type'];
+const w303Known = () => { const f = anyFirm(J().firm); return !f.unlisted; };
+smpFields = function (inp, part) {
+  if (part === 2) return [];
+  if (part !== 1) return w303Fields(inp, part);
+  const old2 = w303Fields(inp, 2);
+  const prod = old2.filter((f) => w303Prod.includes(f.id));
+  const where = w303Known() ? [] : old2.filter((f) => !w303Prod.includes(f.id) && !['email', 'mobile'].includes(f.id));
+  return [...w303Fields(inp, 1), ...prod, ...where];
+};
+const w303Pre = smpPrefill;
+smpPrefill = function (p, j) {
+  const v = w303Pre(p, j); const f = anyFirm(j.firm);
+  if (!f.unlisted) { v.landmark = v.landmark || String(v.locality || '').split(',')[0]; v.email = v.email || 'firm@eparwana.example'; v.mobile = v.mobile || '98xxxxxx10'; }
+  return v;
+};
+const w303Line = () => { const m = S.smp; const f = anyFirm(J().firm); const v = m.v;
+  return `<div class="card" style="margin-top:6px">From <b>${esc(f.name)}</b> · ${esc(v.place_of_sampling || v.locality || '')} · ${esc(v.licence_no || '')} · ${esc(String(v.sampling_date || '').split('-').reverse().join('/'))}<span class="hint" style="display:block">From the inspection and e-Parwana; printed on the forms as it is.</span></div>`; };
+const w303Sform = PLACES.sform;
+PLACES.sform = () => {
+  let h = w303Sform(); const m = S.smp; if (!m || m.part !== 1) return h;
+  h = h.replace(/(<div class="card" style="margin-top:0">From the product line:[\s\S]*?<\/div>)/, `$1${w303Known() ? w303Line() : ''}`);
+  if (!w303Known()) h = h.replace('<label class="f" for="sv_dealer_name"', '<h3 style="margin:14px 0 0">Where</h3><p class="hint" style="margin:0">No licensed place is known: give the place.</p><label class="f" for="sv_dealer_name"');
+  return h;
+};
+const w303Next = ACT.j5next;
+ACT.j5next = (b, e) => { const r = w303Next(b, e); if (S.smp && S.smp.part === 2) { S.smp.part = 3; go('inside', { err: '', info: '' }); } return r; };
+const w303Back = ACT.j5back;
+ACT.j5back = (b, e) => { if (S.smp && S.smp.part === 3) S.smp.part = 2; return w303Back(b, e); };
+const w303Inside = SCREENS.inside;
+SCREENS.inside = function (...a) {
+  const h = w303Inside.apply(this, a);
+  return S.place === 'sform' && S.smp ? h.replace(/· part (\d) of 4/, (x, n) => `· part ${{ 1: 1, 2: 2, 3: 2, 4: 3 }[n]} of 3`) : h;
+};
+
+/* ---------------- UXD-304 (the owner, 2026-12-09): the sample form is two parts, The product and Portions. "The sample" (the
+   quantity and the barcode, from the E-Inspector form and the BRD's sample slip) opens Portions, above the three portions the
+   Acts prescribe (Seeds Act s.15(1), r.34; Insecticides Act s.22(5), r.33). Checks are unchanged: the quantity is required
+   and a barcode already in use is refused, now when Portions is left. ---------------- */
+const w304Sform = PLACES.sform;
+PLACES.sform = () => {
+  const m = S.smp; let h = w304Sform(); if (!m || m.part !== 4) return h;
+  const qty = smpFields(m.input, 3).map(sField).join('');
+  const bar = `<label class="f" for="sv_barcode">Barcode</label><div class="row"><input class="t" id="sv_barcode" data-sbar="1" placeholder="Made when the sample is signed" value="${esc(m.barcode)}" style="flex:1;min-width:150px"><button class="topbtn" data-act="j5scanbag">Scan</button></div>
+      <p class="hint">Leave it empty to have a barcode made, or scan or type the number printed on a pre-labelled sample bag.</p>`;
+  return h.replace('<h2 id="h" tabindex="-1">Portions</h2>', `<h2 id="h" tabindex="-1">Portions</h2>${qty}${bar}<h3 style="margin:14px 0 4px">The three portions</h3>`);
+};
+const w304Next = ACT.j5next;
+ACT.j5next = (b, e) => {
+  const m = S.smp;
+  if (m && m.part === 4) {
+    if (missingIn(3).length) { m.tried = true; return go('inside', { err: 'Some details need attention; they are marked below.' }); }
+    if (m.barcode.replace(/\s/g, '') === '88120398') return go('inside', { err: 'This barcode is already on sample S/2026/0398. Scan another bag.' });
+  }
+  const r = w304Next(b, e);
+  if (S.smp && S.smp.part === 3) { S.smp.part = 4; go('inside', { err: '', info: '' }); }
+  return r;
+};
+const w304Back = ACT.j5back;
+ACT.j5back = (b, e) => { if (S.smp && S.smp.part === 4) S.smp.part = 3; return w304Back(b, e); };
+const w304Inside = SCREENS.inside;
+SCREENS.inside = function (...a) {
+  const h = w304Inside.apply(this, a);
+  return S.place === 'sform' && S.smp ? h.replace(/· part (\d) of 3/, () => `· part ${S.smp.part === 1 ? 1 : 2} of 2`) : h;
+};
+
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
