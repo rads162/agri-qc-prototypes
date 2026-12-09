@@ -9170,6 +9170,51 @@ ACT.report = (b, e) => {
   return fifoFixReport(b, e);
 };
 
+/* ---------------- UXD-301 (the owner, 2026-12-09): the Reply overview, organised. Top: the firm (place · input under it),
+   one line for how urgent it is ("Overdue n days" | "Verify by dd Mon", the portal limit, a State admin setting), then the
+   facts as labels and values: Notice, Reply (on time or n days late, worked out from the dates), Stop sale (only when one is in
+   force), Licence. Points to verify: each with the seller's answer and the proof sent, and a tag To verify / Complied / Not
+   complied; a tap opens that point. See also: the notice as issued, the inspection, earlier at this firm, each its own link.
+   One button names the step ("Verify point n", then "Check and submit"); "Oldest of n waiting" under it. ---------------- */
+const r301Day = (s) => { const d = dParse(s || ''); return d ? Math.round(d / 86400000) : null; };
+PLACES.rov = () => {
+  const inp = S.ncur; const n = j6n(inp); const j = J(); const f = anyFirm(j.firm); const d = detail(j.firm);
+  const pts = j6cs(j).filter((p) => p.inp === inp); const pr = (n.reply && n.reply.points) || {}; const mk = n.marks || {};
+  const lic = (d.lic || []).find((l) => l[0].includes(inp.slice(0, -1))) || (d.lic || [])[0]; const noreply = n.state === 'noreply';
+  const waiting = S.rpFrom && S.rpFrom.place === 'report' ? pvQueue().length : 0;
+  let urg = '';
+  try { const base = dParse(noreply ? n.due : (n.reply && n.reply.at)); if (base) { const due = dAdd(base, SLA_SET.verify);
+    const late = Math.round((PROTO_TODAY - due) / 86400000);
+    urg = `<div class="r301u"><b>${late > 0 ? `Overdue ${late} day${late === 1 ? '' : 's'}` : late === 0 ? 'Due today' : `${-late} day${late === -1 ? '' : 's'} left`}</b><span class="hint">Verify by ${esc(dFmt(due))} · portal limit, ${SLA_SET.verify} days</span></div>`; } } catch (e) { urg = ''; }
+  const dd = r301Day(n.due); const rd = noreply ? null : r301Day(n.reply && n.reply.at);
+  const reply = noreply ? `No reply<span class="hint" style="display:block">due ${esc(n.due)} · every point not complied</span>`
+    : `${esc(String(n.reply.at).replace(/ \d{1,2}:\d{2}$/, ''))} · ${dd != null && rd != null && rd > dd ? `${rd - dd} day${rd - dd === 1 ? '' : 's'} late` : 'on time'}<span class="hint" style="display:block">due ${esc(n.due)}</span>`;
+  const st = n.stop && n.stop.on ? n.stop : null; let stop = '';
+  if (st) { const iss = dParse('08 Nov'); const end = iss ? dAdd(iss, +st.period || 30) : null; stop = `<span class="k">Stop sale</span><span>${end ? `In force to ${esc(dFmt(end))}` : 'In force'}</span>`; }
+  const licTxt = lic ? esc(lic[4] || f.st) : esc(f.st || '—');
+  const tag = (p) => { const m = mk[p.key]; return m && m.v === 'right' ? 'Complied' : m && m.v === 'wrong' ? 'Not complied' : 'To verify'; };
+  const proof = (r) => (!r || noreply ? '' : r.files && r.files.length ? ` · ${r.files.length} file${r.files.length === 1 ? '' : 's'}` : r.choice === 'none' ? '' : ' · no proof');
+  const rows = pts.map((p) => `<button class="r301p" data-act="r301Pt" data-k="${esc(p.key)}"><span><b>${p.n}. ${esc(p.t)}</b><span class="hint" style="display:block">Seller: ${esc(rovAns(n, pr[p.key]))}${esc(proof(pr[p.key]))}</span></span><span class="tag">${tag(p)}</span></button>`).join('');
+  const next = pts.find((p) => tag(p) === 'To verify');
+  const hist = bysHist(j.firm);
+  const see = S.r301See === 'insp' ? `<div class="card">${esc(j.no)} · 08 Nov · ${esc(S.me.name)}<br><span class="hint">Person present: ${esc(n.person || 'the licence holder')}</span></div>`
+    : S.r301See === 'hist' ? `<div class="card">${hist.length ? hist.map(([dt, i, a]) => `<div class="hint">${esc(dt)} · ${esc(i)} · ${esc(a)}</div>`).join('') : '<div class="hint">No earlier inspection, sample or notice.</div>'}</div>` : '';
+  const link = (k, t) => `<button class="r301l" data-act="r301See" data-s="${k}" aria-expanded="${S.r301See === k}"><span>${t}</span><span>${S.r301See === k ? '▴' : '›'}</span></button>${S.r301See === k ? see : ''}`;
+  return `<h2 id="h" tabindex="-1" style="margin-bottom:0">${esc(f.name)}</h2><p class="hint" style="margin:0 0 8px">${esc(f.village)} · ${esc(inp)}</p>
+    ${urg}
+    <div class="r301kv"><span class="k">Notice</span><span>${esc(n.no)} · 08 Nov</span><span class="k">Reply</span><span>${reply}</span>${stop}<span class="k">Licence</span><span>${licTxt}</span></div>
+    <h3 class="r301h">Points to verify (${pts.length})</h3><div>${rows}</div>
+    <h3 class="r301h">See also</h3>
+    <button class="r301l" data-act="j6pdf"><span>The notice as issued</span><span>›</span></button>${link('insp', 'The inspection, 08 Nov')}${link('hist', `Earlier at this firm (${hist.length})`)}
+    <button class="btn main" data-act="${next ? 'r301Pt' : 'rovGo'}" ${next ? `data-k="${esc(next.key)}"` : ''} style="margin-top:12px">${next ? `Verify point ${next.n}` : 'Check and submit'}</button>
+    ${waiting > 1 ? `<p class="hint" style="text-align:center">Oldest of ${waiting} waiting · the next opens when this is done</p>` : ''}`;
+};
+Object.assign(ACT, {
+  r301Pt: (b) => { S.vKey = b.dataset.k || null; S.cmp = ''; S.chg = null; S.place = 'nverify'; go('inside', { info: '', err: '' }); },
+  r301See: (b) => { S.r301See = S.r301See === b.dataset.s ? '' : b.dataset.s; render(); },
+});
+(() => { const c = document.createElement('style'); c.textContent = '.r301u{display:flex;justify-content:space-between;align-items:center;border:1px solid #333;border-radius:8px;padding:7px 10px;margin:0 0 10px}.r301kv{display:grid;grid-template-columns:80px minmax(0,1fr);row-gap:6px;column-gap:10px;padding:10px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd}.r301kv .k{color:#555;font-size:13px}.r301h{margin:14px 0 2px;font-size:14px}.r301p,.r301l{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ddd;padding:9px 0;font:inherit;color:inherit;cursor:pointer}.r301p .tag{white-space:nowrap;margin-left:0}'; document.head.appendChild(c); })();
+
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
