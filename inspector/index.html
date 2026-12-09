@@ -1659,7 +1659,7 @@ function sField(f) {
 }
 const unitOf = (m) => m.v.quantity_unit || ((smpFields(m.input, 3).find((f) => f.id === 'quantity') || {}).unit || '');
 const dealerMobile = (m) => m.v.mobile || '98xxxxxx10';
-const stageWord = (r) => r.sent ? `Sent ${r.sent.date} to ${r.sent.lab}` : r.due ? `${r.later ? 'Waiting to be sent' : `Drawn ${r.at}`} · reach the laboratory by ${r.due} · ${limWord(r.due)}` : r.later ? 'Waiting to be sent' : `Drawn ${r.at}`;
+const stageWord = (r) => r.sent ? `Sent ${r.sent.date} to ${r.sent.lab}${/Fertili/i.test(r.sent.lab || '') && pDay(r.sent.date) ? (() => { const d = pDay(r.sent.date); d.setDate(d.getDate() + 30); return ` · report due by ${fDay(d)} (FCO cl.30(2))`; })() : ''}` : r.due ? `${r.later ? 'Waiting to be sent' : `Drawn ${r.at}`} · reach the laboratory by ${r.due} · ${limWord(r.due)}` : r.later ? 'Waiting to be sent' : `Drawn ${r.at}`;
 
 // S-56 Sample form (parts 1 to 3) and S-57 Portions (part 4)
 PLACES.sform = () => {
@@ -3146,7 +3146,7 @@ const SEND_LIMIT = {
   Seeds: { days: 7, basis: 'custom', src: 'Service level set for the portal (SLA SMP-01); not in the Guideline (UXD-105)' },
   Fertilisers: { days: 7, basis: 'custom', src: 'Service level set for the portal (SLA SMP-01); not in the Guideline (UXD-105)' },
 };
-const basisWord = (input) => (SEND_LIMIT[input] && SEND_LIMIT[input].basis === 'guideline' ? 'QC Guideline 2026-27' : 'Department service level (not in the Guideline)');
+let basisWord = (input) => (SEND_LIMIT[input] && SEND_LIMIT[input].basis === 'guideline' ? 'QC Guideline 2026-27' : 'Department service level (not in the Guideline)');
 const PROTO_TODAY = new Date(2026, 10, 20);
 // UXD-260: the reply-by date beside every "reply within {n} days": the notice's own due date once issued, else today + n
 const replyByDate = (n) => { const d = new Date(PROTO_TODAY); d.setDate(d.getDate() + (parseInt((n && n.period) || 8, 10) || 0)); return d; };
@@ -3213,16 +3213,16 @@ render = function () {
 J8RES.fpass = { result: 'Passed', input: 'Fertilisers', no: 'S/2026/0102', prod: 'DAP 18:46:0', lot: 'B2407', firm: 'Krishi Sahayak Agro, Baramati', lab: 'Fertiliser Testing Laboratory, Pune', date: '18 Nov 2026',
   rows: [['Total nitrogen', '18 % min', '18.3 %'], ['Water-soluble P2O5', '41 % min', '41.9 %']], remark: 'Conforms.' };
 J8OTHER.fpass = [];
-const REP_LIMIT = { workingDays: 3, src: 'Department service level (not in the Guideline): SLA SMP-03, DQ-239' };
+const REP_LIMIT = { days: 15, src: 'Fertiliser (Control) Order 1985, cl.30(3) (UXD-307; was 3 working days, SMP-03)' };
 const addWorking = (d, n) => { const x = new Date(d); while (n > 0) { x.setDate(x.getDate() + 1); if (x.getDay() !== 0 && x.getDay() !== 6) n -= 1; } return x; };
-const repDue = (r) => { const d = pDay(r.date); return d ? fDay(addWorking(d, REP_LIMIT.workingDays)) : ''; };
+const repDue = (r) => { const d = pDay(r.date); if (!d) return ''; d.setDate(d.getDate() + REP_LIMIT.days); return fDay(d); };
 const repState = () => ((S.k8rep || (S.k8rep = {}))[S.k8] || (S.k8rep[S.k8] = { how: '', done: false }));
 const REP_WAYS = ['Firm portal only', 'Also by hand', 'Also by post', 'Also by email'];
 function repCard(r) {
   const st = repState(); const due = repDue(r); const rel = r.date.replace(/ \d{4}$/, '');
   if (st.done) return `<div class="card"><b>Report given to the manufacturer or seller</b>Firm portal ${esc(rel)}${st.how !== 'Firm portal only' ? ` · ${esc(st.how.replace(/^Also /, '').toLowerCase())} 20 Nov` : ''}.${r.result === 'Passed' ? ' Nothing more to do.' : ''}</div>`;
   return `<div class="card"><b>Give the report to the manufacturer or seller</b>Already in the seller’s firm portal (sent automatically on ${esc(rel)}).
-      <br>By ${esc(due)} · ${esc(limWord(due))}.<br><span class="hint">Basis: QC Guideline 2026-27 (the duty); the ${REP_LIMIT.workingDays} working days are a Department service level (not in the Guideline).</span>
+      <br>By ${esc(due)} · ${esc(limWord(due))}.<br><span class="hint">Basis: Fertiliser (Control) Order 1985, cl.30(3): within ${REP_LIMIT.days} days of the report; the duty also in the QC Guideline 2026-27 p.14 item 16.</span>
       <label class="f">How was it given? *</label><div class="chips">${REP_WAYS.map((w) => `<button data-act="j8repHow" data-w="${esc(w)}" aria-pressed="${st.how === w}">${esc(w)}</button>`).join('')}</div>
       <button class="btn main" data-act="j8rep">Record the report given</button></div>`;
 }
@@ -9425,6 +9425,37 @@ Object.assign(ACT, {
 });
 const w306Act = ACT.report;
 ACT.report = (b, e) => { S.w306Sort = null; S.w306Col = null; S.w306Fold = false; return w306Act(b, e); };
+
+/* ---------------- UXD-307 (the owner, 2026-12-09): fertiliser sampling follows the Fertiliser (Control) Order 1985, now supplied.
+   (1) Reach the laboratory within 7 days of drawing: the basis is FCO cl.30(1), no longer a Department service level.
+   (2) The laboratory's report within 30 days of receipt (cl.30(2)) shows on the sample once sent; the result to the dealer,
+   manufacturer or importer within 15 days of the report (cl.30(3)) replaces the Department's 3 working days (UXD-108).
+   (3) The product part asks the kind: chemical (Schedule II, Form K), organic (Schedule IV, Form KI) or biofertiliser
+   (Schedule III, Form KI). For a biofertiliser, Portions follows Schedule III para 3: three packets of one batch, each sealed
+   in a cloth bag with Form P inside; one to the laboratory, one to the dealer, the third to your next higher authority for
+   safe custody. (4) Schedule II, Schedule IV Part C and the printed Forms J, K, KI, L, LI and P are not in the supplied copy:
+   the wording stays draft (DQ-97) and the full copy is asked for (DQ-313). ---------------- */
+SEND_LIMIT.Fertilisers = { days: 7, basis: 'fco', src: 'Fertiliser (Control) Order 1985, cl.30(1)' };
+const w307Basis = basisWord;
+basisWord = (input) => (SEND_LIMIT[input] && SEND_LIMIT[input].basis === 'fco' ? SEND_LIMIT[input].src : w307Basis(input));
+const W307_KIND = { id: 'fco_kind', label_en: 'Kind of fertiliser', type: 'select', required: true, options: [{ id: 'chemical', label: 'Chemical' }, { id: 'organic', label: 'Organic' }, { id: 'bio', label: 'Biofertiliser' }] };
+const w307Fields = smpFields;
+smpFields = function (inp, part) { const f = w307Fields(inp, part); return inp === 'Fertilisers' && part === 1 ? [W307_KIND, ...f] : f; };
+const w307Kind = () => (S.smp && S.smp.input === 'Fertilisers' ? S.smp.v.fco_kind || '' : '');
+const w307Sform = PLACES.sform;
+PLACES.sform = () => {
+  let h = w307Sform(); const m = S.smp; if (!m || m.input !== 'Fertilisers' || m.part !== 4) return h;
+  const k = w307Kind();
+  const sched = k === 'bio' ? 'Schedule III, para 3' : k === 'organic' ? 'Schedule IV (its sampling part is not in the supplied copy, DQ-313)' : 'Schedule II (not in the supplied copy, DQ-313)';
+  const note = `<p class="hint" style="margin:4px 0 8px">How to draw it: FCO 1985 ${esc(sched)}. ${k === 'bio' ? 'Take three packets from the same batch; seal each in a cloth bag with your seal, Form P inside, and mark the sample number on the bag.' : ''} Form J in duplicate, one copy to the dealer (cl.28(1)(b)); Form ${k && k !== 'chemical' ? 'KI' : 'K'} goes with the sample to the laboratory (cl.30(1)).</p>`;
+  h = h.replace('<h3 style="margin:14px 0 4px">The three portions</h3>', `<h3 style="margin:14px 0 4px">The three ${k === 'bio' ? 'packets' : 'portions'}</h3>${note}`);
+  if (k === 'bio') h = h.replace('<b>1 With you (inspector)</b>', '<b>1 To your next higher authority (safe custody)</b>');
+  return h;
+};
+const w307Inside = SCREENS.inside;
+SCREENS.inside = function (...a) { const h = w307Inside.apply(this, a); const k = (J() && S.smpOpen != null && J().prods[S.smpOpen] && J().prods[S.smpOpen].rec && J().prods[S.smpOpen].rec.fcoKind) || w307Kind(); return k && k !== 'chemical' ? h.replace(/Forms J, K and P/g, 'Forms J, KI and P') : h; };
+const w307Fin = ACT.j5next;
+ACT.j5next = (b, e) => { const k = w307Kind(); const j = J(); const r = w307Fin(b, e); if (k && j) j.prods.forEach((p) => { if (p.rec && p.input === 'Fertilisers' && !p.rec.fcoKind) p.rec.fcoKind = k; }); return r; };
 
 render();
 

@@ -329,7 +329,7 @@ function fresh() {
     overdueShops: { 'A.O.(TAO) Baramati':[['Patil Traders','Katewadi','12 Mar 2026'],['Shiv Agro','Malegaon','02 Apr 2026'],['Kale Seeds','Pandare','18 Apr 2026']] },
     samplesByInsp: [['A.O.(TAO) Baramati',40,12],['A.O.(PS) Baramati',38,31],['A.O.(TAO) Haveli',22,19],['A.O.(PS) Haveli',25,22],['A.O.(TAO) Indapur',18,16],['A.O.(PS) Indapur',20,9],['A.O.(TAO) Junnar',15,14],['A.O.(PS) Junnar',14,13],['A.O.(TAO) Maval',9,9],['A.O.(PS) Maval',0,0]],
     samplesByShop: [['Shiv Agro','Baramati',6,'A.O.(TAO) Baramati 6'],['Patil Traders','Baramati',5,'A.O.(TAO) Baramati 4, A.O.(PS) Baramati 1'],['Shree Samarth Agro','Indapur',5,'A.O.(PS) Indapur 5'],['Kale Seeds','Baramati',3,'A.O.(TAO) Baramati 3'],['Ganesh Agro','Haveli',2,'A.O.(TAO) Haveli 2'],['Om Traders','Junnar',2,'A.O.(TAO) Junnar 1, A.O.(PS) Junnar 1']],
-    court: [['CC-301','Balaji Krishi','A.O.(TAO) Indapur','Seeds Act','30 Nov 2026','Due in 7 days'],['CC-298','Ganesh Agro','A.O.(TAO) Haveli','Seeds Act','05 Nov 2026','Late 18 days'],['CC-296','Kale Seeds','A.O.(TAO) Baramati','Insecticides Act','12 Nov 2026','Late 11 days'],['CC-290','Om Traders','A.O.(PS) Junnar','Seeds Act','20 Oct 2026','Filed 18 Oct 2026']],
+    court: [['CC-301','Balaji Krishi','A.O.(TAO) Indapur','Seeds Act','30 Nov 2026','Due in 7 days'],['CC-298','Ganesh Agro','A.O.(TAO) Haveli','Seeds Act','05 Nov 2026','Overdue by 18 days'],['CC-296','Kale Seeds','A.O.(TAO) Baramati','Insecticides Act','12 Nov 2026','Overdue by 11 days'],['CC-290','Om Traders','A.O.(PS) Junnar','Seeds Act','20 Oct 2026','Filed 18 Oct 2026']],
     seized: [['Z-0388','Balaji Krishi','Indapur','12 Jun 2026',5,'Court case pending','A.O.(TAO) Indapur'],['Z-0395','Shiv Agro','Baramati','28 Jul 2026',4,'Release order not issued','A.O.(TAO) Baramati'],['Z-0410','Ganesh Agro','Haveli','02 Oct 2026',1,'Court case filed','A.O.(TAO) Haveli'],['Z-0415','Kisan Seeds Centre','Junnar','19 Nov 2026',0,'Laboratory report awaited','A.O.(TAO) Junnar']],
     intel: [{ to:'A.O.(TAO) Indapur', firm:'Shree Samarth Agro', input:'Seeds', note:'Farmers report maize seed sold without bills on market day.', when:'15 Nov 2026', ref:'INT-0031' }],
     ann: [{ title:'Stock registers before Rabi inspections', to:'Fertiliser and seed sellers · all talukas · 1,140 sellers', sms:false, when:'05 Nov 2026' }],
@@ -530,7 +530,7 @@ const SCREENS = {
     const near = S.D.samplesByShop.filter((s) => s[2] >= 5).length;
     return { id:'D-12', title:'Sampling watch', refs:'F5 · RMD-12, RMD-22', html:`
       <h2>Sampling watch · plan year 2026-27</h2><p class="sub">Plain counts; no score (RMD-22). The portal's own limits stop a lot being sampled twice and a shop giving more than seven samples (RQ-106, RQ-107).</p>
-      ${near && !S.empty ? `<div class="msg note">${near} shops near the limit (5 of 7 samples). The 5 is a setting the Department can change.</div>` : ''}
+      ${near && !S.empty ? `<div class="msg note">${near} shops near the limit: 5 of 7 samples (portal limit).</div>` : ''}
       <h3>By inspector</h3>${list(['Inspector', 'Samples drawn', 'From how many shops', ''], S.D.samplesByInsp.map((r) => ({ cells:[esc(r[0]), r[1], r[2], `<button type="button" class="lnk" data-act="intel-new" data-who="${esc(r[0])}">Send intelligence</button>`] })))}
       <h3>By shop (highest first)</h3>${list(['Shop', 'Taluka', 'Samples', 'By whom', ''], S.D.samplesByShop.map((r) => ({ cells:[esc(r[0]) + (r[2] >= 5 ? '<span class="tag solid">Near the limit</span>' : ''), esc(r[1]), `${r[2]} of 7`, esc(r[3]), `<button type="button" class="lnk" data-act="samples" data-shop="${esc(r[0])}">Samples</button>`] })))}` };
   },
@@ -1086,7 +1086,7 @@ function jdue() {
   return { cons:D.cons.filter((k) => k.status === 'waiting').length, ref:D.refs.filter((f) => f.state === 'r1' || f.state === 'r2req').length, tgt:D.tgt.status === 'draft' ? 1 : 0, late:D.jlate.length };
 }
 const jdaysLeft = (k) => daysTo(k.due);
-const jdueTag = (k) => { const n = jdaysLeft(k); return n === null ? '' : n < 0 ? `<span class="tag solid">Late ${-n} days</span>` : n <= 2 ? `<span class="tag solid">Due in ${n} days</span>` : `<span class="tag">${n} days left</span>`; };
+const jdueTag = (k) => { const n = jdaysLeft(k); return n === null ? '' : n < 0 ? `<span class="tag solid">Overdue by ${-n} days</span>` : n <= 2 ? `<span class="tag solid">Due in ${n} days</span>` : `<span class="tag">Due in ${n} days</span>`; };
 function jdivTable() {
   const m = S.D.jmfgs;
   return `<h3>The division, district by district</h3>${list(['District', 'Inspections overdue', 'Manufacturer inspections left', 'Manufacturers with no sample', 'Court cases late', 'Seized stock over 3 months'], DIVISION.map((d, i) => ({ go:d === 'Pune' ? 'insp' : '', cells:[esc(d) + (d === 'Pune' ? '' : ' <span class="ghost">(sample)</span>'), S.empty ? 0 : [45, 22, 18, 30, 15][i], S.empty ? 0 : m[d][0] - m[d][1], S.empty ? 0 : m[d][2], S.empty ? 0 : [2, 1, 0, 3, 1][i], S.empty ? 0 : [2, 0, 1, 1, 0][i]] })))}`;
@@ -1201,7 +1201,7 @@ SCREENS.jmfg = () => {
   const m = S.D.jmfgs;
   return { id:'J-07', title:'Manufacturers', refs:'H5, H6 · J-J5, J-J8 · RMD-55', html:`
     <h2>Manufacturers of the division</h2><p class="sub">Every insecticide manufacturing unit inspected twice a year (the district's D.Q.C.I. holds it, RMD-37) and every manufacturer sampled. Plain counts; no sampling plan per manufacturer (RMD-55).</p>
-    <button type="button" class="btn alt" data-act="j-download" data-f="pdf">Download the monthly report (PDF)</button><button type="button" class="btn alt" data-act="j-download" data-f="xlsx">Excel</button>
+    <button type="button" class="btn alt" data-act="j-download" data-f="pdf">Download PDF</button><button type="button" class="btn alt" data-act="j-download" data-f="xlsx">Download Excel</button>
     <h3>Inspections before Rabi 2026</h3>${list(['District', 'Units', 'Inspected', 'Left', 'No sample yet'], DIVISION.map((d) => ({ cells:[esc(d), m[d][0], S.empty ? m[d][0] : m[d][1], S.empty ? 0 : `<b>${m[d][0] - m[d][1]}</b>`, S.empty ? 0 : m[d][2]] })))}
     <h3>Manufacturers with no sample yet this year</h3>${list(['Unit', 'District', 'Held by', ''], (S.empty ? [] : S.D.jnosample).map((u) => ({ cells:[esc(u[0]), esc(u[1]), esc(u[2]) + (S.D.jreminded[u[2]] ? ' <span class="tag">Reminded</span>' : ''), `<button type="button" class="lnk" data-act="j-remind" data-who="${esc(u[2])}">Remind</button> · <button type="button" class="lnk" data-act="q-intel" data-input="Insecticides" data-firm="${esc(u[0])}" data-note="${esc(`${u[0]}: no sample drawn this year; please sample at the unit.`)}" data-who="">Send intelligence</button>`] })), { empty:'Every manufacturer has a sample this year.' })}
     <p class="hint">Groups A to D of manufacturers (sample shares) wait until their criteria are read (RMQ-18).</p>` };
@@ -1305,7 +1305,7 @@ const DQC_NOT = new Set(['insp', 'taluka', 'who', 'samp', 'court', 'seized', 'in
 const MENU_DQC = [
   [null, [['home', 'Home']]],
   ['Decide', [['srefs', 'State-level licences', 'refs'], ['sorders', 'Orders and suspensions', 'lift'], ['stgt', 'District targets', 'tgt'], ['scfgs', 'Configuration changes', 'cfg'], ['slate', 'Late acts and legal limits', 'late']]],
-  ['People', [['sppl', 'Officers and posts', 'ofc'], ['people', 'Inspectors in your area']]],
+  ['Officers', [['sppl', 'Officers and posts', 'ofc'], ['people', 'Inspectors in your area']]],
   ['State', [['dash', 'Dashboard'], ['srep', 'Reports (downloads)']]],
   ['Communicate', [['ann', 'Announcements']]],
   ['My own work', [['inspect', 'Inspect (inspector module)']]],
@@ -1375,7 +1375,7 @@ SCREENS.shome = () => {
   const w = sdue(), none = !(w.legal + w.refs + w.cfg + w.ofc + w.late + w.tgt);
   return { id:'S-01', title:'Home', refs:'K1, K7 · J-S5 · RMD-79', html:`
     <h2>Waiting on you</h2><p class="sub">Director QC, Maharashtra (sample post) · ${TODAY}</p>
-    ${w.legal ? `<button type="button" class="btn main full" data-go="slate" style="text-align:left">${w.legal} legal limit passed: a period set by law or the Guideline has run out (RMD-78)</button>` : ''}
+    ${w.legal ? `<div class="msg err">${w.legal} legal limit passed: a period set by law or the Guideline has run out (RMD-78). <button type="button" class="lnk" data-go="slate">Open the legal limits</button></div>` : ''}
     ${none ? '<div class="msg ok">Nothing waits on you.</div>' : `<div class="wait">
       <button type="button" data-go="srefs" ${w.refs ? '' : 'disabled'}><b>${w.refs}</b><span>State-level licence referrals to decide</span></button>
       <button type="button" data-go="scfgs" ${w.cfg ? '' : 'disabled'}><b>${w.cfg}</b><span>Configuration changes to approve or return</span></button>
@@ -1490,9 +1490,9 @@ SCREENS.sofc = (id) => {
     ${S.err ? `<div class="msg err">${esc(S.err)}</div>` : ''}
     ${gone ? '<div class="msg ok">Deactivated; sessions and remembered devices were signed out.</div>' : `
     <h3>Transfer</h3>${sel('tpost', 'Choose the new post', posts)}<input class="t" type="date" style="margin-top:6px" value="${esc(S.Q.tdate)}" data-bind="q.tdate" aria-label="From">
-    <button type="button" class="btn main" data-act="s-transfer" data-id="${o.id}" ${S.Q.tpost && S.Q.tdate ? '' : 'disabled'}>Record transfer</button><p class="hint">In effect at once: authority belongs to the post; the old seat code resolves to the successor.</p>
+    <button type="button" class="btn main" data-act="s-transfer" data-id="${o.id}" ${S.Q.tpost && S.Q.tdate ? '' : 'disabled'}>Record the new holder</button><p class="hint">In effect at once: authority belongs to the post; the old seat code resolves to the successor.</p>
     <h3>Additional charge</h3>${sel('cpost', 'Choose the post to hold in addition', posts)}
-    <button type="button" class="btn alt" data-act="s-charge" data-id="${o.id}" ${S.Q.cpost ? '' : 'disabled'}>Record additional charge</button><p class="hint">Full powers of the post held in addition, chosen as the acting post after signing in (access plan).</p>
+    <button type="button" class="btn alt" data-act="s-charge" data-id="${o.id}" ${S.Q.cpost ? '' : 'disabled'}>Record the additional charge</button><p class="hint">Full powers of the post held in addition, chosen as the acting post after signing in (access plan).</p>
     <h3>Units</h3>${sel('units', 'Choose the units', [`${o.units}`, `${o.units} and the next taluka (sample)`])}
     <button type="button" class="btn alt" data-act="s-units" data-id="${o.id}" ${S.Q.units && S.Q.units !== o.units ? '' : 'disabled'}>Change units</button>
     <h3>Deactivate</h3><input class="t" value="${esc(S.Q.why)}" data-bind="q.why" placeholder="Reason (e.g. retired on 30 Nov 2026)">
@@ -1514,7 +1514,7 @@ SCREENS.slate = () => {
 };
 SCREENS.srep = () => ({ id:'S-13', title:'Reports (downloads)', refs:'K9 · J-S8 · RMD-23, RMD-72', html:`
   <h2>Reports the Guideline asks for</h2><p class="sub">Taken from the records, never retyped (RMD-23). Choose the period and download.</p>
-  ${list(['Report', 'Guideline', ''], [['Sample collection against targets', 'p.2'], ['Manufacturer inspections, monthly', 'p.30'], ['Storage and sale centre inspections, by the 5th of each month', 'p.38']].map((r, i) => ({ cells:[esc(r[0]), esc(r[1]), `<button type="button" class="lnk" data-act="s-dl" data-i="${i}" data-f="pdf">PDF</button> · <button type="button" class="lnk" data-act="s-dl" data-i="${i}" data-f="xlsx">Excel</button>`] })))}
+  ${list(['Report', 'Guideline', ''], [['Sample collection against targets', 'p.2'], ['Manufacturer inspections, monthly', 'p.30'], ['Storage and sale centre inspections, by the 5th of each month', 'p.38']].map((r, i) => ({ cells:[esc(r[0]), esc(r[1]), `<button type="button" class="lnk" data-act="s-dl" data-i="${i}" data-f="pdf">Download PDF</button> · <button type="button" class="lnk" data-act="s-dl" data-i="${i}" data-f="xlsx">Download Excel</button>`] })))}
   <p class="hint">The monthly grade-wise fertiliser sales report (p.21) waits for the fertiliser availability module (as RMD-39).</p>` });
 SCREENS.dash = () => (S.role === 'DQC' ? { id:'S-14', title:'Dashboard', refs:'K7 · UXD-150 · RMD-07', html:`
   <h2>State dashboard · Maharashtra</h2>
@@ -1789,7 +1789,7 @@ TOP.add('capps');
 const MENU_COM = [
   [null, [['home', 'Home']]],
   ['Decide', [['capps', 'Licensing appeals', 'app']]],
-  ['State', [['dash', 'State dashboard']]],
+  ['State', [['dash', 'Dashboard']]],
 ];
 const CA_REF = {
   CA1:{ inspection:'02 Oct 2026 by A.O.(TAO) Latur (sample): point 3, a variety sold without its release (sample)', notice:'Notice issued 02 Oct 2026; reply within 8 days (by 10 Oct 2026)', reply:'Reply 09 Oct 2026: "The release order is with the head office."', verify:'Not complied: no release produced by 16 Oct 2026; the licence covers depots in 4 districts' },
@@ -1875,7 +1875,7 @@ function caOk() {
   if (caSame()) return false;
   return !!(q.mkind && (q.mkind !== 'date' || q.mend) && (q.mkind !== 'cond' || (q.mcond || '').trim()) && (q.mscope !== 'variety' || (q.mvar || '').trim()));
 }
-SCREENS.dash = () => (S.role !== 'COM' ? dashC() : { id:'C-04', title:'State dashboard', refs:'M2 · RMD-92 · RMD-07', html:`
+SCREENS.dash = () => (S.role !== 'COM' ? dashC() : { id:'C-04', title:'Dashboard', refs:'M2 · RMD-92 · RMD-07', html:`
   <h2>State dashboard · Maharashtra</h2>
   <div class="chips"><button type="button" aria-pressed="true">Plan year 2026-27</button><button type="button" aria-pressed="false">Rabi 2026</button><button type="button" aria-pressed="false">November 2026</button></div>
   <div class="sim">Sample figures: the Director QC's dashboard, the same figures (RMD-92). Each figure's written definition and source are settled before it is built.</div>
