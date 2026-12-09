@@ -9216,6 +9216,29 @@ Object.assign(ACT, {
 });
 (() => { const c = document.createElement('style'); c.textContent = '.r301u{display:flex;justify-content:space-between;align-items:center;border:1px solid #333;border-radius:8px;padding:7px 10px;margin:0 0 10px}.r301kv{display:grid;grid-template-columns:80px minmax(0,1fr);row-gap:6px;column-gap:10px;padding:10px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd}.r301kv .k{color:#555;font-size:13px}.r301h{margin:14px 0 2px;font-size:14px}.r301p,.r301l{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ddd;padding:9px 0;font:inherit;color:inherit;cursor:pointer}.r301p .tag{white-space:nowrap;margin-left:0}'; document.head.appendChild(c); })();
 
+/* ---------------- UXD-302 (the owner, 2026-12-09): two State admin settings for the notice reply, each a portal limit (not in
+   the Acts, Rules or Guideline). (1) Reply days, default 8: the period a notice starts with where the action table names none;
+   the inspector may still change it with a reason. (2) Accept a reply after the reply-by date, default Off (UXD-30): Off, the
+   seller portal stops taking a reply after the date and the notice is Not complied the next day; On, a late reply is taken and
+   the Reply overview shows it "n days late". The reply-by date on the notice is the same either way. ---------------- */
+const REPLY_SET = { days: 8, late: false };
+const r302Def = rvDefault;
+rvDefault = function (j) { const ps = j ? j6cs(j) : []; const ds = ps.map((p) => (tableFor(p.inp)[p.n] || {}).reply).filter(Boolean); return ds.length ? Math.min(...ds) : REPLY_SET.days; };
+const r302Rov = PLACES.rov;
+PLACES.rov = () => {
+  const n = j6n(S.ncur);
+  if (n && n.reply && n.reply.at && n.state !== 'noreply') {
+    const rd = dParse(n.reply.at), dd = dParse(n.due);
+    if (!REPLY_SET.late && rd && dd && rd > dd) n.reply.at = String(n.reply.at).replace(/^\d{1,2} [A-Z][a-z]{2}/, String(n.due).match(/^\d{1,2} [A-Z][a-z]{2}/)[0]);   // the sample: Off takes no late reply
+  }
+  let h = r302Rov();
+  if (REPLY_SET.late && /\d+ days? late/.test(h)) h = h.replace(/(<span class="hint" style="display:block">due [^<]*)<\/span>/, '$1 · taken after the date (State admin setting)</span>');
+  return h;
+};
+SCEN.push(['Setting · Accept a reply after the reply-by date: On', () => { reset(); REPLY_SET.late = true; hint('The State admin has switched on late replies (UXD-302): the oldest reply opens on its overview and reads "2 days late". Run any other scenario to go back to Off.'); goLogin(); S.place = 'mywork'; go('inside'); ACT.report({ dataset: { k: 'n_verify' } }); }]);
+const r302Reset = reset;
+reset = function (...a) { REPLY_SET.late = false; return r302Reset.apply(this, a); };
+
 render();
 
 // The owner of the shared page sees the prototype controls; everyone else only the phone screen.
