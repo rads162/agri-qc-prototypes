@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+<title>Laboratory module prototype</title>
+<style>
+/* Low-fidelity clickable prototype of the laboratory module (docs/ux/lab-portal, LXD-01 to LXD-12; screens LS-01 to
+   LS-13 of 02_design.md). The design rules are the seller prototype's, so the four prototypes look alike. Every
+   server answer is SIMULATED; every laboratory, person, firm and number is made up. */
+:root { --ink:#111; --soft:#555; --line:#999; --fill:#e6e6e6; --fill2:#f3f3f3; --bg:#fafafa; --paper:#fff; --inv:#fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink:#eee; --soft:#b5b5b5; --line:#777; --fill:#333; --fill2:#262626; --bg:#151515; --paper:#1d1d1d; --inv:#111; color-scheme:dark; } }
+:root[data-theme="dark"] { --ink:#eee; --soft:#b5b5b5; --line:#777; --fill:#333; --fill2:#262626; --bg:#151515; --paper:#1d1d1d; --inv:#111; color-scheme:dark; }
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select, textarea { font:inherit; color:inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+.banner { background:var(--ink); color:var(--inv); padding:8px 16px; font-size:13px; }
+.banner b { letter-spacing:.04em; }
+.wrap { max-width:1180px; margin:0 auto; padding:16px; display:grid; grid-template-columns:minmax(0,380px) minmax(0,1fr); gap:24px; align-items:start; }
+@media (max-width:820px) { .wrap { grid-template-columns:minmax(0,1fr); } }
+.wrap > * { min-width:0; }
+.phone { width:100%; max-width:380px; height:740px; border:2px solid var(--ink); border-radius:20px; background:var(--paper); overflow:hidden; display:flex; flex-direction:column; position:relative; }
+@media (max-width:420px) { .phone { height:auto; min-height:80vh; border-radius:12px; } }
+.gov { min-height:40px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; padding:4px 10px; font-size:11px; color:var(--soft); flex:none; }
+.emb { width:26px; height:26px; border:1px dashed var(--line); display:grid; place-items:center; font-size:9px; flex:none; }
+.top { min-height:48px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:6px; padding:0 8px; background:var(--fill2); font-size:12px; flex:none; }
+.top .grow { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.scr { flex:1; overflow:auto; padding:14px 16px 16px; position:relative; min-width:0; }
+h2 { font-size:17px; margin:4px 0 10px; text-wrap:balance; }
+h3 { font-size:14px; margin:16px 0 6px; }
+label.f { display:block; font-weight:600; font-size:12px; margin:12px 0 4px; }
+.hint { font-size:12px; color:var(--soft); margin:3px 0; }
+input.t, textarea.t, select.t { width:100%; min-height:44px; border:1px solid var(--ink); border-radius:4px; padding:8px 10px; background:var(--paper); }
+.btn { width:100%; min-height:48px; border-radius:6px; font-weight:600; margin-top:12px; cursor:pointer; }
+.btn.main { background:var(--ink); color:var(--inv); border:2px solid var(--ink); }
+.btn.alt { background:var(--paper); border:1px solid var(--ink); }
+.lnk { background:none; border:0; padding:6px 0; text-decoration:underline; cursor:pointer; font-size:13px; text-align:left; min-height:32px; }
+.msg { border:2px solid var(--ink); border-radius:4px; padding:8px 10px; margin:0 0 10px; font-size:13px; }
+.msg.err::before { content:"⚠ "; } .msg.ok::before { content:"✓ "; } .msg.note { border-style:dashed; }
+.sim { border:2px dashed var(--ink); padding:6px 8px; margin:8px 0; font-size:12px; background:var(--fill2); }
+.sim::before { content:"SIMULATED · "; font-weight:700; }
+.mock { border:2px dashed var(--ink); padding:6px 8px; margin:8px 0; font-size:12px; background:var(--fill2); }
+.mock::before { content:"MOCK · "; font-weight:700; }
+.card { border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin-top:10px; background:var(--paper); }
+button.card { display:block; width:100%; text-align:left; cursor:pointer; }
+.card b { display:block; }
+.tag { display:inline-block; border:1px solid var(--ink); border-radius:3px; padding:0 5px; font-size:10px; font-weight:700; margin:2px 4px 2px 0; vertical-align:middle; }
+.chip { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--ink); border-radius:12px; padding:1px 8px; font-size:11px; font-weight:700; }
+.chip.late, .chip.fail { border-width:2px; }
+.chip.late::before, .chip.fail::before { content:"⚠"; }
+.chip.ok::before { content:"✓"; } .chip.wait::before { content:"◷"; } .chip.closed::before { content:"■"; } .chip.due::before { content:"●"; }
+.date { border:2px solid var(--ink); border-radius:6px; padding:8px 10px; margin:8px 0; font-weight:600; }
+.date.late { border-style:double; border-width:4px; }
+.five { border:1px solid var(--ink); border-radius:6px; padding:4px 12px 10px; margin-top:8px; }
+.five dt { font-size:11px; color:var(--soft); text-transform:uppercase; letter-spacing:.05em; margin-top:8px; }
+.five dd { margin:2px 0 0; }
+.tl { list-style:none; padding:0; margin:4px 0 0; border-left:2px solid var(--line); }
+.tl li { padding:4px 0 4px 12px; position:relative; font-size:13px; }
+.tl li::before { content:""; position:absolute; left:-6px; top:10px; width:10px; height:10px; border-radius:50%; background:var(--paper); border:2px solid var(--ink); }
+.tl li span { color:var(--soft); font-size:12px; }
+.paper { border:1px solid var(--ink); padding:12px; margin-top:8px; font-family:Georgia, "Times New Roman", serif; font-size:13px; background:var(--paper); }
+.paper h4 { text-align:center; margin:0 0 8px; font-size:14px; }
+.paper table { border-collapse:collapse; width:100%; font-size:12px; } .paper td, .paper th { border:1px solid var(--line); padding:3px 5px; text-align:left; vertical-align:top; }
+.chips { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
+.chips button { border:1px solid var(--ink); border-radius:14px; padding:4px 10px; font-size:12px; background:var(--paper); min-height:36px; cursor:pointer; }
+.chips button[aria-pressed="true"] { background:var(--ink); color:var(--inv); }
+.figs { display:flex; gap:6px; flex-wrap:wrap; }
+.figb { flex:1 1 96px; min-height:52px; border:1px solid var(--ink); border-radius:6px; padding:4px 8px; background:var(--paper); text-align:left; cursor:pointer; display:flex; flex-direction:column; justify-content:center; }
+.figb b { font-size:17px; line-height:1.1; } .figb span { font-size:11px; color:var(--soft); }
+.bbar { display:grid; grid-template-columns:repeat(4,1fr); border-top:2px solid var(--ink); flex:none; background:var(--paper); }
+.bbar button { border:0; background:var(--paper); font-size:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; position:relative; cursor:pointer; min-height:56px; padding:4px 0; }
+.bbar button::before { content:""; width:18px; height:18px; border:1px solid var(--line); border-radius:4px; }
+.bbar button.on { font-weight:700; text-decoration:underline; } .bbar button.on::before { background:var(--ink); border-color:var(--ink); }
+.badge { position:absolute; top:4px; right:22%; border:1px solid var(--ink); background:var(--paper); border-radius:9px; font-size:9px; padding:0 4px; font-weight:700; font-style:normal; }
+.seg { display:inline-flex; border:1px solid var(--ink); border-radius:4px; overflow:hidden; flex:none; }
+.seg button { border:0; border-right:1px solid var(--ink); background:var(--paper); padding:4px 8px; font-size:12px; cursor:pointer; min-height:34px; }
+.seg button:last-child { border-right:0; }
+.seg button[aria-pressed="true"] { background:var(--ink); color:var(--inv); }
+.topbtn { background:none; border:1px solid var(--line); border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer; min-height:34px; flex:none; }
+.otp { letter-spacing:.4em; font-size:20px; text-align:center; }
+.abar { flex:none; border-top:2px solid var(--ink); background:var(--paper); padding:8px 12px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+.abar .meta { flex:1 1 140px; min-width:0; font-size:12px; font-weight:600; }
+.abar .btn { width:auto; flex:1 1 150px; margin:0; min-height:46px; }
+.abar .msg { flex:1 1 100%; margin:0; }
+.abar .lnk { min-height:36px; padding:4px 0; }
+.has-abar .toast { bottom:136px; }
+.toast { position:absolute; left:10px; right:10px; bottom:66px; background:var(--ink); color:var(--inv); padding:10px 12px; border-radius:6px; font-size:13px; z-index:9; }
+.row { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:baseline; }
+.kv { display:grid; grid-template-columns:minmax(0,40%) minmax(0,1fr); gap:4px 10px; font-size:13px; margin-top:6px; }
+.kv dt { color:var(--soft); } .kv dd { margin:0; }
+.ghost { color:var(--soft); }
+.getapp { display:flex; justify-content:space-between; align-items:center; gap:8px; border:1px dashed var(--line); border-radius:6px; padding:6px 10px; margin-top:12px; font-size:12px; }
+.seg.mview { display:flex; margin:0 0 10px; } .seg.mview button { flex:1; min-height:40px; font-size:13px; }
+.tl .card.tlp { margin-top:6px; padding:6px 10px; }
+.panel { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+.panel h2 { font-size:16px; } .panel h3 { border-top:1px solid var(--fill); padding-top:12px; }
+.panel p { margin:6px 0; }
+.panel .grid2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:6px 12px; }
+.panel button { border:1px solid var(--ink); background:var(--paper); border-radius:4px; padding:6px 10px; cursor:pointer; min-height:36px; text-align:left; }
+.panel button.sc { width:100%; }
+.panel button.sc[aria-pressed="true"] { background:var(--ink); color:var(--inv); }
+.panel button.sc[aria-pressed="true"] .where { color:var(--inv); }
+.panel label { display:flex; gap:8px; align-items:center; font-size:13px; min-height:30px; }
+.log { font:12px/1.4 ui-monospace, Consolas, monospace; background:var(--fill2); border:1px dashed var(--ink); padding:8px; max-height:220px; overflow:auto; white-space:pre-wrap; }
+.where { font-size:12px; color:var(--soft); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
+html, body { height:100%; }
+body { display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; }
+.banner { flex:none; }
+.wrap { flex:1 1 auto; min-height:0; width:100%; grid-template-rows:minmax(0,1fr); align-items:stretch; }
+.wrap > :first-child { display:flex; flex-direction:column; min-height:0; }
+.phone { flex:1 1 auto; height:auto; min-height:0; max-height:880px; }
+.wrap > :first-child > .where { flex:none; }
+.panel { min-height:0; overflow:auto; }
+@media (max-width:820px) {
+  body { display:block; height:auto; overflow:visible; }
+  .wrap { grid-template-rows:none; }
+  .wrap > :first-child { height:calc(100vh - 32px); height:calc(100dvh - 32px); }
+  .phone { max-height:none; }
+  .panel { overflow:visible; }
+}
+@media (max-width:500px) {
+  .wrap { padding:0; }
+  .wrap > :first-child { height:100vh; height:100dvh; }
+  .phone { max-width:none; border:0; border-radius:0; }
+  .panel { margin:0 8px 16px; }
+}
+html:not(.simple) body { display:block; height:auto; overflow:visible; }
+html:not(.simple) .wrap { grid-template-columns:minmax(0,1fr); grid-template-rows:none; }
+html:not(.simple) .wrap > :first-child { width:100%; max-width:380px; justify-self:center; height:calc(100vh - var(--above, 0px) - 32px); height:calc(100dvh - var(--above, 0px) - 32px); }
+html:not(.simple) .panel { overflow:visible; }
+@media (max-width:500px) {
+  html:not(.simple) .wrap > :first-child { max-width:none; height:calc(100vh - var(--above, 0px)); height:calc(100dvh - var(--above, 0px)); }
+}
+.lbar { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; max-width:1600px; margin:0 auto; padding:10px 16px 0; }
+.lbar .lbl { font-size:12px; color:var(--soft); }
+html.simple .lbar { display:none !important; }
+.desk { width:100%; border:0; border-radius:0; background:var(--paper); overflow:hidden; display:flex; flex-direction:column; position:relative; flex:1 1 auto; min-height:0; }
+.desk .dscroll { flex:1 1 auto; min-height:0; overflow:auto; display:flex; flex-direction:column; }
+.desk .dwide { min-width:880px; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+.desk .gov { font-size:12px; padding:6px 20px; }
+.dtop { min-height:56px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; padding:0 20px; background:var(--fill2); font-size:13px; flex:none; }
+.dtop .grow { flex:1; min-width:0; }
+.dtop .emb { width:32px; height:32px; }
+.dtop .brand { display:flex; flex-direction:column; line-height:1.25; min-width:0; }
+.dtop .brand span { font-size:11px; color:var(--soft); white-space:nowrap; }
+.dtop .brand b { font-size:15px; }
+.dtop .who { border-left:1px solid var(--line); padding-left:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:320px; }
+.dbody { flex:1 1 auto; min-height:0; display:flex; }
+.dnav { width:230px; flex:none; border-right:1px solid var(--line); padding:10px 0; overflow:auto; }
+.dnav button { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; text-align:left; border:0; background:none; padding:8px 18px; cursor:pointer; font-size:14px; min-height:44px; }
+.dnav button.sub { padding-left:34px; font-size:13px; min-height:36px; }
+.dnav button.on { font-weight:700; background:var(--fill); box-shadow:inset 4px 0 0 var(--ink); }
+.dnav .n { border:1px solid var(--ink); border-radius:9px; font-size:11px; padding:0 6px; font-weight:700; }
+.dmain { flex:1 1 auto; min-width:0; overflow:auto; padding:12px 28px 28px; position:relative; }
+.crumb { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--soft); margin-bottom:6px; min-height:34px; }
+.col { max-width:760px; }
+.narrow { max-width:440px; margin:24px auto 0; }
+.two { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,320px); gap:28px; align-items:start; }
+.two > aside { border-left:1px solid var(--fill); padding-left:20px; }
+.two > aside.stick { position:sticky; top:0; }
+.desk .dmain .btn { width:auto; min-width:200px; padding:0 20px; margin-right:8px; }
+.desk .two > aside .btn, .desk .narrow .btn { width:100%; margin-right:0; }
+.desk > .scr { padding:20px max(20px, calc(50% - 380px)); }
+.desk > .scr .lnk { overflow-wrap:anywhere; }
+.desk .toast { left:auto; right:24px; bottom:24px; max-width:440px; }
+table.tt { border-collapse:collapse; width:100%; font-size:13px; margin-top:6px; }
+table.tt th, table.tt td { border-bottom:1px solid var(--fill); padding:8px; text-align:left; vertical-align:top; }
+table.tt th { color:var(--soft); font-weight:600; font-size:12px; }
+table.tt tr[data-act] { cursor:pointer; } table.tt tr[data-act]:hover td { background:var(--fill2); }
+table.tt .lnk { padding:0; min-height:0; font-weight:600; font-size:13px; }
+html.desk-mode body .wrap { grid-template-columns:minmax(0,1fr); max-width:1600px; }
+html.desk-mode body .wrap > :first-child { max-width:none; }
+html:not(.simple) .wrap > .banner, html:not(.simple) .wrap > .lbar { margin:0; max-width:none; }
+html:not(.simple) .wrap > .banner { border-radius:6px; }
+html:not(.simple) .wrap > .lbar { padding:0; }
+.gov.hd1 { min-height:52px; padding:6px 12px; gap:10px; background:var(--paper); flex:none; }
+.gov.hd1 .lock { display:flex; flex-direction:column; flex:1; min-width:0; line-height:1.25; }
+.gov.hd1 .dept { font-size:10.5px; color:var(--soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.gov.hd1 .dept br { display:none; }
+.gov.hd1 .dept .ghost::before { content:" "; }
+.gov.hd1 .pname { font-size:15px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.gov.hd1 .langs { display:flex; flex:none; }
+.gov.hd1 .langs [aria-pressed="true"] { display:none; }
+.figb { cursor:pointer; }
+.dnav button span:first-child { text-align:left; }
+details summary { cursor:pointer; font-weight:600; min-height:36px; }
+.card label.f { margin-top:0; }
+.desk .dmain .card .t { max-width:360px; }
+button[disabled] { opacity:.5; cursor:not-allowed; }
+html.simple .banner, html.simple .panel, html.simple #where { display:none !important; }
+html.simple .wrap { grid-template-columns:minmax(0,380px); justify-content:center; }
+</style>
+<script>document.documentElement.classList.add("simple");</script>
+<div class="banner"><b>PROTOTYPE</b> · Laboratory module (the laboratory's side of a sample), lab UX workstream: decisions LXD-01 to LXD-12, screens LS-01 to LS-13 of `02_design.md`, as the desktop web portal and the phone. Low fidelity, every server answer SIMULATED, every laboratory, person, firm and number made up.</div>
+<div class="lbar"><span class="lbl">Layout</span><div class="seg" role="group" aria-label="Layout" id="layout"><button type="button" data-view="desk" aria-pressed="true">Desktop (web portal)</button><button type="button" data-view="phone" aria-pressed="false">Phone</button></div><span class="lbl">The same screens, rules and words in both; designed desktop first (LXD-03)</span></div>
+
+<div class="wrap">
+  <div>
+    <div class="phone" id="phone" aria-live="polite"></div>
+    <p class="where" id="where"></p>
+  </div>
+
+  <aside class="panel" aria-label="Prototype controls">
+    <h2>Prototype controls</h2>
+    <p class="ghost">These controls are not part of the portal. They pick who is signed in, change the State administrator's settings and show what the simulated server did.</p>
+
+    <h3>Sign in as</h3>
+    <div class="grid2" id="people"></div>
+    <p class="where">One made-up laboratory that handles seeds and insecticides, so one set of people shows every role (real laboratories handle one input each). The roles are those of the example the owner approved (LXD-12).</p>
+
+    <h3>State administrator's settings (LXD-07, LXD-09)</h3>
+    <label><input type="checkbox" id="cBlindS" checked> Blind coding for seeds: bench analysts see a laboratory code, not the firm</label>
+    <label><input type="checkbox" id="cBlindI" checked> Blind coding for insecticides</label>
+    <p class="where">Seed report time limit: a portal limit set by the State administrator; <b>21 days</b> in this prototype, an example value only. Insecticides: 30 days per the Act (s.24(1)), not a setting.</p>
+
+    <h3>Try a case</h3>
+    <label><input type="checkbox" id="cMismatch"> On the seed report waiting for release, make the conclusion entered differ from the report's (release is refused, LXD-06)</label>
+    <p><button id="restart">Start again (fresh data)</button></p>
+
+    <h3>Data used</h3>
+    <p class="where">Today in the prototype: <b>10 December 2026</b>. Patil Traders, Baramati, is the same made-up shop as in the inspector and seller prototypes. Test values, claims and conclusions are invented to show the screens; no limit or standard is given, because none is supplied in <code>Resources/</code>.</p>
+
+    <h3>Simulated server log</h3>
+    <div class="log" id="log" aria-live="polite"></div>
+  </aside>
+</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TODAY = '2026-12-10';
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = (d) => Math.round(Date.parse(d + 'T00:00:00Z') / 86400000);
+const fd = (d) => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${+dd} ${MON[+m - 1]} ${y}`; };
+const addDays = (d, n) => new Date((day(d) + n) * 86400000).toISOString().slice(0, 10);
+const log = (m) => { const l = $('log'); l.textContent = `${l.textContent ? l.textContent + '\n' : ''}› ${m}`; l.scrollTop = l.scrollHeight; };
+
+const LAB = 'Pune laboratory (made up)';
+const INPUT = { seed: 'Seeds', ins: 'Insecticides' };
+const LIMIT = { seed: 21, ins: 30 };
+const LIMIT_LABEL = { seed: 'portal limit, set by the State administrator', ins: 'per the Act, s.24(1)' };
+const ROLE = { inward: 'Lab Inward', analyst: 'Lab Analyst', incharge: 'Lab Incharge' };
+
+/* ---------------- Made-up data ---------------- */
+function freshPeople() {
+  return {
+    A: { name: 'S. Kale', roles: { seed: 'inward', ins: 'inward' }, notified: {} },
+    B: { name: 'R. More', roles: { seed: 'analyst' }, notified: {} },
+    C: { name: 'V. Pawar', roles: { ins: 'analyst' }, notified: { ins: 'Insecticide Analyst, notification No. AGR-NOT-2025-117 (made up) of 4 Mar 2025, for Pune, Satara, Sangli, Solapur, Kolhapur' } },
+    D: { name: 'M. Deshpande', roles: { seed: 'incharge', ins: 'incharge' }, notified: { seed: 'Seed Analyst, notification No. AGR-NOT-2024-052 (made up) of 18 Jun 2024, for Pune, Ahilyanagar, Solapur, Satara, Sangli, Kolhapur' } },
+  };
+}
+const SEED_FIELDS = [['germ', 'Germination (%)'], ['pure', 'Physical purity (%)'], ['moist', 'Moisture (%)']];
+const INS_FIELDS = [['ai', 'Active ingredient (% w/w)'], ['look', 'Physical appearance']];
+function S0(o) {
+  return Object.assign({ origin: 'act', hist: [], results: null, report: null, lot: '', analyst: '', seal: '', returned: '', refusedPortion: false, offSchedule: false, divided: false, partReturn: '' }, o);
+}
+function freshSamples() {
+  return [
+    S0({ id: 'S1', input: 'seed', state: 'sent', insNo: 'SMP-PUN-2026-0311', firm: 'Patil Traders', place: 'Baramati, Pune', product: 'Soybean, JS-335, truthful', brand: 'Sona Seeds (made up)', lot: 'SB-2611', claims: 'Germination 70 %, physical purity 98 %', tests: ['Germination', 'Physical purity', 'Moisture'], sampled: '2026-12-04', sent: '2026-12-06', how: 'By hand, inspector A. Jagtap (made up)', inspector: 'A. Jagtap', hist: [['2026-12-04', 'Sample drawn by the inspector at Patil Traders, Baramati'], ['2026-12-06', 'Sent to the laboratory by hand, with Form V']] }),
+    S0({ id: 'S2', input: 'seed', state: 'sent', insNo: 'SMP-PUN-2026-0314', firm: 'Om Sai Krushi Kendra', place: 'Indapur, Pune', product: 'Cotton, hybrid, truthful', brand: 'Kapas Gold (made up)', lot: 'CT-0921', claims: 'Germination 75 %, physical purity 98 %, genetic purity 90 %', tests: ['Germination', 'Physical purity'], sampled: '2026-12-05', sent: '2026-12-08', how: 'By registered post, receipt RP 4471 (made up)', inspector: 'A. Jagtap', refusedPortion: true, hist: [['2026-12-05', 'Sample drawn; the dealer refused his portion (Seeds Act s.15(3))'], ['2026-12-08', 'Sent by registered post, with Form V and the intimation of the refusal']] }),
+    S0({ id: 'S3', input: 'seed', state: 'sent', insNo: 'SMP-PUN-2026-0290', firm: 'Jay Kisan Agro', place: 'Daund, Pune', product: 'Wheat, HD-2967, certified', brand: 'Mahabeej', lot: 'WH-1180', claims: 'Germination 85 %, physical purity 98 %', tests: ['Germination', 'Moisture'], sampled: '2026-11-12', sent: '2026-12-02', how: 'By hand, inspector N. Gaikwad (made up)', inspector: 'N. Gaikwad', offSchedule: true, hist: [['2026-11-12', 'Sample drawn at Jay Kisan Agro, Daund'], ['2026-12-02', 'Sent to the laboratory by hand (the division’s schedule placed it in November)']] }),
+    S0({ id: 'S4', input: 'seed', state: 'lot', insNo: 'SMP-PUN-2026-0277', firm: 'Shree Ganesh Traders', place: 'Shirur, Pune', product: 'Soybean, KDS-726, truthful', brand: 'Krushi Plus (made up)', lot: 'SB-2580', claims: 'Germination 70 %, physical purity 98 %', tests: ['Germination', 'Physical purity', 'Moisture'], sampled: '2026-11-25', sent: '2026-11-27', accepted: '2026-11-28', reg: 'PUN/S/2026-27/0402', code: 'L-S-0402', seal: 'Intact', lotNo: 'LOT-S-2026-12-0003', analyst: 'B', intDue: '2026-12-15', how: 'By hand', inspector: 'A. Jagtap', report: { germ: '58', pure: '98.6', moist: '9.2', concl: 'Not standard', unclear: 'germ', read: { germ: '53' } }, hist: [['2026-11-25', 'Sample drawn at Shree Ganesh Traders, Shirur'], ['2026-11-28', 'Received and accepted; seals intact'], ['2026-12-01', 'In lot LOT-S-2026-12-0003, allotted to R. More']] }),
+    S0({ id: 'S5', input: 'seed', state: 'checked', insNo: 'SMP-PUN-2026-0265', firm: 'Kisan Seva Kendra', place: 'Junnar, Pune', product: 'Gram, Digvijay, certified', brand: 'Mahabeej', lot: 'GR-0712', claims: 'Germination 85 %, physical purity 98 %', tests: ['Germination', 'Physical purity'], sampled: '2026-11-20', sent: '2026-11-22', accepted: '2026-11-24', reg: 'PUN/S/2026-27/0388', code: 'L-S-0388', seal: 'Intact', lotNo: 'LOT-S-2026-11-0011', analyst: 'B', intDue: '2026-12-08', how: 'By hand', inspector: 'N. Gaikwad', report: { germ: '88', pure: '99.1', moist: '', concl: 'Standard' }, results: { values: { germ: '88', pure: '99.1' }, concl: 'Standard', corrected: {}, file: 'Report_PUN-S-0388.pdf', typed: false }, hist: [['2026-11-24', 'Received and accepted; seals intact'], ['2026-11-26', 'Allotted to R. More'], ['2026-12-07', 'Report uploaded, values checked and submitted for verification by R. More']] }),
+    S0({ id: 'S6', input: 'seed', state: 'verified', insNo: 'SMP-PUN-2026-0251', firm: 'Patil Traders', place: 'Baramati, Pune', product: 'Tur, BDN-711, truthful', brand: 'Sona Seeds (made up)', lot: 'TR-0390', claims: 'Germination 75 %, physical purity 98 %', tests: ['Germination', 'Physical purity'], sampled: '2026-11-14', sent: '2026-11-16', accepted: '2026-11-18', reg: 'PUN/S/2026-27/0361', code: 'L-S-0361', seal: 'Intact', lotNo: 'LOT-S-2026-11-0008', analyst: 'B', intDue: '2026-12-05', how: 'By hand', inspector: 'A. Jagtap', report: { germ: '61', pure: '97.9', moist: '', concl: 'Not standard' }, results: { values: { germ: '61', pure: '97.9' }, concl: 'Not standard', corrected: { germ: '67' }, file: 'Report_PUN-S-0361.pdf', typed: false }, hist: [['2026-11-18', 'Received and accepted; seals intact'], ['2026-11-19', 'Allotted to R. More'], ['2026-12-03', 'Report uploaded and checked by R. More (one value corrected)'], ['2026-12-04', 'Verified by M. Deshpande, Lab Incharge']] }),
+    S0({ id: 'S7', input: 'seed', state: 'accepted', insNo: 'SMP-PUN-2026-0305', firm: 'Laxmi Agro Centre', place: 'Bhor, Pune', product: 'Paddy, Indrayani, truthful', brand: 'Dhan Shree (made up)', lot: 'PD-0448', claims: 'Germination 80 %, physical purity 98 %', tests: ['Germination', 'Moisture'], sampled: '2026-12-02', sent: '2026-12-03', accepted: '2026-12-04', reg: 'PUN/S/2026-27/0419', code: 'L-S-0419', seal: 'Intact', how: 'By hand', inspector: 'N. Gaikwad', hist: [['2026-12-04', 'Received and accepted; seals intact']] }),
+    S0({ id: 'S8', input: 'seed', state: 'accepted', origin: 'service', insNo: '', firm: 'G. Thorat (farmer)', place: 'Purandar, Pune', product: 'Onion, N-53', brand: '', lot: 'own seed', claims: '—', tests: ['Germination'], sampled: '2026-12-07', sent: '', accepted: '2026-12-07', reg: 'PUN/S/2026-27/W/0057', code: 'L-S-W057', seal: 'Not sealed (brought by the farmer)', how: 'At the counter', gras: 'GRAS 88231 (made up) of 6 Dec 2026', hist: [['2026-12-07', 'Registered at the counter as a Service sample; GRAS challan noted']] }),
+    S0({ id: 'I1', input: 'ins', state: 'sent', insNo: 'SMP-PUN-2026-0318', firm: 'Patil Traders', place: 'Baramati, Pune', product: 'Chlorpyrifos 20 % EC', brand: 'Kill-Pest (made up)', lot: 'B-26-1183', claims: 'Chlorpyrifos 20 % w/w', tests: ['Active ingredient', 'Physical appearance'], sampled: '2026-12-04', sent: '2026-12-05', how: 'By hand, inspector A. Jagtap (made up)', inspector: 'A. Jagtap', hist: [['2026-12-04', 'Sample drawn; Form V(C) intimation to the dealer'], ['2026-12-05', 'Sent by hand with Form V(D) in the packet; Form V(E) and the seal impressions sent separately']] }),
+    S0({ id: 'I2', input: 'ins', state: 'lot', insNo: 'SMP-PUN-2026-0296', firm: 'Om Sai Krushi Kendra', place: 'Indapur, Pune', product: 'Imidacloprid 17.8 % SL', brand: 'Aphid-Out (made up)', lot: 'IM-26-077', claims: 'Imidacloprid 17.8 % w/w', tests: ['Active ingredient', 'Physical appearance'], sampled: '2026-11-26', sent: '2026-11-27', accepted: '2026-11-28', reg: 'PUN/I/2026-27/0214', code: 'L-I-0214', seal: 'Intact', lotNo: 'LOT-I-2026-12-0002', analyst: 'C', intDue: '2026-12-20', how: 'By hand', inspector: 'A. Jagtap', report: { ai: '17.6', look: 'Clear liquid, no sediment', concl: 'Standard' }, hist: [['2026-11-28', 'Received and accepted; seals compared with the specimen impression, intact'], ['2026-12-01', 'Allotted to V. Pawar']] }),
+    S0({ id: 'I3', input: 'ins', state: 'verified', insNo: 'SMP-PUN-2026-0270', firm: 'Shree Ganesh Traders', place: 'Shirur, Pune', product: 'Mancozeb 75 % WP', brand: 'Fungo-Stop (made up)', lot: 'MZ-26-310', claims: 'Mancozeb 75 % w/w', tests: ['Active ingredient', 'Physical appearance'], sampled: '2026-11-17', sent: '2026-11-18', accepted: '2026-11-19', reg: 'PUN/I/2026-27/0198', code: 'L-I-0198', seal: 'Intact', lotNo: 'LOT-I-2026-11-0006', analyst: 'C', intDue: '2026-12-12', how: 'By hand', inspector: 'N. Gaikwad', report: { ai: '69.8', look: 'Free-flowing powder', concl: 'Not standard' }, results: { values: { ai: '69.8', look: 'Free-flowing powder' }, concl: 'Not standard', corrected: {}, file: '', typed: true }, hist: [['2026-11-19', 'Received and accepted; seals intact'], ['2026-11-20', 'Allotted to V. Pawar'], ['2026-12-06', 'Values typed in (no report file) and submitted by V. Pawar'], ['2026-12-08', 'Verified by M. Deshpande, Lab Incharge']] }),
+  ];
+}
+let P, X, S;
+function reset(who) {
+  P = freshPeople(); X = freshSamples();
+  S = { who: who || '', input: 'seed', screen: who ? 'today' : 'signin', section: 'today', stack: [], cur: '', err: '', toast: '', f: {}, sel: {}, next: { reg: 420, regW: 58, lot: 4 } };
+  if (who) S.input = Object.keys(P[who].roles)[0];
+}
+
+/* ---------------- Helpers about people and samples ---------------- */
+const me = () => P[S.who];
+const role = (inp = S.input) => (me() ? me().roles[inp] : '');
+const notified = (inp = S.input) => !!(me() && me().notified[inp]);
+const blind = (inp) => (inp === 'seed' ? $('cBlindS').checked : $('cBlindI').checked);
+const sees = (x) => !(blind(x.input) && role(x.input) === 'analyst'); // LXD-07: the bench analyst sees the code only
+const cur = () => X.find((x) => x.id === S.cur);
+const mine = () => X.filter((x) => x.input === S.input);
+const due = (x) => (x.accepted ? addDays(x.accepted, LIMIT[x.input]) : '');
+const overdue = (x) => x.accepted && !['released', 'refused', 'transferred'].includes(x.state) && day(TODAY) > day(due(x));
+const name = (x) => (sees(x) ? `${esc(x.firm)}, ${esc(x.place)}` : `<b>${esc(x.code || '—')}</b> <span class="hint">(blind coding)</span>`);
+const prodLine = (x) => (sees(x) ? `${esc(x.product)}${x.brand ? ` · ${esc(x.brand)}` : ''} · lot ${esc(x.lot)}` : `${esc(x.product)} · tests ${esc(x.tests.join(', '))}`);
+const ORIGIN = { act: 'Inspector’s sample', service: 'Service (walk-in)', cert: 'Certification (walk-in)' };
+const STATE = { sent: ['wait', 'Sent, not received'], accepted: ['ok', 'Accepted'], refused: ['fail', 'Refused'], lot: ['wait', 'In a lot, under test'], checked: ['wait', 'Waiting to be verified'], verified: ['due', 'Waiting to be released'], released: ['closed', 'Released'], transferred: ['closed', 'Transferred'] };
+const chip = (x) => `<span class="chip ${STATE[x.state][0]}">${STATE[x.state][1]}</span>${x.returned && x.state === 'lot' ? ' <span class="chip late">Returned</span>' : ''}${overdue(x) ? ' <span class="chip late">Overdue</span>' : ''}`;
+const dueLine = (x) => { if (!x.accepted || ['released', 'refused', 'transferred'].includes(x.state)) return ''; const n = day(due(x)) - day(TODAY); return n < 0 ? `<span class="chip late">Report late since ${fd(due(x))}</span>` : `Report due ${fd(due(x))} (${n} day${n === 1 ? '' : 's'} left; ${LIMIT[x.input]} days from acceptance, ${LIMIT_LABEL[x.input]})`; };
+const hist = (x, t) => x.hist.push([TODAY, t]);
+const fields = (x) => (x.input === 'seed' ? SEED_FIELDS.filter(([k]) => (k === 'germ' && x.tests.includes('Germination')) || (k === 'pure' && x.tests.includes('Physical purity')) || (k === 'moist' && x.tests.includes('Moisture'))) : INS_FIELDS);
+const table = (cols, rows) => `<table class="tt"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${cols.length}" class="hint">Nothing here.</td></tr>`}</tbody></table>`;
+const two = (l, r) => `<div class="two"><div>${l}</div><aside>${r}</aside></div>`;
+
+/* what each role's menu holds, for the input chosen */
+function menu() {
+  const r = role(); const m = [['today', 'Today']];
+  if (r === 'inward') m.push(['receive', 'To receive'], ['register', 'Register a walk-in sample'], ['allot', 'Make a lot and allot']);
+  if (r === 'analyst') m.push(['lots', 'My lots']);
+  if (r === 'incharge') m.push(['verify', 'To verify']);
+  if (notified()) m.push(['release', 'To release']);
+  m.push(['samples', 'Samples']);
+  if (r === 'incharge') m.push(['transfer', 'Transfer samples'], ['staff', 'Staff and roles']);
+  return m;
+}
+const COUNT = {
+  receive: () => mine().filter((x) => x.state === 'sent').length,
+  allot: () => mine().filter((x) => x.state === 'accepted').length,
+  lots: () => mine().filter((x) => x.state === 'lot' && x.analyst === S.who).length,
+  verify: () => mine().filter((x) => x.state === 'checked').length,
+  release: () => mine().filter((x) => x.state === 'verified').length,
+};
+
+/* ---------------- Chrome: the desktop and the phone ---------------- */
+const NARROW = window.matchMedia ? matchMedia('(max-width:820px)') : { matches: false };
+let VIEW = NARROW.matches ? 'phone' : 'desk';
+const desk = () => VIEW === 'desk';
+const GOV_TEXT = 'Department header<br><span class="ghost">(placeholder: name and artwork to come)</span>';
+const inputSeg = () => { if (!S.who) return ''; const ins = Object.keys(me().roles); if (ins.length < 2) return `<span class="tag">${INPUT[S.input]}</span>`; return `<div class="seg" role="group" aria-label="Input">${ins.map((i) => `<button data-act="input" data-i="${i}" aria-pressed="${S.input === i}">${INPUT[i]}</button>`).join('')}</div>`; };
+function deskChrome(inner, o) {
+  const signed = !!S.who;
+  const nav = signed ? `<nav class="dnav" aria-label="Sections">${menu().map(([s, t]) => { const on = S.section === s; const n = COUNT[s] ? COUNT[s]() : 0; return `<button data-act="nav" data-s="${s}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}><span>${esc(t)}</span>${n ? `<span class="n">${n}</span>` : ''}</button>`; }).join('')}</nav>` : '';
+  const top = `<div class="dtop"><div class="emb">emb.</div><div class="brand"><span>${GOV_TEXT.split('<br>')[0]}</span><b>Laboratory portal</b></div><span class="grow"></span>${signed ? `${inputSeg()}<span class="who">${esc(me().name)}, ${ROLE[role()] || ''} · ${LAB}</span><button class="topbtn" data-act="signout">Sign out</button>` : ''}</div>`;
+  const back = o.back && S.stack.length ? `<button class="topbtn" data-act="back">‹ Back</button>` : '';
+  const crumb = signed ? `<div class="crumb">${back}<span>${esc(o.title || '')}</span></div>` : '';
+  const body = signed ? (o.wide ? inner : `<div class="col">${inner}</div>`) : `<div class="narrow">${inner}</div>`;
+  return `<div class="dscroll"><div class="dwide">${top}<div class="dbody">${nav}<main class="dmain" id="scr">${crumb}${body}</main></div></div></div>${S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : ''}`;
+}
+function chrome(inner, o = {}) {
+  if (desk()) return deskChrome(inner, o);
+  const signed = !!S.who;
+  const back = o.back && S.stack.length ? `<button class="topbtn" data-act="back" aria-label="Back">‹ Back</button>` : '';
+  const head = signed ? `<div class="top">${back}<span class="grow"><b>${esc(o.title || 'Laboratory portal')}</b></span>${inputSeg()}</div>` : `<div class="gov hd1"><div class="emb">emb.</div><div class="lock"><span class="dept">${GOV_TEXT}</span><b class="pname">Laboratory portal</b></div></div>`;
+  const m = menu().slice(0, 4);
+  const bar = signed ? `<nav class="bbar" aria-label="Sections" style="grid-template-columns:repeat(${m.length},1fr)">${m.map(([s, t]) => { const n = COUNT[s] ? COUNT[s]() : 0; return `<button data-act="nav" data-s="${s}" class="${S.section === s ? 'on' : ''}" ${S.section === s ? 'aria-current="page"' : ''}>${esc(t.replace('Make a lot and allot', 'Allot').replace('Register a walk-in sample', 'Walk-in'))}${n ? `<i class="badge">${n}</i>` : ''}</button>`; }).join('')}</nav>` : '';
+  const abar = o.abar ? `<div class="abar" role="region" aria-label="Action">${o.abar}</div>` : '';
+  return `${head}<div class="scr" id="scr">${inner}</div>${S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : ''}${abar}${bar}`;
+}
+const SCR = {};
+const WHERE = { signin: 'LS-01 Sign in', today: 'LS-02 Today', receive: 'LS-03 To receive', recv: 'LS-04 Receive a sample', register: 'LS-05 Register a walk-in sample', allot: 'LS-06 Make a lot and allot', lots: 'LS-07 My lots', results: 'LS-08 Results of a sample', verify: 'LS-09 To verify', verifyOne: 'LS-09 Verify a sample', release: 'LS-10 To release', releaseOne: 'LS-10 Release the report', samples: 'LS-11 Samples', record: 'LS-11 A sample’s record', transfer: 'LS-12 Transfer samples', staff: 'LS-13 Staff and roles', paper: 'A paper sent with the sample' };
+function go(screen, extra = {}) { S.stack.push({ screen: S.screen, cur: S.cur }); S.screen = screen; Object.assign(S, extra); S.err = ''; S.toast = ''; render(); const s = $('scr'); if (s) s.scrollTop = 0; }
+function nav(s) { S.section = s; S.screen = s; S.stack = []; S.err = ''; S.toast = ''; S.f = {}; S.sel = {}; render(); }
+function render() {
+  const fr = $('phone'); fr.className = desk() ? 'desk' : 'phone';
+  document.documentElement.classList.toggle('desk-mode', desk());
+  document.querySelectorAll('#layout [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === VIEW)));
+  fr.innerHTML = (SCR[S.screen] || SCR.today)();
+  fr.classList.toggle('has-abar', !!fr.querySelector('.abar'));
+  $('where').textContent = WHERE[S.screen] ? `Screen: ${WHERE[S.screen]} · ${desk() ? 'desktop web portal' : 'phone'}` : '';
+  document.querySelectorAll('#people .sc').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === S.who)));
+  bind();
+}
+const err = () => (S.err ? `<div class="msg err" role="alert">${esc(S.err)}</div>` : '');
+const sampleCard = (x, act) => `<button class="card" data-act="${act}" data-x="${x.id}"><div class="row"><b style="display:inline">${x.reg ? esc(x.reg) : esc(x.insNo || x.id)}</b>${chip(x)}</div><span class="hint">${name(x)}</span><br><span class="hint">${prodLine(x)}</span>${x.accepted ? `<br><span class="hint">${dueLine(x)}</span>` : ''}</button>`;
+
+/* ---------------- LS-01 Sign in ---------------- */
+SCR.signin = function () {
+  return chrome(`<h2 id="h">Sign in</h2><p class="hint">Laboratory portal · ${LAB}</p>
+  <label class="f" for="uid">User ID</label><input class="t" id="uid" value="">
+  <label class="f" for="pw">Password</label><input class="t" id="pw" type="password" value="">
+  <div class="sim">The sign-in method is a technical point for later (LXD-12, eLab ADR-001). Here, pick a person in the controls, or below.</div>
+  ${Object.entries(P).map(([k, p]) => `<button class="btn alt" data-act="signinAs" data-p="${k}">${esc(p.name)} · ${Object.entries(p.roles).map(([i, r]) => `${ROLE[r]} (${INPUT[i]})`).join(', ')}</button>`).join('')}`, { title: 'Sign in' });
+};
+
+/* ---------------- LS-02 Today ---------------- */
+SCR.today = function () {
+  if (!role()) return chrome(`<div class="msg note">You have no role for ${INPUT[S.input]} in this laboratory.</div>`, { title: 'Today' });
+  const cards = [];
+  const add = (s, label, n, od) => cards.push(`<button class="figb" data-act="nav" data-s="${s}"><b>${n}</b><span>${esc(label)}${od ? ` · ${od} overdue` : ''}</span></button>`);
+  const r = role();
+  const odOf = (f) => mine().filter((x) => f(x) && overdue(x)).length;
+  if (r === 'inward') { add('receive', 'To receive', COUNT.receive()); add('allot', 'Accepted, to allot', COUNT.allot(), odOf((x) => x.state === 'accepted')); }
+  if (r === 'analyst') add('lots', 'Samples in my lots', COUNT.lots(), odOf((x) => x.state === 'lot' && x.analyst === S.who));
+  if (r === 'incharge') add('verify', 'To verify', COUNT.verify(), odOf((x) => x.state === 'checked'));
+  if (notified()) add('release', 'To release', COUNT.release(), odOf((x) => x.state === 'verified'));
+  if (r === 'incharge') add('samples', 'Overdue in the laboratory', mine().filter(overdue).length);
+  const oldest = mine().filter((x) => (r === 'inward' && ['sent', 'accepted'].includes(x.state)) || (r === 'analyst' && x.state === 'lot' && x.analyst === S.who) || (r === 'incharge' && x.state === 'checked') || (notified() && x.state === 'verified'))
+    .sort((a, b) => day(a.accepted || a.sent || TODAY) - day(b.accepted || b.sent || TODAY)).slice(0, 4);
+  const more = r === 'incharge' && !desk() ? `<h3>More</h3><button class="lnk" data-act="nav" data-s="transfer">Transfer samples</button><br><button class="lnk" data-act="nav" data-s="staff">Staff and roles</button>` : r === 'inward' && !desk() ? '' : '';
+  return chrome(`<h2 id="h">Today · ${INPUT[S.input]}</h2>
+  ${notified() ? `<p class="hint">You are the notified ${esc(me().notified[S.input].split(',')[0])} for this laboratory: “Release the report” is yours (LXD-02).</p>` : ''}
+  <div class="figs">${cards.join('')}</div>
+  <h3>Oldest first</h3>${oldest.map((x) => sampleCard(x, 'open')).join('') || '<p class="hint">Nothing waits on you.</p>'}${more}`, { title: 'Today' });
+};
+
+/* ---------------- LS-03 To receive / LS-04 Receive ---------------- */
+SCR.receive = function () {
+  const xs = mine().filter((x) => x.state === 'sent');
+  const body = desk() ? table(['Inspector’s sample', 'From', 'Product', 'Sampled', 'Sent', ''], xs.map((x) => `<tr data-act="recv" data-x="${x.id}"><td><button class="lnk" data-act="recv" data-x="${x.id}">${esc(x.insNo)}</button></td><td>${esc(x.firm)}, ${esc(x.place)}</td><td>${esc(x.product)}</td><td>${fd(x.sampled)}</td><td>${fd(x.sent)}<br><span class="hint">${esc(x.how)}</span></td><td>${x.refusedPortion ? '<span class="tag">Dealer refused his portion</span>' : ''}${x.offSchedule ? '<span class="tag">Off schedule</span>' : ''}</td></tr>`))
+    : xs.map((x) => `<button class="card" data-act="recv" data-x="${x.id}"><b>${esc(x.insNo)}</b><span class="hint">${esc(x.firm)}, ${esc(x.place)}<br>${esc(x.product)} · sent ${fd(x.sent)}</span>${x.refusedPortion ? '<span class="tag">Dealer refused his portion</span>' : ''}${x.offSchedule ? '<span class="tag">Off schedule</span>' : ''}</button>`).join('') || '<p class="hint">Nothing to receive.</p>';
+  return chrome(`<h2 id="h">To receive · ${INPUT[S.input]}</h2><p class="hint">Samples the inspectors have sent to this laboratory. Scan the barcode on the packet, or open the sample.</p>
+  <div class="row" style="justify-content:flex-start"><input class="t" id="bc" placeholder="Scan or type the barcode" style="max-width:320px"><button class="btn alt" style="width:auto;margin-top:0" data-act="scan">Find</button></div>${err()}${body}`, { title: 'To receive', wide: true });
+};
+function paperHtml(x) {
+  if (x.input === 'seed') return `<div class="paper"><h4>FORM V<br><small>Memorandum to Seed Analyst (Seeds Rules r.29)</small></h4><p>Serial No. of memorandum: MEM-${esc(x.insNo)}</p><p>From: ${esc(x.inspector)}, Seed Inspector (made up)<br>To: The Seed Analyst, ${LAB}</p><p>The sample described below is sent herewith for test and analysis under clause (b) of sub-section (1) of section 14 and/or clauses (b) and (c) of sub-section (2) of Section 15 of the Seeds Act, 1966.</p><table><tr><td>1. Serial No. of the sample</td><td>${esc(x.insNo)}</td></tr><tr><td>2. Date and place of collection</td><td>${fd(x.sampled)}, ${esc(x.place)}</td></tr><tr><td>3. Nature of the articles</td><td>${esc(x.product)}, lot ${esc(x.lot)}</td></tr></table><p>A copy of this memo and specimen impression of the seal used to seal the packet of samples is being sent separately by ${x.how.startsWith('By hand') ? 'hand' : 'post'}.</p>${x.refusedPortion ? '<p><b>Intimation (Seeds Act s.15(3)):</b> the person from whom the sample was taken refused to accept one of the samples.</p>' : ''}<p style="text-align:right">Seed Inspector</p></div>`;
+  return `<div class="paper"><h4>FORM V(D)<br><small>In the packet (Insecticides Rules r.34(1))</small></h4><p>Sample No. ${esc(x.insNo)} · ${esc(x.product)} · batch ${esc(x.lot)} · drawn ${fd(x.sampled)} at ${esc(x.place)}</p><h4 style="margin-top:12px">FORM V(E)<br><small>Memorandum to the Insecticide Analyst, sent separately with the seal impressions (r.34(3))</small></h4><p>To: The Insecticide Analyst, ${LAB}. Seal impressions: the inspector’s and the dealer’s (simulated images).</p><p class="hint">The wording of V(D) and V(E) as in the inspector prototype (UXD-199).</p></div>`;
+}
+SCR.recv = function () {
+  const x = cur(); const f = S.f;
+  const left = `<dl class="kv"><dt>Inspector’s sample</dt><dd>${esc(x.insNo)} · barcode ${esc(x.insNo.replace(/\D/g, ''))}</dd><dt>From</dt><dd>${esc(x.firm)}, ${esc(x.place)}</dd><dt>Product</dt><dd>${esc(x.product)} · ${esc(x.brand)} · lot ${esc(x.lot)}</dd><dt>Claims</dt><dd>${esc(x.claims)}</dd><dt>Tests demanded</dt><dd>${esc(x.tests.join(', '))}</dd><dt>Sampled</dt><dd>${fd(x.sampled)}</dd><dt>Sent</dt><dd>${fd(x.sent)} · ${esc(x.how)}</dd></dl>
+  <p class="hint">Filled in from the inspector’s sending; nothing is retyped (BR-L-01).</p>
+  ${x.offSchedule ? `<div class="msg note">Sampled ${fd(x.sampled)}, sent ${fd(x.sent)}: the division’s schedule placed this sample in November (from the inspector’s sending). The Guideline says a sample sent off schedule or late is not accepted (p.3).</div>` : ''}`;
+  const papers = desk() ? `<h3>The papers sent with the sample</h3>${paperHtml(x)}` : `<button class="lnk" data-act="paper">See the papers sent with the sample (${x.input === 'seed' ? 'Form V' : 'Forms V(D), V(E)'})</button>`;
+  const form = `<h3>Check on receipt</h3>
+  <label class="f">Condition of the seals ${x.input === 'ins' ? '(compared with the specimen impression, r.24(1))' : '(Seeds Rules r.21, r.33)'}</label>
+  <div class="chips">${['Intact', 'Broken', 'Doubtful'].map((v) => `<button data-act="setf" data-k="seal" data-v="${v}" aria-pressed="${f.seal === v}">${v}</button>`).join('')}</div>
+  ${f.seal && f.seal !== 'Intact' ? '<p class="hint">Recorded and carried onto the report. A seal that is not intact is not by itself a reason to refuse (LXD-04).</p>' : ''}
+  <label class="f">Quantity</label><div class="chips">${['As stated', 'Short'].map((v) => `<button data-act="setf" data-k="qty" data-v="${v}" aria-pressed="${f.qty === v}">${v}</button>`).join('')}</div>
+  <label class="f">Packed, labelled and sealed</label><div class="chips">${['Yes', 'No'].map((v) => `<button data-act="setf" data-k="pack" data-v="${v}" aria-pressed="${f.pack === v}">${v}</button>`).join('')}</div>
+  <label class="f">Fit for analysis</label><div class="chips">${['Yes', 'No'].map((v) => `<button data-act="setf" data-k="fit" data-v="${v}" aria-pressed="${f.fit === v}">${v}</button>`).join('')}</div>
+  ${x.refusedPortion ? `<div class="msg note"><b>The dealer refused his portion (Seeds Act s.15(3)).</b> Divide this portion in two, seal one part and have it delivered to the inspector, now or with the report (LXD-10).</div>
+  <label><input type="checkbox" data-chk="divided" ${f.divided ? 'checked' : ''}> Divided in two; one part sealed for the inspector</label>
+  <label class="f">Deliver the sealed part to the inspector</label><div class="chips">${['Now', 'With the report'].map((v) => `<button data-act="setf" data-k="partReturn" data-v="${v}" aria-pressed="${f.partReturn === v}">${v}</button>`).join('')}</div>` : ''}
+  ${err()}
+  ${f.refusing ? `<h3>Refuse the sample</h3><label class="f" for="reason">Reason</label><select class="t" id="reason"><option value="">Choose…</option>${REFUSE.map((r) => `<option ${f.reason === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
+  <p class="hint">“Sent late or off schedule” is per the Guideline (p.3); the others are a portal list kept by the State administrator (LXD-04).</p>
+  <button class="btn main" data-act="refuse">Refuse the sample</button><button class="lnk" data-act="setf" data-k="refusing" data-v="">Do not refuse</button>`
+    : `<button class="btn main" data-act="accept">Accept the sample</button><button class="btn alt" data-act="setf" data-k="refusing" data-v="1">Refuse…</button>`}`;
+  return chrome(desk() ? two(`<h2 id="h">Receive ${esc(x.insNo)}</h2>${left}${form}`, papers) : `<h2 id="h">Receive ${esc(x.insNo)}</h2>${left}${papers}${form}`, { title: 'Receive a sample', back: true, wide: true });
+};
+SCR.paper = function () { return chrome(paperHtml(cur()), { title: 'Papers sent with the sample', back: true }); };
+const REFUSE = ['Sent late or off schedule (per the Guideline)', 'Quantity short', 'Not fit for analysis', 'Packing not as the test needs'];
+
+/* ---------------- LS-05 Register a walk-in sample ---------------- */
+SCR.register = function () {
+  const f = S.f; const tests = S.input === 'seed' ? ['Germination', 'Physical purity', 'Moisture', 'Seed health'] : ['Purity', 'Active ingredient', 'Moisture content', 'Physical appearance'];
+  const inp = (k, l, ph = '') => `<label class="f" for="r_${k}">${l}</label><input class="t" id="r_${k}" data-fld="${k}" value="${esc(f[k] || '')}" placeholder="${esc(ph)}">`;
+  return chrome(`<h2 id="h">Register a walk-in sample · ${INPUT[S.input]}</h2><p class="hint">Service and Certification samples brought to the counter (LXD-01). They follow the same path as an inspector’s sample; the report goes to the applicant only.</p>
+  <label class="f">Kind</label><div class="chips">${['Service', 'Certification'].map((v) => `<button data-act="setf" data-k="kind" data-v="${v}" aria-pressed="${f.kind === v}">${v}</button>`).join('')}</div>
+  <label class="f">Service type</label><div class="chips">${['Farmer', 'Other'].map((v) => `<button data-act="setf" data-k="stype" data-v="${v}" aria-pressed="${f.stype === v}">${v}</button>`).join('')}</div>
+  ${inp('app', 'Applicant’s name')}${inp('mob', 'Applicant’s mobile', '10 digits')}
+  ${f.stype === 'Other' ? inp('co', 'Company') + inp('lic', 'Licence number') : '<p class="hint">A farmer is not asked for a company, licence or batch (eLab defect 5 not copied).</p>'}
+  ${inp('prod', S.input === 'seed' ? 'Crop and variety' : 'Insecticide and formulation')}
+  <label class="f">Tests demanded</label><div class="chips">${tests.map((v) => `<button data-act="togf" data-k="tests" data-v="${v}" aria-pressed="${(f.tests || []).includes(v)}">${v}</button>`).join('')}</div>
+  <p class="hint">The list for ${INPUT[S.input].toLowerCase()} only (eLab offered the seed list on every input, a defect not copied).</p>
+  ${inp('gras', 'GRAS challan number and date', 'typed; checked online is eLab Q-SC-01')}
+  ${err()}<button class="btn main" data-act="registerW">Register the sample</button>`, { title: 'Register a walk-in sample' });
+};
+
+/* ---------------- LS-06 Make a lot and allot ---------------- */
+SCR.allot = function () {
+  const xs = mine().filter((x) => x.state === 'accepted');
+  const analysts = Object.entries(P).filter(([, p]) => p.roles[S.input] === 'analyst');
+  const rows = xs.map((x) => desk() ? `<tr><td><input type="checkbox" data-sel="${x.id}" ${S.sel[x.id] ? 'checked' : ''} aria-label="Pick ${esc(x.reg)}"></td><td>${esc(x.reg)}</td><td>${esc(ORIGIN[x.origin])}</td><td>${esc(x.product)}</td><td>${esc(x.tests.join(', '))}</td><td>${fd(x.accepted)}</td><td>${dueLine(x)}</td></tr>`
+    : `<label class="card" style="display:flex;gap:10px"><input type="checkbox" data-sel="${x.id}" ${S.sel[x.id] ? 'checked' : ''}><span><b>${esc(x.reg)}</b><span class="hint">${esc(x.product)} · ${esc(x.tests.join(', '))}<br>${dueLine(x)}</span></span></label>`);
+  const n = Object.values(S.sel).filter(Boolean).length;
+  return chrome(`<h2 id="h">Make a lot and allot · ${INPUT[S.input]}</h2><p class="hint">Pick the samples one by one; nothing is ticked for you (BR-L-05).</p>
+  ${desk() ? table(['', 'Registration', 'Origin', 'Product', 'Tests', 'Accepted', 'Report due'], rows) : rows.join('') || '<p class="hint">Nothing to allot.</p>'}
+  <label class="f" for="an">Analyst</label><select class="t" id="an" style="max-width:360px"><option value="">Choose…</option>${analysts.map(([k, p]) => `<option value="${k}" ${S.f.an === k ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+  <label class="f" for="idue">Date the analyst submits by (the laboratory’s own date, inside the report time limit)</label><input class="t" id="idue" type="date" value="${esc(S.f.idue || addDays(TODAY, 7))}" style="max-width:220px">
+  ${err()}<button class="btn main" data-act="makeLot">Make the lot and allot${n ? ` (${n})` : ''}</button>`, { title: 'Make a lot and allot', wide: true });
+};
+
+/* ---------------- LS-07 My lots ---------------- */
+SCR.lots = function () {
+  const xs = mine().filter((x) => x.state === 'lot' && x.analyst === S.who);
+  const body = desk() ? table(['Lot', 'Sample', 'Product', 'Tests', 'Submit by', 'Report due'], xs.map((x) => `<tr data-act="open" data-x="${x.id}"><td>${esc(x.lotNo)}</td><td><button class="lnk" data-act="open" data-x="${x.id}">${sees(x) ? esc(x.reg) : esc(x.code)}</button>${x.returned ? ' <span class="chip late">Returned</span>' : ''}</td><td>${prodLine(x)}</td><td>${esc(x.tests.join(', '))}</td><td>${fd(x.intDue)}</td><td>${dueLine(x)}</td></tr>`)) : xs.map((x) => sampleCard(x, 'open')).join('') || '<p class="hint">No samples in your lots.</p>';
+  return chrome(`<h2 id="h">My lots · ${INPUT[S.input]}</h2>${blind(S.input) ? '<p class="hint">Blind coding is on for this input: you see the laboratory code, not the firm or the brand (LXD-07).</p>' : ''}${body}`, { title: 'My lots', wide: true });
+};
+
+/* ---------------- LS-08 Results: upload, read, check ---------------- */
+function reportPaper(x, vals, concl, produced) {
+  const F = fields(x);
+  if (x.input === 'seed') return `<div class="paper"><h4>FORM VII<br><small>Certificate of test and/or analysis by the Seed Analyst (Seeds Rules r.35)</small></h4><p>Certified that the sample bearing number ${sees(x) ? esc(x.insNo) : esc(x.code)} purporting to be a sample of ${esc(x.product)} received on ${fd(x.accepted)} with Memorandum No. MEM-${sees(x) ? esc(x.insNo) : '(coded)'} results of such test(s)/analysis is/are as stated below.</p><table><tr><th>Test</th><th>Found</th></tr>${F.map(([k, l]) => `<tr><td>${l}</td><td>${esc(vals[k] || '')}</td></tr>`).join('')}<tr><td>Conclusion</td><td><b>${esc(concl)}</b></td></tr></table><p>2. The condition of the seals on the packet and the outer covering on receipt was as follows: ${esc(x.seal)}.</p><p style="text-align:right">${produced ? 'Seed Analyst · eSign on release' : `Seed Analyst · signed on paper (${esc(P.D.name)})`}<br>Place: Pune · Date: ${fd(TODAY)}</p></div>`;
+  return `<div class="paper"><h4>FORM IV<br><small>Report of the Insecticide Analyst (Insecticides Rules r.24(3); the form’s text was not supplied: layout illustrative)</small></h4><p>Sample ${sees(x) ? esc(x.insNo) : esc(x.code)} · ${esc(x.product)} · received ${fd(x.accepted)} · seals: ${esc(x.seal)}</p><table><tr><th>Test</th><th>Found</th></tr>${F.map(([k, l]) => `<tr><td>${l}</td><td>${esc(vals[k] || '')}</td></tr>`).join('')}<tr><td>Conclusion</td><td><b>${esc(concl)}</b></td></tr></table><p style="text-align:right">${produced ? 'Insecticide Analyst · eSign on release' : `Insecticide Analyst · signed on paper (${esc(P.C.name)})`}</p></div>`;
+}
+SCR.results = function () {
+  const x = cur(); const f = S.f; const F = fields(x);
+  const head = `<h2 id="h">Results · ${sees(x) ? esc(x.reg) : esc(x.code)}</h2><p class="hint">${prodLine(x)} · lot ${esc(x.lotNo)} · submit by ${fd(x.intDue)}</p><p class="hint">${dueLine(x)}</p>${x.returned ? `<div class="msg note"><b>Returned by the Lab Incharge:</b> ${esc(x.returned)}</div>` : ''}`;
+  if (!f.mode) {
+    return chrome(`${head}<h3>The laboratory’s report</h3><p>Upload the report as the laboratory prepares it today (a PDF or a scan of the signed paper). The portal reads the values; you check each one (LXD-06).</p>
+    <button class="btn main" data-act="upload">Upload the report</button><button class="btn alt" data-act="typeIn">No file: type the values</button>
+    <div class="sim">Upload picks a made-up file. The reading is simulated; one value is read unclearly on purpose.</div>`, { title: 'Results', back: true });
+  }
+  const typed = f.mode === 'typed';
+  const rows = F.concat([['concl', 'Conclusion']]).map(([k, l]) => {
+    const read = typed ? '' : (k === 'concl' ? x.report.concl : (x.report.read && x.report.read[k]) || x.report[k]);
+    const unclear = !typed && x.report.unclear === k;
+    const v = f.vals[k] != null ? f.vals[k] : read;
+    const corrected = !typed && v !== read;
+    const ctl = k === 'concl' ? `<select class="t" data-val="concl"><option value="">Choose…</option>${['Standard', 'Not standard'].map((o) => `<option ${v === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input class="t" data-val="${k}" value="${esc(v || '')}">`;
+    return `<div class="card" style="${unclear && !f.ok[k] ? 'border:2px solid var(--ink)' : ''}"><label class="f" style="margin-top:0">${l}</label>${ctl}
+      ${typed ? '' : unclear ? '<span class="chip late">Read unclearly: check against the report</span>' : '<span class="chip ok">Read clearly</span>'}
+      ${corrected ? `<span class="chip">Corrected by you: read “${esc(read)}”</span>` : ''}
+      <label><input type="checkbox" data-ok="${k}" ${f.ok[k] ? 'checked' : ''}> Checked</label></div>`;
+  }).join('');
+  const n = F.length + 1; const done = Object.values(f.ok).filter(Boolean).length;
+  const right = typed ? `<h3>The report the portal will produce</h3>${reportPaper(x, f.vals, f.vals.concl || '', true)}<p class="hint">With no file, the portal produces ${x.input === 'seed' ? 'Form VII' : 'Form IV'} from these values; the notified analyst eSigns it on release (LXD-06).</p>`
+    : `<h3>The uploaded report <span class="hint">(${esc(f.file)})</span></h3>${reportPaper(x, x.report, x.report.concl, false)}`;
+  const left = `${head}<h3>${typed ? 'Type the values' : 'Check the values read from the report'} <span class="hint">${done} of ${n} checked</span></h3>${rows}${err()}<button class="btn main" data-act="submitRes">Submit for verification</button>${typed ? '' : '<button class="lnk" data-act="reupload">Upload a different file</button>'}`;
+  return chrome(desk() ? two(left, right) : `${left}<details style="margin-top:12px"><summary>See the ${typed ? 'report to be produced' : 'uploaded report'}</summary>${right}</details>`, { title: 'Results', back: true, wide: true });
+};
+
+/* ---------------- LS-09 Verify ---------------- */
+function valuesTable(x) {
+  const r = x.results; const F = fields(x);
+  return `<table class="tt"><thead><tr><th>Test</th><th>Value</th><th></th></tr></thead><tbody>${F.map(([k, l]) => `<tr><td>${l}</td><td>${esc(r.values[k] || '')}</td><td>${r.corrected[k] ? `<span class="chip">Corrected by the analyst: read “${esc(r.corrected[k])}”</span>` : r.typed ? '<span class="hint">Typed</span>' : '<span class="hint">As read</span>'}</td></tr>`).join('')}<tr><td><b>Conclusion</b></td><td><b>${esc(r.concl)}</b></td><td></td></tr></tbody></table>`;
+}
+const listOf = (st, act, title, what) => () => {
+  const xs = mine().filter((x) => x.state === st);
+  const body = desk() ? table(['Registration', 'From', 'Product', 'Analyst', 'Report due'], xs.map((x) => `<tr data-act="${act}" data-x="${x.id}"><td><button class="lnk" data-act="${act}" data-x="${x.id}">${esc(x.reg)}</button></td><td>${name(x)}</td><td>${esc(x.product)}</td><td>${esc(P[x.analyst] ? P[x.analyst].name : '')}</td><td>${dueLine(x)}</td></tr>`)) : xs.map((x) => sampleCard(x, act)).join('') || '<p class="hint">Nothing here.</p>';
+  return chrome(`<h2 id="h">${title} · ${INPUT[S.input]}</h2><p class="hint">${what}</p>${body}`, { title, wide: true });
+};
+SCR.verify = listOf('checked', 'verifyOne', 'To verify', 'Results the analysts have checked and submitted. Pass each on for release, or return it with a reason (LXD-02).');
+SCR.verifyOne = function () {
+  const x = cur(); const r = x.results;
+  const left = `<h2 id="h">Verify ${esc(x.reg)}</h2><p class="hint">${name(x)} · ${esc(x.product)} · analyst ${esc(P[x.analyst].name)}</p><p class="hint">${dueLine(x)}</p>${valuesTable(x)}
+  ${err()}${S.f.returning ? `<label class="f" for="rtn">Why it goes back to the analyst</label><textarea class="t" id="rtn" rows="3">${esc(S.f.rtn || '')}</textarea><button class="btn main" data-act="doReturn">Return to the analyst</button><button class="lnk" data-act="setf" data-k="returning" data-v="">Do not return</button>`
+    : `<button class="btn main" data-act="passOn">Pass on for release</button><button class="btn alt" data-act="setf" data-k="returning" data-v="1">Return to the analyst…</button>`}`;
+  const right = `<h3>${r.typed ? 'The report to be produced' : `The uploaded report (${esc(r.file)})`}</h3>${reportPaper(x, r.typed ? r.values : x.report, r.typed ? r.concl : x.report.concl, r.typed)}`;
+  return chrome(desk() ? two(left, right) : `${left}<details style="margin-top:12px"><summary>See the report</summary>${right}</details>`, { title: 'Verify', back: true, wide: true });
+};
+
+/* ---------------- LS-10 Release ---------------- */
+SCR.release = listOf('verified', 'releaseOne', 'To release', 'Verified by the Lab Incharge. As the notified analyst, your press of “Release the report” is the act (LXD-02).');
+const whoGets = (x) => (x.origin !== 'act' ? 'The report goes to the applicant only; the inspector side never sees it (LXD-01).'
+  : x.input === 'seed' ? 'The report goes to the inspector and, as the Seed Analyst delivers it, to the firm (Seeds Act s.16(1)): in the firm portal at once.'
+    : 'The report goes to the inspector, who sends the firm’s copy by “Send the report to the firm”; the firm’s 28 days to contest run from then (Insecticides Act s.24(2), (3); LXD-05).');
+SCR.releaseOne = function () {
+  const x = cur(); const r = x.results;
+  const mismatch = !r.typed && r.concl !== x.report.concl;
+  const left = `<h2 id="h">Release ${esc(x.reg)}</h2><p class="hint">${name(x)} · ${esc(x.product)} · verified</p><p class="hint">${dueLine(x)}</p>${valuesTable(x)}
+  ${mismatch ? `<div class="msg err" role="alert">The conclusion entered (“${esc(r.concl)}”) differs from the report’s (“${esc(x.report.concl)}”). The report cannot be released until they agree (LXD-06). Return it to the analyst through the Lab Incharge.</div>` : ''}
+  <div class="msg note">${whoGets(x)}</div>
+  <p class="hint">${r.typed ? `No file was uploaded: the portal produces ${x.input === 'seed' ? 'Form VII' : 'Form IV'} from the values, and the button opens your eSign; the report is released on return.` : 'The uploaded report already carries the analyst’s signature: the button seals it as uploaded; no second signature (LXD-06).'} Once released, the report never changes; a correction is a new report that names the one it replaces.</p>
+  ${err()}<button class="btn main" data-act="doRelease" ${mismatch ? 'disabled aria-disabled="true"' : ''}>Release the report</button>`;
+  const right = `<h3>The report</h3>${reportPaper(x, r.typed ? r.values : x.report, r.typed ? r.concl : x.report.concl, r.typed)}`;
+  return chrome(desk() ? two(left, right) : `${left}<details style="margin-top:12px"><summary>See the report</summary>${right}</details>`, { title: 'Release the report', back: true, wide: true });
+};
+
+/* ---------------- LS-11 Samples and a sample's record ---------------- */
+SCR.samples = function () {
+  const xs = mine();
+  const body = desk() ? table(['Registration', 'Origin', 'From', 'Product', 'State', 'Report due'], xs.map((x) => `<tr data-act="record" data-x="${x.id}"><td><button class="lnk" data-act="record" data-x="${x.id}">${esc(x.reg || x.insNo)}</button></td><td>${esc(ORIGIN[x.origin])}</td><td>${name(x)}</td><td>${esc(x.product)}</td><td>${chip(x)}</td><td>${dueLine(x)}</td></tr>`)) : xs.map((x) => sampleCard(x, 'record')).join('');
+  return chrome(`<h2 id="h">Samples · ${INPUT[S.input]}</h2><p class="hint">Every sample sent to or registered at this laboratory, with where it stands.</p>${body}`, { title: 'Samples', wide: true });
+};
+SCR.record = function () {
+  const x = cur();
+  const left = `<h2 id="h">${esc(x.reg || x.insNo)}</h2><div>${chip(x)}</div><dl class="kv"><dt>Origin</dt><dd>${esc(ORIGIN[x.origin])}</dd>${x.insNo && sees(x) ? `<dt>Inspector’s sample</dt><dd>${esc(x.insNo)}</dd>` : ''}<dt>From</dt><dd>${name(x)}</dd><dt>Product</dt><dd>${prodLine(x)}</dd><dt>Tests</dt><dd>${esc(x.tests.join(', '))}</dd>${x.seal ? `<dt>Seals on receipt</dt><dd>${esc(x.seal)}</dd>` : ''}${x.gras ? `<dt>GRAS challan</dt><dd>${esc(x.gras)}</dd>` : ''}${x.lotNo ? `<dt>Lot</dt><dd>${esc(x.lotNo)} · ${esc(P[x.analyst] ? P[x.analyst].name : '')}</dd>` : ''}${x.partReturn ? `<dt>Sealed part for the inspector</dt><dd>${esc(x.partReturn)}</dd>` : ''}</dl><p class="hint">${dueLine(x)}</p>`;
+  const tl = `<h3>What happened</h3><ul class="tl">${x.hist.map(([d, t]) => `<li><span>${fd(d)}</span><br>${esc(t)}</li>`).join('')}</ul>`;
+  return chrome(desk() ? two(left, tl) : left + tl, { title: 'Sample', back: true, wide: true });
+};
+
+/* ---------------- LS-12 Transfer ---------------- */
+const DEST = { seed: [['Second seed laboratory, Pune (made up)', true, 'its Seed Analyst is also notified for Pune district'], ['Seed Testing Laboratory, Parbhani', false, 'its Seed Analyst is not notified for Pune district']], ins: [['Second insecticide laboratory, Pune (made up)', true, 'its Insecticide Analyst is also notified for Pune district'], ['Insecticide Testing Laboratory, Amravati', false, 'its Insecticide Analyst is not notified for Pune district']] };
+const TREASON = ['Workload', 'A test this laboratory cannot do', 'Equipment out of order'];
+SCR.transfer = function () {
+  const xs = mine().filter((x) => x.state === 'accepted');
+  const rows = xs.map((x) => desk() ? `<tr><td><input type="checkbox" data-sel="${x.id}" ${S.sel[x.id] ? 'checked' : ''} aria-label="Pick ${esc(x.reg)}"></td><td>${esc(x.reg)}</td><td>${esc(x.firm)}, ${esc(x.place)}</td><td>${esc(x.product)}</td><td>${dueLine(x)}</td></tr>` : `<label class="card" style="display:flex;gap:10px"><input type="checkbox" data-sel="${x.id}" ${S.sel[x.id] ? 'checked' : ''}><span><b>${esc(x.reg)}</b><span class="hint">${esc(x.firm)} · ${esc(x.product)}</span></span></label>`);
+  return chrome(`<h2 id="h">Transfer samples · ${INPUT[S.input]}</h2><p class="hint">Accepted samples not yet in a lot. Pick them one by one; nothing is ticked for you. The registration code stays with the sample and the report time limit keeps running (LXD-11).</p>
+  ${desk() ? table(['', 'Registration', 'From', 'Product', 'Report due'], rows) : rows.join('') || '<p class="hint">Nothing to transfer.</p>'}
+  <label class="f" for="dest">To laboratory</label><select class="t" id="dest" style="max-width:520px"><option value="">Choose…</option>${DEST[S.input].map(([n, ok, why]) => `<option value="${esc(n)}" ${ok ? '' : 'disabled'} ${S.f.dest === n ? 'selected' : ''}>${esc(n)}: ${esc(why)}${ok ? '' : ' (not allowed)'}</option>`).join('')}</select>
+  <p class="hint">Only a laboratory whose notified analyst covers the sample’s district and input can take it, so the report cannot be challenged for want of jurisdiction (LXD-11).</p>
+  <label class="f" for="treason">Reason</label><select class="t" id="treason" style="max-width:360px"><option value="">Choose…</option>${TREASON.map((r) => `<option ${S.f.treason === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select><p class="hint">A portal list kept by the State administrator.</p>
+  ${err()}<button class="btn main" data-act="doTransfer">Transfer</button>`, { title: 'Transfer samples', wide: true });
+};
+
+/* ---------------- LS-13 Staff and roles ---------------- */
+SCR.staff = function () {
+  const ins = Object.keys(me().roles);
+  const cell = (k, i) => { const r = P[k].roles[i]; if (r === 'incharge') return 'Lab Incharge <span class="hint">(appointed by the State administrator)</span>'; return `<div class="seg">${['', 'inward', 'analyst'].map((v) => `<button data-act="setRole" data-p="${k}" data-i="${i}" data-v="${v}" aria-pressed="${(r || '') === v}">${v ? ROLE[v] : 'None'}</button>`).join('')}</div>`; };
+  const body = desk() ? table(['Person', ...ins.map((i) => INPUT[i]), 'Notified analyst'], Object.keys(P).map((k) => `<tr><td>${esc(P[k].name)}</td>${ins.map((i) => `<td>${cell(k, i)}</td>`).join('')}<td>${Object.entries(P[k].notified).map(([, v]) => esc(v)).join('<br>') || '<span class="hint">—</span>'}</td></tr>`))
+    : Object.keys(P).map((k) => `<div class="card"><b>${esc(P[k].name)}</b>${ins.map((i) => `<label class="f">${INPUT[i]}</label>${cell(k, i)}`).join('')}<p class="hint">Notified: ${Object.values(P[k].notified).map(esc).join('; ') || '—'}</p></div>`).join('');
+  return chrome(`<h2 id="h">Staff and roles · ${LAB}</h2><p class="hint">You give and remove the Lab Inward and Lab Analyst roles for this laboratory’s staff, for the inputs you are Incharge of. Every change is seen by the State administrator, who may undo it. The notified analyst mark is set by the State administrator only, from the Government’s notification (LXD-12).</p>${body}`, { title: 'Staff and roles', wide: true });
+};
+
+/* ---------------- Actions ---------------- */
+const ACT = {
+  nav: (b) => nav(b.dataset.s),
+  back: () => { const p = S.stack.pop(); if (p) { S.screen = p.screen; S.cur = p.cur; S.err = ''; S.toast = ''; render(); } },
+  input: (b) => { S.input = b.dataset.i; nav(S.section && menu().some(([s]) => s === S.section) ? S.section : 'today'); log(`input switched to ${INPUT[S.input]}`); },
+  signinAs: (b) => signIn(b.dataset.p),
+  signout: () => { log(`${me().name} signed out`); S.who = ''; S.screen = 'signin'; S.stack = []; render(); },
+  open: (b) => { const x = X.find((y) => y.id === b.dataset.x); S.cur = x.id; S.f = {};
+    if (x.state === 'sent' && role() === 'inward') return go('recv', { f: {} });
+    if (x.state === 'lot' && x.analyst === S.who) return go('results', { f: {} });
+    if (x.state === 'checked' && role() === 'incharge') return go('verifyOne', { f: {} });
+    if (x.state === 'verified' && notified(x.input)) return go('releaseOne', { f: {} });
+    go('record'); },
+  recv: (b) => { S.cur = b.dataset.x; go('recv', { f: {} }); },
+  record: (b) => { S.cur = b.dataset.x; go('record'); },
+  verifyOne: (b) => { S.cur = b.dataset.x; go('verifyOne', { f: {} }); },
+  releaseOne: (b) => { S.cur = b.dataset.x; go('releaseOne', { f: {} }); },
+  paper: () => go('paper'),
+  scan: () => { const v = ($('bc').value || '').replace(/\D/g, ''); const x = mine().find((y) => y.state === 'sent' && y.insNo.replace(/\D/g, '') === v); if (!x) { S.err = v ? 'No sample sent to this laboratory has that barcode.' : 'Scan or type the barcode first.'; return render(); } S.cur = x.id; log(`barcode ${v} matched ${x.insNo}`); go('recv', { f: {} }); },
+  setf: (b) => { S.f[b.dataset.k] = b.dataset.v; S.err = ''; render(); },
+  togf: (b) => { const a = S.f[b.dataset.k] || (S.f[b.dataset.k] = []); const i = a.indexOf(b.dataset.v); if (i < 0) a.push(b.dataset.v); else a.splice(i, 1); render(); },
+  accept: () => {
+    const x = cur(); const f = S.f;
+    if (!f.seal || !f.qty || !f.pack || !f.fit) { S.err = 'Record the seals, the quantity, the packing and whether it is fit for analysis.'; return render(); }
+    if (x.refusedPortion && (!f.divided || !f.partReturn)) { S.err = 'The dealer refused his portion: divide the sample, seal one part for the inspector and say when it goes to the inspector (Seeds Act s.15(3)).'; return render(); }
+    S.next.reg += 1; const no = String(S.next.reg).padStart(4, '0'); const L = x.input === 'seed' ? 'S' : 'I';
+    Object.assign(x, { state: 'accepted', accepted: TODAY, seal: f.seal, reg: `PUN/${L}/2026-27/${no}`, code: `L-${L}-${no}`, divided: !!f.divided, partReturn: x.refusedPortion ? (f.partReturn === 'Now' ? `Sent to the inspector on ${fd(TODAY)}` : 'Goes with the report') : '' });
+    hist(x, `Received and accepted by ${me().name}; seals ${f.seal.toLowerCase()}${x.refusedPortion ? `; divided under s.15(3), the sealed part ${f.partReturn === 'Now' ? 'sent to the inspector today' : 'to go with the report'}` : ''}`);
+    log(`accepted ${x.insNo} as ${x.reg}; inspector's record: "Received at the laboratory" (the time-to-reach clock stops, UXD-185); report due ${fd(due(x))}`);
+    if (x.refusedPortion) log(`s.15(3): the inspector's record shows the sealed part ${f.partReturn === 'Now' ? 'on its way' : 'to come with the report'} (note N2)`);
+    S.toast = `Accepted as ${x.reg}.`; S.stack = []; S.screen = 'receive'; S.section = 'receive'; render();
+  },
+  refuse: () => {
+    const x = cur(); const r = $('reason').value; if (!r) { S.err = 'Choose the reason.'; return render(); }
+    if (!S.f.seal) { S.err = 'Record the condition of the seals first; it is kept even when the sample is refused.'; return render(); }
+    Object.assign(x, { state: 'refused', seal: S.f.seal }); hist(x, `Refused by ${me().name}: ${r}; seals ${S.f.seal.toLowerCase()}`);
+    log(`refused ${x.insNo}: ${r}. Inspector told at once (sample record and My work); not counted to the target (LXD-04, note N1)${x.input === 'ins' ? '; the inspector is prompted to draw a fresh sample' : ''}`);
+    S.toast = `Refused. ${x.inspector} has been told.`; S.stack = []; S.screen = 'receive'; S.section = 'receive'; render();
+  },
+  registerW: () => {
+    const f = S.f; const need = ['app', 'mob', 'prod', 'gras'].concat(f.stype === 'Other' ? ['co', 'lic'] : []);
+    if (!f.kind || !f.stype || need.some((k) => !(f[k] || '').trim()) || !(f.tests || []).length) { S.err = 'Fill in every field and pick at least one test.'; return render(); }
+    S.next.regW += 1; const no = String(S.next.regW).padStart(4, '0'); const L = S.input === 'seed' ? 'S' : 'I';
+    const x = S0({ id: 'W' + no, input: S.input, origin: f.kind === 'Service' ? 'service' : 'cert', state: 'accepted', insNo: '', firm: f.stype === 'Other' ? f.co : `${f.app} (farmer)`, place: 'counter', product: f.prod, brand: '', lot: '—', claims: '—', tests: f.tests.slice(), sampled: TODAY, accepted: TODAY, reg: `PUN/${L}/2026-27/W/${no}`, code: `L-${L}-W${no}`, seal: 'Not sealed (brought to the counter)', how: 'At the counter', gras: f.gras });
+    hist(x, `Registered at the counter by ${me().name} as a ${f.kind} sample`); X.push(x);
+    log(`registered ${x.reg} (${f.kind}); the report will go to the applicant only`); S.toast = `Registered as ${x.reg}.`; S.f = {}; render();
+  },
+  makeLot: () => {
+    const ids = Object.keys(S.sel).filter((k) => S.sel[k]); const an = $('an').value; const d = $('idue').value;
+    if (!ids.length) { S.err = 'Pick at least one sample.'; return render(); }
+    if (!an) { S.err = 'Choose the analyst.'; return render(); }
+    const late = ids.map((id) => X.find((x) => x.id === id)).filter((x) => day(d) > day(due(x)));
+    if (late.length) { S.err = `The date is after the report time limit of ${late.map((x) => x.reg).join(', ')}. Choose an earlier date.`; return render(); }
+    S.next.lot += 1; const L = S.input === 'seed' ? 'S' : 'I'; const lotNo = `LOT-${L}-2026-12-${String(S.next.lot).padStart(4, '0')}`;
+    ids.forEach((id) => { const x = X.find((y) => y.id === id); Object.assign(x, { state: 'lot', lotNo, analyst: an, intDue: d }); hist(x, `In lot ${lotNo}, allotted to ${P[an].name}`); if (!x.report) x.report = x.input === 'seed' ? { germ: '81', pure: '98.4', moist: '10.1', concl: 'Standard' } : { ai: '19.8', look: 'Clear liquid', concl: 'Standard' }; });
+    log(`lot ${lotNo}: ${ids.length} sample(s) to ${P[an].name}, submit by ${fd(d)}`); S.toast = `Lot ${lotNo} allotted to ${P[an].name}.`; S.sel = {}; S.f = {}; render();
+  },
+  upload: () => { const x = cur(); S.f = { mode: 'upload', file: `Report_${x.code}.pdf`, vals: {}, ok: {} }; log(`uploaded ${S.f.file}; the portal read ${fields(x).length + 1} fields${x.report.unclear ? ', one unclearly' : ''} (simulated)`); render(); },
+  reupload: () => { S.f = {}; render(); },
+  typeIn: () => { S.f = { mode: 'typed', vals: {}, ok: {} }; render(); },
+  submitRes: () => {
+    const x = cur(); const f = S.f; const keys = fields(x).map(([k]) => k).concat('concl');
+    keys.forEach((k) => { if (f.vals[k] == null && f.mode === 'upload') f.vals[k] = k === 'concl' ? x.report.concl : (x.report.read && x.report.read[k]) || x.report[k]; });
+    if (keys.some((k) => !(f.vals[k] || '').trim())) { S.err = 'Every value needs an entry.'; return render(); }
+    if (keys.some((k) => !f.ok[k])) { S.err = 'Tick “Checked” on every value first, after comparing it with the report (BR-L-08).'; return render(); }
+    const corrected = {}; if (f.mode === 'upload') keys.forEach((k) => { const read = k === 'concl' ? x.report.concl : (x.report.read && x.report.read[k]) || x.report[k]; if (f.vals[k] !== read) corrected[k] = read; });
+    x.results = { values: Object.fromEntries(keys.filter((k) => k !== 'concl').map((k) => [k, f.vals[k]])), concl: f.vals.concl, corrected, file: f.file || '', typed: f.mode === 'typed' };
+    if (f.mode === 'typed') x.report = Object.assign({}, x.results.values, { concl: f.vals.concl });
+    x.state = 'checked'; x.returned = ''; hist(x, `${f.mode === 'typed' ? 'Values typed in' : 'Report uploaded and values checked'} by ${me().name}${Object.keys(corrected).length ? ` (${Object.keys(corrected).length} corrected)` : ''}; submitted for verification`);
+    log(`${x.reg}: submitted for verification${Object.keys(corrected).length ? `; corrected: ${Object.keys(corrected).join(', ')}` : ''}`);
+    S.toast = 'Submitted for verification.'; S.stack = []; S.screen = 'lots'; S.section = 'lots'; S.f = {}; render();
+  },
+  passOn: () => { const x = cur(); x.state = 'verified'; hist(x, `Verified by ${me().name}, Lab Incharge; passed on for release`); log(`${x.reg}: verified; waiting for the notified analyst's release`); S.toast = 'Passed on for release.'; S.stack = []; S.screen = 'verify'; S.section = 'verify'; render(); },
+  doReturn: () => { const x = cur(); const t = ($('rtn').value || '').trim(); if (!t) { S.err = 'Say why it goes back.'; return render(); } x.state = 'lot'; x.returned = t; hist(x, `Returned to ${P[x.analyst].name} by ${me().name}: ${t}`); log(`${x.reg}: returned to the analyst`); S.toast = 'Returned to the analyst.'; S.stack = []; S.screen = 'verify'; S.section = 'verify'; render(); },
+  doRelease: () => {
+    const x = cur(); if (!notified(x.input)) { S.err = 'Only the notified analyst for this area and input can release the report.'; return render(); }
+    if (!x.results.typed && x.results.concl !== x.report.concl) return render();
+    x.state = 'released'; hist(x, `Report released by ${me().name}, notified ${me().notified[x.input].split(',')[0]}${x.results.typed ? ' (eSigned)' : ' (signed upload sealed)'}; sealed by hash`);
+    log(`${x.reg}: released${x.results.typed ? ' after the eSign (simulated)' : '; the signed upload sealed by hash, no second signature'}`);
+    log(x.origin !== 'act' ? 'report to the applicant only' : x.input === 'seed' ? 'report to the inspector (Form VII on the result, UXD-201; the next act prepared) and to the firm portal (s.16(1))' : 'report to the inspector, with "Send the report to the firm" (LXD-05)');
+    if (x.partReturn === 'Goes with the report') log('s.15(3): the sealed part goes to the inspector with the report');
+    S.toast = 'Report released.'; S.stack = []; S.screen = 'release'; S.section = 'release'; render();
+  },
+  doTransfer: () => {
+    const ids = Object.keys(S.sel).filter((k) => S.sel[k]); const d = $('dest').value; const r = $('treason').value;
+    if (!ids.length || !d || !r) { S.err = 'Pick the samples, the laboratory and the reason.'; return render(); }
+    ids.forEach((id) => { const x = X.find((y) => y.id === id); x.state = 'transferred'; hist(x, `Transferred by ${me().name} to ${d}: ${r}; the registration code stays`); });
+    log(`transferred ${ids.length} sample(s) to ${d} (${r}); the receiving laboratory accepts or refuses there`); S.toast = 'Transferred.'; S.sel = {}; S.f = {}; render();
+  },
+  setRole: (b) => { const p = P[b.dataset.p]; const i = b.dataset.i; const v = b.dataset.v; if (v) p.roles[i] = v; else delete p.roles[i]; log(`${me().name} set ${p.name}: ${v ? ROLE[v] : 'no role'} for ${INPUT[i]}; visible to the State administrator, who may undo it`); render(); },
+};
+function signIn(k) { S.who = k; S.input = Object.keys(P[k].roles)[0] || 'seed'; S.stack = []; S.f = {}; S.sel = {}; nav('today'); log(`${P[k].name} signed in (${Object.entries(P[k].roles).map(([i, r]) => `${ROLE[r]}, ${INPUT[i]}`).join('; ')})`); }
+function bind() {
+  document.querySelectorAll('[data-sel]').forEach((c) => c.addEventListener('change', () => { S.sel[c.dataset.sel] = c.checked; }));
+  document.querySelectorAll('[data-chk]').forEach((c) => c.addEventListener('change', () => { S.f[c.dataset.chk] = c.checked; }));
+  document.querySelectorAll('[data-fld]').forEach((c) => c.addEventListener('input', () => { S.f[c.dataset.fld] = c.value; }));
+  document.querySelectorAll('[data-val]').forEach((c) => c.addEventListener(c.tagName === 'SELECT' ? 'change' : 'input', () => { S.f.vals[c.dataset.val] = c.value; if (c.tagName === 'SELECT') render(); }));
+  document.querySelectorAll('[data-val]').forEach((c) => { if (c.tagName !== 'SELECT') c.addEventListener('change', () => render()); });
+  document.querySelectorAll('[data-ok]').forEach((c) => c.addEventListener('change', () => { S.f.ok[c.dataset.ok] = c.checked; render(); }));
+  ['an', 'dest', 'treason'].forEach((id) => { const e = $(id); if (e) e.addEventListener('change', () => { S.f[id] = e.value; }); });
+  const i = $('idue'); if (i) i.addEventListener('change', () => { S.f.idue = i.value; });
+  const rt = $('rtn'); if (rt) rt.addEventListener('input', () => { S.f.rtn = rt.value; });
+  const rs = $('reason'); if (rs) rs.addEventListener('change', () => { S.f.reason = rs.value; });
+}
+$('phone').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b || !ACT[b.dataset.act] || b.disabled) return; if (b.tagName === 'TR' && e.target.closest('button, input, select')) return; e.preventDefault(); ACT[b.dataset.act](b); });
+function people() { $('people').innerHTML = Object.entries(P).map(([k, p]) => `<button class="sc" data-p="${k}" aria-pressed="false"><b>${esc(p.name)}</b><br><span class="where">${Object.entries(p.roles).map(([i, r]) => `${ROLE[r]}, ${INPUT[i]}`).join('; ')}${Object.keys(p.notified).length ? ` · notified ${Object.values(p.notified).map((v) => v.split(',')[0]).join(', ')}` : ''}</span></button>`).join(''); }
+$('people').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) signIn(b.dataset.p); });
+$('restart').addEventListener('click', () => { reset(''); people(); $('log').textContent = ''; log('fresh data; signed out'); render(); });
+['cBlindS', 'cBlindI'].forEach((id) => $(id).addEventListener('change', () => { log(`State administrator: blind coding for ${id === 'cBlindS' ? 'seeds' : 'insecticides'} ${$(id).checked ? 'on' : 'off'}`); render(); }));
+$('cMismatch').addEventListener('change', () => { const x = X.find((y) => y.id === 'S6'); if (x && x.state === 'verified') { x.results.concl = $('cMismatch').checked ? 'Standard' : 'Not standard'; log(`S6: the conclusion entered is now "${x.results.concl}", the report says "${x.report.concl}"`); } render(); });
+$('layout').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (!b || b.dataset.view === VIEW) return; VIEW = b.dataset.view; log(`layout: ${desk() ? 'desktop web portal' : 'phone'} (the same screens and rules)`); render(); });
+if (document.documentElement.classList.contains('simple') && NARROW.addEventListener) NARROW.addEventListener('change', () => { VIEW = NARROW.matches ? 'phone' : 'desk'; render(); });
+reset(''); people(); log('signed out; pick a person (or sign in on the screen)'); render();
+if (!document.documentElement.classList.contains('simple')) {
+  const panel = document.querySelector('.wrap > .panel');
+  if (panel) ['#where', '.lbar', '.banner'].forEach((s) => { const el = document.querySelector(s); if (el) panel.parentNode.insertBefore(el, panel); });
+}
+(() => { const fit = () => { const h = [...document.querySelectorAll('.banner, .lbar')].filter((el) => !el.closest('.wrap')).reduce((a, el) => a + el.offsetHeight, 0);
+  document.documentElement.style.setProperty('--above', `${h}px`); }; fit(); addEventListener('resize', fit); })();
+
+// The owner of the shared page sees the prototype controls; everyone else only the phone screen.
+(async () => {
+  try {
+    const user = window.claude && window.claude.use ? await window.claude.use('user') : null;
+    if (user && await user.isOwner()) document.documentElement.classList.remove('simple');
+  } catch (e) { /* stays in the simple view */ }
+})();
+</script>
+
+</body>
+</html>
