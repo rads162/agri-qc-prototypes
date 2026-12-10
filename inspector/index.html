@@ -5508,7 +5508,7 @@ j5Sheet = function () {
   const p = J().prods[S.smpOpen]; if (!['Seeds', 'Insecticides'].includes(p.input)) return h;
   const r = p.rec; const d = S.send;
   const memo = p.input === 'Seeds'
-    ? `<div class="card" style="text-align:left"><b>Memorandum to the Seed Analyst (Form V)</b><br>1. Serial number of the sample: ${esc(r.no)}<br>2. Date and place of collection: ${esc(r.at || '')} · ${esc(anyFirm(J().firm).village)}<br>3. Nature of the articles: ${esc(p.name)}, lot ${esc(r.lot || '—')}</div>`
+    ? `<div class="card" style="text-align:left"><b>Memorandum to the Seed Analyst (Form V)</b><br>1. Serial number of the sample: ${esc(r.no)}<br>2. Date and place of collection: ${esc(r.at || '')} · ${esc(anyFirm(J().firm).village)}<br>3. Nature of the articles: ${esc(p.name)}, lot ${esc(r.lot || '—')}</div>${r.refused ? `<div class="card"><b>Intimation to the Seed Analyst (Seeds Act s.15(3))</b><br>The person from whom sample ${esc(r.no)} was taken refused to accept his portion. Please divide the sample into two parts, seal one and deliver it to the Seed Inspector for production in court.</div>` : ''}`
     : `<div class="card" style="text-align:left"><b>Form V(D) inside the sealed packet; memorandum to the Insecticide Analyst (Form V(E))</b><br>Sample ${esc(r.no)} · ${esc(p.name)} · batch ${esc(r.lot || '—')}</div>`;
   const tick = `<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><input type="checkbox" id="sd_memo" ${d.memo ? 'checked' : ''} style="width:22px;height:22px;margin:0"> The copy of the memorandum and the specimen impression of the seal are sent separately *</label>`;
   return h.replace('<button data-act="j5sendSave"', `${memo}${tick}<button data-act="j5sendSave"`);
@@ -9456,6 +9456,39 @@ const w307Inside = SCREENS.inside;
 SCREENS.inside = function (...a) { const h = w307Inside.apply(this, a); const k = (J() && S.smpOpen != null && J().prods[S.smpOpen] && J().prods[S.smpOpen].rec && J().prods[S.smpOpen].rec.fcoKind) || w307Kind(); return k && k !== 'chemical' ? h.replace(/Forms J, K and P/g, 'Forms J, KI and P') : h; };
 const w307Fin = ACT.j5next;
 ACT.j5next = (b, e) => { const k = w307Kind(); const j = J(); const r = w307Fin(b, e); if (k && j) j.prods.forEach((p) => { if (p.rec && p.input === 'Fertilisers' && !p.rec.fcoKind) p.rec.fcoKind = k; }); return r; };
+
+/* ---------------- UXD-308 (the owner, 2026-12-10): three cases the Acts provide for, as small parts of Portions, not new flows.
+   (1) Insecticides: "Divided into three" or "Three sealed packs taken whole" (Insecticides Act s.22(5) proviso: small containers,
+   and always where the product would deteriorate once opened). (2) Every input: "The person absented himself" with the time;
+   the sample goes ahead (Insecticides Act s.22(5), "unless he wilfully absents himself"); obstruction is recorded at Review as
+   a contravention leading to the direct case (Seeds Act s.19; Insecticides Act s.29(1)(f); FCO cl.28). (3) Seeds: "The dealer
+   refused his portion": portion 2 stays with the inspector, and an intimation to the Seed Analyst goes with Form V (Seeds Act
+   s.15(3)): the analyst divides the laboratory portion in two and returns one part for court. ---------------- */
+const w308Sform = PLACES.sform;
+PLACES.sform = () => {
+  let h = w308Sform(); const m = S.smp; if (!m || m.part !== 4) return h;
+  const box = (id, on, t, sub) => `<label class="row" style="gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" data-act="w308Tick" data-k="${id}" ${on ? 'checked' : ''} style="margin-top:3px"><span>${t}${sub ? `<span class="hint" style="display:block;margin:0">${sub}</span>` : ''}</span></label>`;
+  let top = '';
+  if (m.input === 'Insecticides') {
+    top += `<label class="f">How the sample is taken *</label><div class="chips">${[['divide', 'Divided into three'], ['whole', 'Three sealed packs taken whole']].map(([v, t]) => `<button data-act="w308Packs" data-v="${v}" aria-pressed="${(m.packs || 'divide') === v}">${t}</button>`).join('')}</div>
+      <p class="hint" style="margin:2px 0 6px">${(m.packs || 'divide') === 'whole' ? 'Small packs, or a product that would spoil once opened: take three sealed packs as they are (Insecticides Act s.22(5), proviso).' : 'Divide the sample into three portions in the person\'s presence; he may add his own seal (s.22(5)).'}</p>`;
+    if (m.packs === 'whole') h = h.replace('<h3 style="margin:14px 0 4px">The three portions</h3>', '<h3 style="margin:14px 0 4px">The three sealed packs</h3>');
+  }
+  top += box('absent', m.absent, 'The person absented himself', m.absent ? `Recorded at ${m.absentAt}. The sample goes ahead without him${m.input === 'Insecticides' ? ' (Insecticides Act s.22(5))' : ''}; at Review, record the obstruction as a contravention (direct case).` : 'Only if he refuses to be present or leaves.');
+  if (m.input === 'Seeds') {
+    top += box('refused', m.refused, 'The dealer refused his portion', m.refused ? 'Portion 2 stays with you. An intimation goes to the Seed Analyst with Form V: he divides the laboratory portion in two and returns one part to you for court (Seeds Act s.15(3)).' : '');
+    if (m.refused) h = h.replace('<b>2 With the dealer</b>', '<b>2 Refused by the dealer: kept with you</b>');
+  }
+  return h.replace(/(<h3 style="margin:14px 0 4px">The three (?:portions|packets|sealed packs)<\/h3>)/, `$1${top}`);
+};
+Object.assign(ACT, {
+  w308Packs: (b) => { S.smp.packs = b.dataset.v; render(); },
+  w308Tick: (b) => { const m = S.smp; const k = b.dataset.k; m[k] = !m[k]; if (k === 'absent') m.absentAt = m.absent ? new Date().toTimeString().slice(0, 5) : ''; render(); },
+});
+const w308Next = ACT.j5next;
+ACT.j5next = (b, e) => { const m = S.smp; const keep = m && m.part === 4 ? { packs: m.packs, absent: m.absent, absentAt: m.absentAt, refused: m.refused, k: m.k } : null; const r = w308Next(b, e);
+  if (keep && !S.smp) { const p = J().prods[keep.k]; if (p && p.rec) Object.assign(p.rec, { packs: keep.packs || '', absent: !!keep.absent, absentAt: keep.absentAt || '', refused: !!keep.refused }); }
+  return r; };
 
 render();
 
