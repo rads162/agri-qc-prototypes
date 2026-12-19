@@ -361,7 +361,7 @@ const district = () => {
 
 /* ---------- menu (the same items in both layouts: RMD-21) ---------- */
 const MENU_DSAO = [
-  [null, [['home', 'Home']]],
+  [null, [['home', 'My Work']]],
   ['Decide', [['refs', 'Licence referrals', 'refs'], ['orders', 'Orders and suspensions', 'lift'], ['divs', 'Shop divisions', 'divs'], ['late', 'Late steps', 'late']]],
   ['Supervise', [['insp', 'Inspections'], ['samp', 'Sampling watch'], ['court', 'Court cases'], ['seized', 'Seized stock'], ['intel', 'Intelligence sent']]],
   ['District', [['dash', 'Dashboard'], ['people', 'Inspectors in your area']]],
@@ -370,7 +370,7 @@ const MENU_DSAO = [
 ];
 // the D.Q.C.I.'s menu (RMD-42, RMD-45): its own duties first, the DSAO's district screens reused where the capability is the same (RMD-36)
 const MENU_DQCI = [
-  [null, [['home', 'Home']]],
+  [null, [['home', 'My Work']]],
   ['My duties', [['mfg', 'Manufacturers due', 'mfg'], ['grades', 'Sampling by company and grade', 'grades'], ['forum', 'Consumer-forum register', 'forum']]],
   ['District (read only)', [['insp', 'Inspections'], ['samp', 'Sampling watch'], ['court', 'Court cases'], ['seized', 'Seized stock'], ['intel', 'Intelligence sent']]],
   ['District', [['dash', 'Dashboard'], ['people', 'Inspectors in your area']]],
@@ -395,8 +395,8 @@ const fig = (n, label, go) => n ? `<button type="button" class="figb" data-go="$
 const SCREENS = {
   home() {
     const w = waiting(), d = district(), none = !(w.refs + w.divs + w.lift + w.late);
-    return { id:'D-01', title:'Home', refs:'J-D3 · RMD-31', html:`
-      <h2>Waiting on you</h2><p class="sub">DSAO, Pune (sample post) · ${TODAY}</p>
+    return { id:'D-01', title:'My Work', refs:'J-D3 · RMD-31', html:`
+      <h2>My Work</h2><p class="sub">DSAO, Pune (sample post) · ${TODAY}</p>
       ${none ? '<div class="msg ok">Nothing waits on you.</div>' : `<div class="wait">
         <button type="button" data-go="refs" ${w.refs ? '' : 'disabled'}><b>${w.refs}</b><span>Licence referrals to decide</span></button>
         <button type="button" data-go="divs" ${w.divs ? '' : 'disabled'}><b>${w.divs}</b><span>Shop divisions to approve</span></button>
@@ -725,12 +725,12 @@ function render() {
   } else {
     const isTop = TOP.has(S.route);
     const q = S.role === 'DQCI', jj = S.role === 'DJDA', dq = S.role === 'DQC', cm = S.role === 'COM', sa = S.role === 'SA';
-    const bb = q ? [['home', 'Home', ''], ['mfg', 'Manufacturers', 'mfg'], ['dash', 'District', ''], ['ann', 'Announce', ''], ['more', 'More', '']]
-      : jj ? [['home', 'Home', ''], ['jcons', 'Consent', 'cons'], ['dash', 'Division', ''], ['ann', 'Announce', ''], ['more', 'More', '']]
-      : dq ? [['home', 'Home', ''], ['srefs', 'Licences', 'refs'], ['dash', 'State', ''], ['sppl', 'Officers', 'ofc'], ['more', 'More', '']]
-      : cm ? [['home', 'Home', ''], ['capps', 'Appeals', 'app'], ['dash', 'State', ''], ['alerts', 'Alerts', ''], ['more', 'More', '']]
-      : sa ? [['home', 'Home', ''], ['asets', 'Settings', 'ret'], ['alog', 'Log', ''], ['aposts', 'Posts', ''], ['more', 'More', '']]
-      : [['home', 'Home', ''], ['refs', 'Referrals', 'refs'], ['dash', 'District', ''], ['ann', 'Announce', ''], ['more', 'More', '']];
+    const bb = q ? [['home', 'My Work', ''], ['mfg', 'Manufacturers', 'mfg'], ['dash', 'District', ''], ['ann', 'Announce', ''], ['more', 'More', '']]
+      : jj ? [['home', 'My Work', ''], ['jcons', 'Consent', 'cons'], ['dash', 'Division', ''], ['ann', 'Announce', ''], ['more', 'More', '']]
+      : dq ? [['home', 'My Work', ''], ['srefs', 'Licences', 'refs'], ['dash', 'State', ''], ['sppl', 'Officers', 'ofc'], ['more', 'More', '']]
+      : cm ? [['home', 'My Work', ''], ['capps', 'Appeals', 'app'], ['dash', 'State', ''], ['alerts', 'Alerts', ''], ['more', 'More', '']]
+      : sa ? [['home', 'My Work', ''], ['asets', 'Settings', 'ret'], ['alog', 'Log', ''], ['aposts', 'Posts', ''], ['more', 'More', '']]
+      : [['home', 'My Work', ''], ['refs', 'Referrals', 'refs'], ['dash', 'District', ''], ['ann', 'Announce', ''], ['more', 'More', '']];
     const inBar = q ? ['mfg', 'ann'] : jj ? ['jcons', 'ann'] : dq ? ['srefs', 'sppl'] : cm ? ['capps', 'dash', 'alerts'] : sa ? ['asets', 'alog', 'aposts'] : ['refs', 'ann'];
     const moreN = q ? w.grades + w.forum : jj ? w.ref + w.tgt + w.late + (w.app || 0) : dq ? w.cfg + w.tgt + w.late + w.legal : cm || sa ? 0 : w.divs + w.lift + w.late;
     fr.innerHTML = `<div class="phone"><div class="ptop">${isTop ? '' : '<button type="button" class="topbtn" data-act="back" aria-label="Back">‹ Back</button>'}<span class="grow">${esc(sc.title)}</span><button type="button" class="topbtn" data-go="alerts" aria-label="Alerts">Alerts${alerts ? ` ${alerts}` : ''}</button></div>
@@ -828,7 +828,7 @@ function act(a, t, e) {
     log(`Order DSAO-PUNE/2026/${no} issued (hash fixed): ${status}; takes effect ${TODAY}; names the DJDA, Pune division as the appeal authority; seller told in the seller portal${S.sms ? ' and by SMS' : ''}; ${r.inspector} told; nothing written back to e-Parwana (DQ-12)`);
     toast(`Order ${no} issued.`); go('order', no); return;
   }
-  if (a === 'route-dqc') { const r = S.D.referrals.find((x) => x.id === t.dataset.id); r.status = 'routed'; S.D.referrals.push(Object.assign(JSON.parse(JSON.stringify(r)), { id:`${r.id}Q`, dqc:true, status:'waiting', received:`${TODAY} (sent on by the DSAO, Pune)` })); S.D.salerts.unshift([`State-level referral sent on by the DSAO, Pune: ${r.firm}`, 'srefs']); log(`${r.firm}: referral sent to the Director QC (State-level licence); it arrives in the Director QC's "Waiting on you"`); toast('Sent to the Director QC.'); go('refs', null); return; }
+  if (a === 'route-dqc') { const r = S.D.referrals.find((x) => x.id === t.dataset.id); r.status = 'routed'; S.D.referrals.push(Object.assign(JSON.parse(JSON.stringify(r)), { id:`${r.id}Q`, dqc:true, status:'waiting', received:`${TODAY} (sent on by the DSAO, Pune)` })); S.D.salerts.unshift([`State-level referral sent on by the DSAO, Pune: ${r.firm}`, 'srefs']); log(`${r.firm}: referral sent to the Director QC (State-level licence); it arrives in the Director QC's My Work`); toast('Sent to the Director QC.'); go('refs', null); return; }
   if (a === 'lift') { const o = S.D.orders.find((x) => x.no === t.dataset.no); o.open = false; o.lifted = TODAY; o.status = 'In force again (suspension lifted)'; log(`Order ${o.no}: suspension lifted (hash fixed); seller and inspector told`); toast('Suspension lifted.'); render(); return; }
   if (a === 'approve-div') { const d = S.D.divisions.find((x) => x.taluka === t.dataset.t); d.status = 'approved'; d.when = TODAY; d.reason = ''; log(`Division of ${d.taluka} approved; shop lists change from ${TODAY}; open work stays with the officer who began it (UXD-77); both inspectors told`); toast('Division approved. Both inspectors were told.'); go('divs', null); return; }
   if (a === 'find') { const i = S.D.late.findIndex((x) => x.id === t.dataset.id); const l = S.D.late.splice(i, 1)[0]; S.D.found.push({ who:l.who, step:l.step, v:t.dataset.v + ((S.lateRemark || {})[l.id] ? ` · "${S.lateRemark[l.id]}"` : '') }); log(`Finding on ${l.who}: ${t.dataset.v}; ${l.who} told`); toast(`Found ${t.dataset.v.toLowerCase()}.`); render(); return; }
@@ -902,11 +902,11 @@ SCREENS.alerts = () => (S.role === 'DQCI' ? { id:'Q-08', title:'Alerts', refs:'A
   ${list(['Alert'], (S.empty ? [] : S.D.qalerts).map((a) => ({ go:a[1], cells:[esc(a[0])] })), { empty:'No alerts.' })}` } : alertsDSAO());
 SCREENS.qdenied = () => ({ id:'', title:'Not available', refs:'Gate 1 rule G5 · matrix', html:`
   <h2>Not available to the ${ROLE_NAME[S.role]}</h2><div class="msg err">This screen belongs to another role's work (the DSAO's licensing, divisions and late-step findings; the D.Q.C.I.'s register and watches; the DJDA's consent, referee and targets). The server refuses it for the ${ROLE_NAME[S.role]}'s post; hiding the menu item is not the permission (brief 15.5).</div>
-  <button type="button" class="btn alt" data-go="home">Go to Home</button>` });
+  <button type="button" class="btn alt" data-go="home">Go to My Work</button>` });
 SCREENS.qhome = () => {
   const w = qdue(), d = district(), none = !(w.mfg + w.forum + w.grades);
-  return { id:'Q-01', title:'Home', refs:'G1 · J-Q1 · RMD-42, RMD-36', html:`
-    <h2>Due for you</h2><p class="sub">D.Q.C.I., Pune (sample post) · ${TODAY}</p>
+  return { id:'Q-01', title:'My Work', refs:'G1 · J-Q1 · RMD-42, RMD-36', html:`
+    <h2>My Work</h2><p class="sub">D.Q.C.I., Pune (sample post) · ${TODAY}</p>
     ${none ? '<div class="msg ok">Nothing due for you.</div>' : `<div class="wait">
       <button type="button" data-go="mfg" ${w.mfg ? '' : 'disabled'}><b>${w.mfg}</b><span>Manufacturing units due before Rabi 2026${w.overdue ? ` (${w.overdue} overdue)` : ''}</span></button>
       <button type="button" data-go="forum" ${w.forum ? '' : 'disabled'}><b>${w.forum}</b><span>Consumer-forum hearings in the next ${S.D.alertDays} days</span></button>
@@ -1043,7 +1043,7 @@ const DQCI_ONLY = new Set(['mfg', 'unit', 'grades', 'forum', 'fcase', 'fnew']);
 const DJDA_ONLY = new Set(['jcons', 'jcon', 'jref', 'jre', 'jtgt', 'jlate', 'jmfg', 'jseed']);
 ['jcons', 'jref', 'jtgt', 'jlate', 'jmfg', 'jseed'].forEach((r) => TOP.add(r));
 const MENU_DJDA = [
-  [null, [['home', 'Home']]],
+  [null, [['home', 'My Work']]],
   ['Decide', [['jcons', 'Consent requests', 'cons'], ['jref', 'Referee appeals', 'ref'], ['jtgt', 'Inspector-wise targets', 'tgt'], ['jlate', 'Late steps escalated', 'late']]],
   ['Watch', [['jmfg', 'Manufacturers'], ['jseed', 'Seed sampling'], ['insp', 'Inspections (Pune, sample)'], ['court', 'Court cases (Pune, sample)'], ['seized', 'Seized stock (Pune, sample)'], ['intel', 'Intelligence sent']]],
   ['Division', [['dash', 'Dashboard'], ['people', 'Inspectors in your area']]],
@@ -1100,8 +1100,8 @@ SCREENS.alerts = () => (S.role === 'DJDA' ? { id:'J-12', title:'Alerts', refs:'A
   ${list(['Alert'], (S.empty ? [] : S.D.jalerts).map((a) => ({ go:a[1], cells:[esc(a[0])] })), { empty:'No alerts.' })}` } : alertsQ());
 SCREENS.jhome = () => {
   const w = jdue(), none = !(w.cons + w.ref + w.tgt + w.late);
-  return { id:'J-01', title:'Home', refs:'H1, H10 · J-J4 · RMD-57', html:`
-    <h2>Waiting on you</h2><p class="sub">DJDA, Pune division (sample post) · ${TODAY}</p>
+  return { id:'J-01', title:'My Work', refs:'H1, H10 · J-J4 · RMD-57', html:`
+    <h2>My Work</h2><p class="sub">DJDA, Pune division (sample post) · ${TODAY}</p>
     ${none ? '<div class="msg ok">Nothing waits on you.</div>' : `<div class="wait">
       <button type="button" data-go="jcons" ${w.cons ? '' : 'disabled'}><b>${w.cons}</b><span>Consent requests to decide</span></button>
       <button type="button" data-go="jref" ${w.ref ? '' : 'disabled'}><b>${w.ref}</b><span>Referee appeals to decide</span></button>
@@ -1293,7 +1293,7 @@ qact = function (a, t) { const r = qactJIntel(a, t); if (a === 'q-intel' && t.da
 (() => { const g = document.querySelector('[data-ev="reset"]'); if (g) g.insertAdjacentHTML('beforebegin', '<button type="button" class="sc" data-djda-only data-ev="j-fail">Referee result arrives: fail</button><button type="button" class="sc" data-djda-only data-ev="j-pass">Referee result arrives: pass</button><button type="button" class="sc" data-djda-only data-ev="j-r2">Seller asks for round 2</button>'); })();
 const renderControlsJBase = renderControls;
 renderControls = function () { renderControlsJBase(); document.querySelectorAll('[data-djda-only]').forEach((el) => { el.style.display = S.role === 'DJDA' ? '' : 'none'; }); };
-const JJUMP = [['home', 'J-01 Home: Waiting on you'], ['jcons', 'J-02 Consent requests'], ['jcon:K2', 'J-03 A late consent request'], ['jref', 'J-04 Referee appeals'], ['jre:F1', 'J-05 Round 1 to decide'], ['jre:F2', 'J-05 Round 2 to decide'], ['jtgt', 'J-06 Inspector-wise targets'], ['jmfg', 'J-07 Manufacturers'], ['jseed', 'J-08 Seed sampling'], ['jlate', 'J-09 Late steps escalated'], ['dash', 'J-10 Division dashboard'], ['inspect', 'J-11 Inspect'], ['alerts', 'J-12 Alerts'], ['people', 'D-19 Inspectors in your area (shared)'], ['ann', 'D-16 Announcements (shared)'], ['refs', 'A DSAO screen (refused)']];
+const JJUMP = [['home', 'J-01 My Work'], ['jcons', 'J-02 Consent requests'], ['jcon:K2', 'J-03 A late consent request'], ['jref', 'J-04 Referee appeals'], ['jre:F1', 'J-05 Round 1 to decide'], ['jre:F2', 'J-05 Round 2 to decide'], ['jtgt', 'J-06 Inspector-wise targets'], ['jmfg', 'J-07 Manufacturers'], ['jseed', 'J-08 Seed sampling'], ['jlate', 'J-09 Late steps escalated'], ['dash', 'J-10 Division dashboard'], ['inspect', 'J-11 Inspect'], ['alerts', 'J-12 Alerts'], ['people', 'D-19 Inspectors in your area (shared)'], ['ann', 'D-16 Announcements (shared)'], ['refs', 'A DSAO screen (refused)']];
 
 /* ---------- the Director QC: screens S-01 to S-16 (RMD-72 to RMD-85; director-qc/04) ---------- */
 // the Department's 8 divisions and 34 districts (config/geo/divisions.yaml, from the Guideline's target tables)
@@ -1303,7 +1303,7 @@ const DQC_ONLY = new Set(['srefs', 'sref', 'sorders', 'sorder', 'stgt', 'scfgs',
 const DQC_NOT = new Set(['insp', 'taluka', 'who', 'samp', 'court', 'seized', 'intel']); // the district's own lists: the Director QC opens them through a division and district (Pune's as the sample)
 ['srefs', 'sorders', 'stgt', 'scfgs', 'sppl', 'slate', 'srep'].forEach((r) => TOP.add(r));
 const MENU_DQC = [
-  [null, [['home', 'Home']]],
+  [null, [['home', 'My Work']]],
   ['Decide', [['srefs', 'State-level licences', 'refs'], ['sorders', 'Orders and suspensions', 'lift'], ['stgt', 'District targets', 'tgt'], ['scfgs', 'Configuration changes', 'cfg'], ['slate', 'Late acts and legal limits', 'late']]],
   ['Officers', [['sppl', 'Officers and posts', 'ofc'], ['people', 'Inspectors in your area']]],
   ['State', [['dash', 'Dashboard'], ['srep', 'Reports (downloads)']]],
@@ -1373,8 +1373,8 @@ SCREENS.alerts = () => (S.role === 'DQC' ? { id:'S-16', title:'Alerts', refs:'Al
   ${list(['Alert'], (S.empty ? [] : S.D.salerts).map((a) => ({ go:a[1], cells:[esc(a[0])] })), { empty:'No alerts.' })}` } : alertsJ());
 SCREENS.shome = () => {
   const w = sdue(), none = !(w.legal + w.refs + w.cfg + w.ofc + w.late + w.tgt);
-  return { id:'S-01', title:'Home', refs:'K1, K7 · J-S5 · RMD-79', html:`
-    <h2>Waiting on you</h2><p class="sub">Director QC, Maharashtra (sample post) · ${TODAY}</p>
+  return { id:'S-01', title:'My Work', refs:'K1, K7 · J-S5 · RMD-79', html:`
+    <h2>My Work</h2><p class="sub">Director QC, Maharashtra (sample post) · ${TODAY}</p>
     ${w.legal ? `<div class="msg err">${w.legal} legal limit passed: a period set by law or the Guideline has run out (RMD-78). <button type="button" class="lnk" data-go="slate">Open the legal limits</button></div>` : ''}
     ${none ? '<div class="msg ok">Nothing waits on you.</div>' : `<div class="wait">
       <button type="button" data-go="srefs" ${w.refs ? '' : 'disabled'}><b>${w.refs}</b><span>State-level licence referrals to decide</span></button>
@@ -1641,7 +1641,7 @@ fireEvent = function (ev) {
   return fireEventSBase(ev);
 };
 (() => { const g = document.querySelector('[data-ev="reset"]'); if (g) g.insertAdjacentHTML('beforebegin', '<button type="button" class="sc" data-dqc-only data-ev="s-cfg">State administrator prepares a change</button><button type="button" class="sc" data-dqc-only data-ev="s-prop">Officer list re-import proposes a transfer</button>'); })();
-const SJUMP = [['home', 'S-01 Home: Waiting on you'], ['sdiv:Nashik', 'S-02 A division'], ['srefs', 'S-03 State-level licences'], ['sref:SR1', 'S-04 A State-level referral'], ['sorders', 'S-05 Orders and suspensions'], ['sorder:0021', 'S-06 Order with condition met'], ['stgt', 'S-07 District targets'], ['scfgs', 'S-08 Configuration changes'], ['scfg:C1', 'S-09 A change to approve'], ['scfg:C3', 'S-09 One you prepared (refused)'], ['sppl', 'S-10 Officers and posts'], ['sofc:O1', 'S-11 An inspector'], ['slate', 'S-12 Late acts and legal limits'], ['srep', 'S-13 Reports (downloads)'], ['dash', 'S-14 State dashboard'], ['inspect', 'S-15 Inspect'], ['alerts', 'S-16 Alerts'], ['people', 'Inspectors in your area (the State)'], ['ann', 'D-16 Announcements (shared)'], ['refs', 'A DSAO screen (refused)'], ['jcons', 'A DJDA screen (refused)']];
+const SJUMP = [['home', 'S-01 My Work'], ['sdiv:Nashik', 'S-02 A division'], ['srefs', 'S-03 State-level licences'], ['sref:SR1', 'S-04 A State-level referral'], ['sorders', 'S-05 Orders and suspensions'], ['sorder:0021', 'S-06 Order with condition met'], ['stgt', 'S-07 District targets'], ['scfgs', 'S-08 Configuration changes'], ['scfg:C1', 'S-09 A change to approve'], ['scfg:C3', 'S-09 One you prepared (refused)'], ['sppl', 'S-10 Officers and posts'], ['sofc:O1', 'S-11 An inspector'], ['slate', 'S-12 Late acts and legal limits'], ['srep', 'S-13 Reports (downloads)'], ['dash', 'S-14 State dashboard'], ['inspect', 'S-15 Inspect'], ['alerts', 'S-16 Alerts'], ['people', 'Inspectors in your area (the State)'], ['ann', 'D-16 Announcements (shared)'], ['refs', 'A DSAO screen (refused)'], ['jcons', 'A DJDA screen (refused)']];
 
 /* ---------- controls ---------- */
 function renderControls() {
@@ -1655,8 +1655,8 @@ function renderControls() {
   document.querySelectorAll('[data-dsao-only]').forEach((el) => { el.style.display = S.role === 'DSAO' ? '' : 'none'; });
   document.querySelectorAll('[data-dqc-only]').forEach((el) => { el.style.display = S.role === 'DQC' ? '' : 'none'; });
 }
-const QJUMP = [['home', 'Q-01 Home: Due for you'], ['mfg', 'Q-02 Manufacturers due'], ['unit:M5', 'Q-03 An overdue unit'], ['grades', 'Q-04 Sampling by company and grade'], ['forum', 'Q-05 Consumer-forum register'], ['fcase:C1', 'Q-06 A case with a hearing soon'], ['inspect', 'Q-07 Inspect'], ['alerts', 'Q-08 Alerts'], ['dash', 'D-18 Dashboard (shared)'], ['people', 'D-19 Inspectors in your area (shared)'], ['who:A.O.(TAO) Baramati', 'D-11 An inspector\'s items (shared)'], ['ann', 'D-16 Announcements (shared)'], ['refs', 'A DSAO screen (refused)']];
-const DJUMP = [['home', 'D-01 Home'], ['refs', 'D-02 Licence referrals'], ['ref:R1', 'D-03 Referral (Patil Traders)'], ['ref:R5', 'D-03 State-level licence (exception)'], ['orders', 'D-04 Orders and suspensions'], ['order:0139', 'D-05 Order with condition met'], ['divs', 'D-06 Shop divisions'], ['div:Baramati', 'D-07 Division to approve'], ['late', 'D-08 Late steps'], ['insp', 'D-09 Inspections'], ['who:A.O.(TAO) Baramati', 'D-11 An inspector\'s items'], ['samp', 'D-12 Sampling watch'], ['court', 'D-13 Court cases'], ['seized', 'D-14 Seized stock'], ['intel', 'D-15 Intelligence sent'], ['ann', 'D-16 Announcements'], ['dash', 'D-18 Dashboard'], ['people', 'D-19 Inspectors in your area'], ['inspect', 'D-20 Inspect'], ['alerts', 'D-21 Alerts']];
+const QJUMP = [['home', 'Q-01 My Work'], ['mfg', 'Q-02 Manufacturers due'], ['unit:M5', 'Q-03 An overdue unit'], ['grades', 'Q-04 Sampling by company and grade'], ['forum', 'Q-05 Consumer-forum register'], ['fcase:C1', 'Q-06 A case with a hearing soon'], ['inspect', 'Q-07 Inspect'], ['alerts', 'Q-08 Alerts'], ['dash', 'D-18 Dashboard (shared)'], ['people', 'D-19 Inspectors in your area (shared)'], ['who:A.O.(TAO) Baramati', 'D-11 An inspector\'s items (shared)'], ['ann', 'D-16 Announcements (shared)'], ['refs', 'A DSAO screen (refused)']];
+const DJUMP = [['home', 'D-01 My Work'], ['refs', 'D-02 Licence referrals'], ['ref:R1', 'D-03 Referral (Patil Traders)'], ['ref:R5', 'D-03 State-level licence (exception)'], ['orders', 'D-04 Orders and suspensions'], ['order:0139', 'D-05 Order with condition met'], ['divs', 'D-06 Shop divisions'], ['div:Baramati', 'D-07 Division to approve'], ['late', 'D-08 Late steps'], ['insp', 'D-09 Inspections'], ['who:A.O.(TAO) Baramati', 'D-11 An inspector\'s items'], ['samp', 'D-12 Sampling watch'], ['court', 'D-13 Court cases'], ['seized', 'D-14 Seized stock'], ['intel', 'D-15 Intelligence sent'], ['ann', 'D-16 Announcements'], ['dash', 'D-18 Dashboard'], ['people', 'D-19 Inspectors in your area'], ['inspect', 'D-20 Inspect'], ['alerts', 'D-21 Alerts']];
 /* ---------- the DJDA: appeals against the DSAO's licensing order, screens J-13 and J-14 (H15, journey J-J9; RMD-87, RMD-88, RMD-90) ---------- */
 const AP_REF = {
   AP1:{ inspection:'08 Oct 2026 by A.O.(PS) Indapur: point 15, records of the last three years not preserved', notice:'Notice issued 08 Oct 2026; reply within 8 days (by 16 Oct 2026)', reply:'Reply 15 Oct 2026: "Records were damaged in the July flood; the rest will be produced."', verify:'Not complied: no records produced at the second visit (30 Oct 2026)' },
@@ -1787,7 +1787,7 @@ const COM_ONLY = new Set(['capps', 'capp']);
 const COM_OK = new Set(['home', 'capps', 'capp', 'dash', 'sdiv', 'alerts']); // the matrix gives the Commissioner nothing else (RMD-07)
 TOP.add('capps');
 const MENU_COM = [
-  [null, [['home', 'Home']]],
+  [null, [['home', 'My Work']]],
   ['Decide', [['capps', 'Licensing appeals', 'app']]],
   ['State', [['dash', 'Dashboard']]],
 ];
@@ -1820,8 +1820,8 @@ const caState = (a) => (a.status === 'waiting' ? '<span class="tag solid">To dec
 const homeC = SCREENS.home, dashC = SCREENS.dash, alertsC = SCREENS.alerts;
 SCREENS.home = () => (S.role !== 'COM' ? homeC() : (() => {
   const n = cdue().app;
-  return { id:'C-01', title:'Home', refs:'M1, M2 · J-C2 · RMD-92', html:`
-    <h2>Waiting on you</h2><p class="sub">Commissioner of Agriculture, Maharashtra (sample post) · ${TODAY}</p>
+  return { id:'C-01', title:'My Work', refs:'M1, M2 · J-C2 · RMD-92', html:`
+    <h2>My Work</h2><p class="sub">Commissioner of Agriculture, Maharashtra (sample post) · ${TODAY}</p>
     ${n ? `<div class="wait"><button type="button" data-go="capps"><b>${n}</b><span>Appeals against the Director QC's order to decide</span></button></div>` : '<div class="msg ok">Nothing waits on you.</div>'}
     ${sstateTable()}
     <p class="sub" style="margin-top:12px">The same State figures as the Director QC's (RMD-92); each division opens its districts, read only.</p>` };
@@ -1923,14 +1923,14 @@ fireEvent = function (ev) {
 (() => { const g = document.querySelector('[data-ev="reset"]'); if (g) g.insertAdjacentHTML('beforebegin', '<button type="button" class="sc" data-com-ev data-ev="c-appeal">Seller appeals order 0021 to the Commissioner (seller portal)</button>'); })();
 const renderControlsCA = renderControls;
 renderControls = function () { renderControlsCA(); document.querySelectorAll('[data-com-ev]').forEach((el) => { el.style.display = S.role === 'DQC' || S.role === 'COM' ? '' : 'none'; }); };
-const CJUMP = [['home', 'C-01 Home: Waiting on you'], ['capps', 'C-02 Licensing appeals'], ['capp:CA1', 'C-03 Appeal within the period (seeds)'], ['capp:CA2', 'C-03 Appeal after the period (fertiliser)'], ['capp:CA3', 'C-03 Appeal, period not set (insecticides)'], ['dash', 'C-04 State dashboard'], ['sdiv:Latur', 'S-02 A division (shared)'], ['alerts', 'C-05 Alerts'], ['srefs', 'A Director QC screen (refused)']];
+const CJUMP = [['home', 'C-01 My Work'], ['capps', 'C-02 Licensing appeals'], ['capp:CA1', 'C-03 Appeal within the period (seeds)'], ['capp:CA2', 'C-03 Appeal after the period (fertiliser)'], ['capp:CA3', 'C-03 Appeal, period not set (insecticides)'], ['dash', 'C-04 State dashboard'], ['sdiv:Latur', 'S-02 A division (shared)'], ['alerts', 'C-05 Alerts'], ['srefs', 'A Director QC screen (refused)']];
 
 /* ---------- the State administrator (seventh role): screens A-01 to A-07 (A1 to A7; journeys J-A1 to J-A4; RMD-100 to RMD-106; state-admin/04) ---------- */
 const SA_ONLY = new Set(['asets', 'aset', 'alog', 'aposts', 'apost']);
 const SA_OK = new Set(['home', 'asets', 'aset', 'alog', 'aposts', 'apost', 'alerts']); // configures, never decides (ADR-013, RMD-100)
 ['asets', 'alog', 'aposts'].forEach((r) => TOP.add(r));
 const MENU_SA = [
-  [null, [['home', 'Home']]],
+  [null, [['home', 'My Work']]],
   ['Settings', [['asets', 'All settings', 'ret'], ['alog', 'Change log']]],
   ['Officers', [['aposts', 'Posts (other than inspectors)']]],
 ];
@@ -1999,8 +1999,8 @@ function adue() {
 const homeA = SCREENS.home, alertsA = SCREENS.alerts;
 SCREENS.home = () => (S.role !== 'SA' ? homeA() : (() => {
   const w = adue(), n = (k) => (S.empty ? 0 : S.D.asets.filter((s) => s.kind === k).length);
-  return { id:'A-01', title:'Home', refs:'A1, A6, A7 · J-A1 to J-A4 · RMD-105', html:`
-    <h2>Waiting on you</h2><p class="sub">State administrator, Commissionerate of Agriculture, Pune (sample post) · ${TODAY}</p>
+  return { id:'A-01', title:'My Work', refs:'A1, A6, A7 · J-A1 to J-A4 · RMD-105', html:`
+    <h2>My Work</h2><p class="sub">State administrator, Commissionerate of Agriculture, Pune (sample post) · ${TODAY}</p>
     ${w.ret ? `<div class="wait"><button type="button" data-go="alog"><b>${w.ret}</b><span>Changes returned by the Director QC</span></button></div>` : '<div class="msg ok">Nothing waits on you.</div>'}
     <h3>The settings</h3>
     <div class="figs">${fig(w.wait, 'Waiting for the Director QC', 'asets')}${fig(n('law'), 'Per the Guideline or an Act', 'asets')}${fig(n('portal'), 'Portal limits', 'asets')}${fig(w.prop, 'Proposed, to confirm (the Department)', 'asets')}${fig(n('switch'), 'Switches', 'asets')}</div>
@@ -2132,7 +2132,7 @@ qButtons = function () {
   if (h) h.disabled = !((q.who || '').trim() && /^\d{6}$/.test((q.code || '').trim()) && q.on);
   if (c) c.disabled = !(q.chg && q.on);
 };
-const AJUMP = [['home', 'A-01 Home: Waiting on you'], ['asets', 'A-02 All settings'], ['aset:T1', 'A-03 A rule waiting for the Director QC'], ['aset:T5a', 'A-03 A rule (portal limit)'], ['aset:R3', 'A-03 A rule from the Guideline'], ['aset:T4f', 'A-03 Proposed, to confirm'], ['aset:C1b', 'A-03 A switch'], ['aset:C7', 'A-03 A day-to-day setting'], ['alog', 'A-04 Change log'], ['aposts', 'A-05 Posts'], ['apost:P4', 'A-06 A vacant post'], ['alerts', 'A-07 Alerts'], ['srefs', 'A Director QC screen (refused)']];
+const AJUMP = [['home', 'A-01 My Work'], ['asets', 'A-02 All settings'], ['aset:T1', 'A-03 A rule waiting for the Director QC'], ['aset:T5a', 'A-03 A rule (portal limit)'], ['aset:R3', 'A-03 A rule from the Guideline'], ['aset:T4f', 'A-03 Proposed, to confirm'], ['aset:C1b', 'A-03 A switch'], ['aset:C7', 'A-03 A day-to-day setting'], ['alog', 'A-04 Change log'], ['aposts', 'A-05 Posts'], ['apost:P4', 'A-06 A vacant post'], ['alerts', 'A-07 Alerts'], ['srefs', 'A Director QC screen (refused)']];
 
 /* ---------- RMD-98: the release switch, Phase 1 / Phase 2 (10_phase_sorting.md). Phase 1 is the default; Phase 2 adds the
    inspectors' explanations of late steps and the senior officers' actions on them, and the link from the consumer-forum register

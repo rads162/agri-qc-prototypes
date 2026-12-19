@@ -196,7 +196,7 @@ html.simple .banner, html.simple .panel, html.simple #where { display:none !impo
 html.simple .wrap { grid-template-columns:minmax(0,380px); justify-content:center; }
 </style>
 <script>document.documentElement.classList.add("simple");</script>
-<div class="banner"><b>PROTOTYPE</b> · Laboratory module (the laboratory's side of a sample), lab UX workstream: decisions LXD-01 to LXD-12, screens LS-01 to LS-13 of `02_design.md`, as the desktop web portal and the phone. Low fidelity, every server answer SIMULATED, every laboratory, person, firm and number made up.</div>
+<div class="banner"><b>PROTOTYPE</b> · Laboratory module (the laboratory's side of a sample), lab UX workstream: decisions LXD-01 to LXD-13, screens LS-01 to LS-13 (LS-05 not in Phase 1) of `02_design.md`, as the desktop web portal and the phone. Low fidelity, every server answer SIMULATED, every laboratory, person, firm and number made up.</div>
 <div class="lbar"><span class="lbl">Layout</span><div class="seg" role="group" aria-label="Layout" id="layout"><button type="button" data-view="desk" aria-pressed="true">Desktop (web portal)</button><button type="button" data-view="phone" aria-pressed="false">Phone</button></div><span class="lbl">The same screens, rules and words in both; designed desktop first (LXD-03)</span></div>
 
 <div class="wrap">
@@ -270,7 +270,6 @@ function freshSamples() {
     S0({ id: 'S5', input: 'seed', state: 'checked', insNo: 'SMP-PUN-2026-0265', firm: 'Kisan Seva Kendra', place: 'Junnar, Pune', product: 'Gram, Digvijay, certified', brand: 'Mahabeej', lot: 'GR-0712', claims: 'Germination 85 %, physical purity 98 %', tests: ['Germination', 'Physical purity'], sampled: '2026-11-20', sent: '2026-11-22', accepted: '2026-11-24', reg: 'PUN/S/2026-27/0388', code: 'L-S-0388', seal: 'Intact', lotNo: 'LOT-S-2026-11-0011', analyst: 'B', intDue: '2026-12-08', how: 'By hand', inspector: 'N. Gaikwad', report: { germ: '88', pure: '99.1', moist: '', concl: 'Standard' }, results: { values: { germ: '88', pure: '99.1' }, concl: 'Standard', corrected: {}, file: 'Report_PUN-S-0388.pdf', typed: false }, hist: [['2026-11-24', 'Received and accepted; seals intact'], ['2026-11-26', 'Allotted to R. More'], ['2026-12-07', 'Report uploaded, values checked and submitted for verification by R. More']] }),
     S0({ id: 'S6', input: 'seed', state: 'verified', insNo: 'SMP-PUN-2026-0251', firm: 'Patil Traders', place: 'Baramati, Pune', product: 'Tur, BDN-711, truthful', brand: 'Sona Seeds (made up)', lot: 'TR-0390', claims: 'Germination 75 %, physical purity 98 %', tests: ['Germination', 'Physical purity'], sampled: '2026-11-14', sent: '2026-11-16', accepted: '2026-11-18', reg: 'PUN/S/2026-27/0361', code: 'L-S-0361', seal: 'Intact', lotNo: 'LOT-S-2026-11-0008', analyst: 'B', intDue: '2026-12-05', how: 'By hand', inspector: 'A. Jagtap', report: { germ: '61', pure: '97.9', moist: '', concl: 'Not standard' }, results: { values: { germ: '61', pure: '97.9' }, concl: 'Not standard', corrected: { germ: '67' }, file: 'Report_PUN-S-0361.pdf', typed: false }, hist: [['2026-11-18', 'Received and accepted; seals intact'], ['2026-11-19', 'Allotted to R. More'], ['2026-12-03', 'Report uploaded and checked by R. More (one value corrected)'], ['2026-12-04', 'Verified by M. Deshpande, Lab Incharge']] }),
     S0({ id: 'S7', input: 'seed', state: 'accepted', insNo: 'SMP-PUN-2026-0305', firm: 'Laxmi Agro Centre', place: 'Bhor, Pune', product: 'Paddy, Indrayani, truthful', brand: 'Dhan Shree (made up)', lot: 'PD-0448', claims: 'Germination 80 %, physical purity 98 %', tests: ['Germination', 'Moisture'], sampled: '2026-12-02', sent: '2026-12-03', accepted: '2026-12-04', reg: 'PUN/S/2026-27/0419', code: 'L-S-0419', seal: 'Intact', how: 'By hand', inspector: 'N. Gaikwad', hist: [['2026-12-04', 'Received and accepted; seals intact']] }),
-    S0({ id: 'S8', input: 'seed', state: 'accepted', origin: 'service', insNo: '', firm: 'G. Thorat (farmer)', place: 'Purandar, Pune', product: 'Onion, N-53', brand: '', lot: 'own seed', claims: '—', tests: ['Germination'], sampled: '2026-12-07', sent: '', accepted: '2026-12-07', reg: 'PUN/S/2026-27/W/0057', code: 'L-S-W057', seal: 'Not sealed (brought by the farmer)', how: 'At the counter', gras: 'GRAS 88231 (made up) of 6 Dec 2026', hist: [['2026-12-07', 'Registered at the counter as a Service sample; GRAS challan noted']] }),
     S0({ id: 'I1', input: 'ins', state: 'sent', insNo: 'SMP-PUN-2026-0318', firm: 'Patil Traders', place: 'Baramati, Pune', product: 'Chlorpyrifos 20 % EC', brand: 'Kill-Pest (made up)', lot: 'B-26-1183', claims: 'Chlorpyrifos 20 % w/w', tests: ['Active ingredient', 'Physical appearance'], sampled: '2026-12-04', sent: '2026-12-05', how: 'By hand, inspector A. Jagtap (made up)', inspector: 'A. Jagtap', hist: [['2026-12-04', 'Sample drawn; Form V(C) intimation to the dealer'], ['2026-12-05', 'Sent by hand with Form V(D) in the packet; Form V(E) and the seal impressions sent separately']] }),
     S0({ id: 'I2', input: 'ins', state: 'lot', insNo: 'SMP-PUN-2026-0296', firm: 'Om Sai Krushi Kendra', place: 'Indapur, Pune', product: 'Imidacloprid 17.8 % SL', brand: 'Aphid-Out (made up)', lot: 'IM-26-077', claims: 'Imidacloprid 17.8 % w/w', tests: ['Active ingredient', 'Physical appearance'], sampled: '2026-11-26', sent: '2026-11-27', accepted: '2026-11-28', reg: 'PUN/I/2026-27/0214', code: 'L-I-0214', seal: 'Intact', lotNo: 'LOT-I-2026-12-0002', analyst: 'C', intDue: '2026-12-20', how: 'By hand', inspector: 'A. Jagtap', report: { ai: '17.6', look: 'Clear liquid, no sediment', concl: 'Standard' }, hist: [['2026-11-28', 'Received and accepted; seals compared with the specimen impression, intact'], ['2026-12-01', 'Allotted to V. Pawar']] }),
     S0({ id: 'I3', input: 'ins', state: 'verified', insNo: 'SMP-PUN-2026-0270', firm: 'Shree Ganesh Traders', place: 'Shirur, Pune', product: 'Mancozeb 75 % WP', brand: 'Fungo-Stop (made up)', lot: 'MZ-26-310', claims: 'Mancozeb 75 % w/w', tests: ['Active ingredient', 'Physical appearance'], sampled: '2026-11-17', sent: '2026-11-18', accepted: '2026-11-19', reg: 'PUN/I/2026-27/0198', code: 'L-I-0198', seal: 'Intact', lotNo: 'LOT-I-2026-11-0006', analyst: 'C', intDue: '2026-12-12', how: 'By hand', inspector: 'N. Gaikwad', report: { ai: '69.8', look: 'Free-flowing powder', concl: 'Not standard' }, results: { values: { ai: '69.8', look: 'Free-flowing powder' }, concl: 'Not standard', corrected: {}, file: '', typed: true }, hist: [['2026-11-19', 'Received and accepted; seals intact'], ['2026-11-20', 'Allotted to V. Pawar'], ['2026-12-06', 'Values typed in (no report file) and submitted by V. Pawar'], ['2026-12-08', 'Verified by M. Deshpande, Lab Incharge']] }),
@@ -306,8 +305,8 @@ const two = (l, r) => `<div class="two"><div>${l}</div><aside>${r}</aside></div>
 
 /* what each role's menu holds, for the input chosen */
 function menu() {
-  const r = role(); const m = [['today', 'Today']];
-  if (r === 'inward') m.push(['receive', 'To receive'], ['register', 'Register a walk-in sample'], ['allot', 'Make a lot and allot']);
+  const r = role(); const m = [['today', 'My Work']];
+  if (r === 'inward') m.push(['receive', 'To receive'], ['allot', 'Make a lot and allot']);
   if (r === 'analyst') m.push(['lots', 'My lots']);
   if (r === 'incharge') m.push(['verify', 'To verify']);
   if (notified()) m.push(['release', 'To release']);
@@ -349,7 +348,7 @@ function chrome(inner, o = {}) {
   return `${head}<div class="scr" id="scr">${inner}</div>${S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : ''}${abar}${bar}`;
 }
 const SCR = {};
-const WHERE = { signin: 'LS-01 Sign in', today: 'LS-02 Today', receive: 'LS-03 To receive', recv: 'LS-04 Receive a sample', register: 'LS-05 Register a walk-in sample', allot: 'LS-06 Make a lot and allot', lots: 'LS-07 My lots', results: 'LS-08 Results of a sample', verify: 'LS-09 To verify', verifyOne: 'LS-09 Verify a sample', release: 'LS-10 To release', releaseOne: 'LS-10 Release the report', samples: 'LS-11 Samples', record: 'LS-11 A sample’s record', transfer: 'LS-12 Transfer samples', staff: 'LS-13 Staff and roles', paper: 'A paper sent with the sample' };
+const WHERE = { signin: 'LS-01 Sign in', today: 'LS-02 My Work', receive: 'LS-03 To receive', recv: 'LS-04 Receive a sample', allot: 'LS-06 Make a lot and allot', lots: 'LS-07 My lots', results: 'LS-08 Results of a sample', verify: 'LS-09 To verify', verifyOne: 'LS-09 Verify a sample', release: 'LS-10 To release', releaseOne: 'LS-10 Release the report', samples: 'LS-11 Samples', record: 'LS-11 A sample’s record', transfer: 'LS-12 Transfer samples', staff: 'LS-13 Staff and roles', paper: 'A paper sent with the sample' };
 function go(screen, extra = {}) { S.stack.push({ screen: S.screen, cur: S.cur }); S.screen = screen; Object.assign(S, extra); S.err = ''; S.toast = ''; render(); const s = $('scr'); if (s) s.scrollTop = 0; }
 function nav(s) { S.section = s; S.screen = s; S.stack = []; S.err = ''; S.toast = ''; S.f = {}; S.sel = {}; render(); }
 function render() {
@@ -374,9 +373,9 @@ SCR.signin = function () {
   ${Object.entries(P).map(([k, p]) => `<button class="btn alt" data-act="signinAs" data-p="${k}">${esc(p.name)} · ${Object.entries(p.roles).map(([i, r]) => `${ROLE[r]} (${INPUT[i]})`).join(', ')}</button>`).join('')}`, { title: 'Sign in' });
 };
 
-/* ---------------- LS-02 Today ---------------- */
+/* ---------------- LS-02 My Work ---------------- */
 SCR.today = function () {
-  if (!role()) return chrome(`<div class="msg note">You have no role for ${INPUT[S.input]} in this laboratory.</div>`, { title: 'Today' });
+  if (!role()) return chrome(`<div class="msg note">You have no role for ${INPUT[S.input]} in this laboratory.</div>`, { title: 'My Work' });
   const cards = [];
   const add = (s, label, n, od) => cards.push(`<button class="figb" data-act="nav" data-s="${s}"><b>${n}</b><span>${esc(label)}${od ? ` · ${od} overdue` : ''}</span></button>`);
   const r = role();
@@ -389,10 +388,10 @@ SCR.today = function () {
   const oldest = mine().filter((x) => (r === 'inward' && ['sent', 'accepted'].includes(x.state)) || (r === 'analyst' && x.state === 'lot' && x.analyst === S.who) || (r === 'incharge' && x.state === 'checked') || (notified() && x.state === 'verified'))
     .sort((a, b) => day(a.accepted || a.sent || TODAY) - day(b.accepted || b.sent || TODAY)).slice(0, 4);
   const more = r === 'incharge' && !desk() ? `<h3>More</h3><button class="lnk" data-act="nav" data-s="transfer">Transfer samples</button><br><button class="lnk" data-act="nav" data-s="staff">Staff and roles</button>` : r === 'inward' && !desk() ? '' : '';
-  return chrome(`<h2 id="h">Today · ${INPUT[S.input]}</h2>
+  return chrome(`<h2 id="h">My Work · ${INPUT[S.input]}</h2>
   ${notified() ? `<p class="hint">You are the notified ${esc(me().notified[S.input].split(',')[0])} for this laboratory: “Release the report” is yours (LXD-02).</p>` : ''}
   <div class="figs">${cards.join('')}</div>
-  <h3>Oldest first</h3>${oldest.map((x) => sampleCard(x, 'open')).join('') || '<p class="hint">Nothing waits on you.</p>'}${more}`, { title: 'Today' });
+  <h3>Oldest first</h3>${oldest.map((x) => sampleCard(x, 'open')).join('') || '<p class="hint">Nothing waits on you.</p>'}${more}`, { title: 'My Work' });
 };
 
 /* ---------------- LS-03 To receive / LS-04 Receive ---------------- */
@@ -433,31 +432,17 @@ SCR.recv = function () {
 SCR.paper = function () { return chrome(paperHtml(cur()), { title: 'Papers sent with the sample', back: true }); };
 const REFUSE = ['Sent late or off schedule (per the Guideline)', 'Quantity short', 'Not fit for analysis', 'Packing not as the test needs'];
 
-/* ---------------- LS-05 Register a walk-in sample ---------------- */
-SCR.register = function () {
-  const f = S.f; const tests = S.input === 'seed' ? ['Germination', 'Physical purity', 'Moisture', 'Seed health'] : ['Purity', 'Active ingredient', 'Moisture content', 'Physical appearance'];
-  const inp = (k, l, ph = '') => `<label class="f" for="r_${k}">${l}</label><input class="t" id="r_${k}" data-fld="${k}" value="${esc(f[k] || '')}" placeholder="${esc(ph)}">`;
-  return chrome(`<h2 id="h">Register a walk-in sample · ${INPUT[S.input]}</h2><p class="hint">Service and Certification samples brought to the counter (LXD-01). They follow the same path as an inspector’s sample; the report goes to the applicant only.</p>
-  <label class="f">Kind</label><div class="chips">${['Service', 'Certification'].map((v) => `<button data-act="setf" data-k="kind" data-v="${v}" aria-pressed="${f.kind === v}">${v}</button>`).join('')}</div>
-  <label class="f">Service type</label><div class="chips">${['Farmer', 'Other'].map((v) => `<button data-act="setf" data-k="stype" data-v="${v}" aria-pressed="${f.stype === v}">${v}</button>`).join('')}</div>
-  ${inp('app', 'Applicant’s name')}${inp('mob', 'Applicant’s mobile', '10 digits')}
-  ${f.stype === 'Other' ? inp('co', 'Company') + inp('lic', 'Licence number') : '<p class="hint">A farmer is not asked for a company, licence or batch (eLab defect 5 not copied).</p>'}
-  ${inp('prod', S.input === 'seed' ? 'Crop and variety' : 'Insecticide and formulation')}
-  <label class="f">Tests demanded</label><div class="chips">${tests.map((v) => `<button data-act="togf" data-k="tests" data-v="${v}" aria-pressed="${(f.tests || []).includes(v)}">${v}</button>`).join('')}</div>
-  <p class="hint">The list for ${INPUT[S.input].toLowerCase()} only (eLab offered the seed list on every input, a defect not copied).</p>
-  ${inp('gras', 'GRAS challan number and date', 'typed; checked online is eLab Q-SC-01')}
-  ${err()}<button class="btn main" data-act="registerW">Register the sample</button>`, { title: 'Register a walk-in sample' });
-};
+/* LS-05 (Register a walk-in sample) removed: walk-in samples are not in Phase 1 (LXD-13) */
 
 /* ---------------- LS-06 Make a lot and allot ---------------- */
 SCR.allot = function () {
   const xs = mine().filter((x) => x.state === 'accepted');
   const analysts = Object.entries(P).filter(([, p]) => p.roles[S.input] === 'analyst');
-  const rows = xs.map((x) => desk() ? `<tr><td><input type="checkbox" data-sel="${x.id}" ${S.sel[x.id] ? 'checked' : ''} aria-label="Pick ${esc(x.reg)}"></td><td>${esc(x.reg)}</td><td>${esc(ORIGIN[x.origin])}</td><td>${esc(x.product)}</td><td>${esc(x.tests.join(', '))}</td><td>${fd(x.accepted)}</td><td>${dueLine(x)}</td></tr>`
+  const rows = xs.map((x) => desk() ? `<tr><td><input type="checkbox" data-sel="${x.id}" ${S.sel[x.id] ? 'checked' : ''} aria-label="Pick ${esc(x.reg)}"></td><td>${esc(x.reg)}</td><td>${esc(x.product)}</td><td>${esc(x.tests.join(', '))}</td><td>${fd(x.accepted)}</td><td>${dueLine(x)}</td></tr>`
     : `<label class="card" style="display:flex;gap:10px"><input type="checkbox" data-sel="${x.id}" ${S.sel[x.id] ? 'checked' : ''}><span><b>${esc(x.reg)}</b><span class="hint">${esc(x.product)} · ${esc(x.tests.join(', '))}<br>${dueLine(x)}</span></span></label>`);
   const n = Object.values(S.sel).filter(Boolean).length;
   return chrome(`<h2 id="h">Make a lot and allot · ${INPUT[S.input]}</h2><p class="hint">Pick the samples one by one; nothing is ticked for you (BR-L-05).</p>
-  ${desk() ? table(['', 'Registration', 'Origin', 'Product', 'Tests', 'Accepted', 'Report due'], rows) : rows.join('') || '<p class="hint">Nothing to allot.</p>'}
+  ${desk() ? table(['', 'Registration', 'Product', 'Tests', 'Accepted', 'Report due'], rows) : rows.join('') || '<p class="hint">Nothing to allot.</p>'}
   <label class="f" for="an">Analyst</label><select class="t" id="an" style="max-width:360px"><option value="">Choose…</option>${analysts.map(([k, p]) => `<option value="${k}" ${S.f.an === k ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
   <label class="f" for="idue">Date the analyst submits by (the laboratory’s own date, inside the report time limit)</label><input class="t" id="idue" type="date" value="${esc(S.f.idue || addDays(TODAY, 7))}" style="max-width:220px">
   ${err()}<button class="btn main" data-act="makeLot">Make the lot and allot${n ? ` (${n})` : ''}</button>`, { title: 'Make a lot and allot', wide: true });
@@ -543,12 +528,12 @@ SCR.releaseOne = function () {
 /* ---------------- LS-11 Samples and a sample's record ---------------- */
 SCR.samples = function () {
   const xs = mine();
-  const body = desk() ? table(['Registration', 'Origin', 'From', 'Product', 'State', 'Report due'], xs.map((x) => `<tr data-act="record" data-x="${x.id}"><td><button class="lnk" data-act="record" data-x="${x.id}">${esc(x.reg || x.insNo)}</button></td><td>${esc(ORIGIN[x.origin])}</td><td>${name(x)}</td><td>${esc(x.product)}</td><td>${chip(x)}</td><td>${dueLine(x)}</td></tr>`)) : xs.map((x) => sampleCard(x, 'record')).join('');
-  return chrome(`<h2 id="h">Samples · ${INPUT[S.input]}</h2><p class="hint">Every sample sent to or registered at this laboratory, with where it stands.</p>${body}`, { title: 'Samples', wide: true });
+  const body = desk() ? table(['Registration', 'From', 'Product', 'State', 'Report due'], xs.map((x) => `<tr data-act="record" data-x="${x.id}"><td><button class="lnk" data-act="record" data-x="${x.id}">${esc(x.reg || x.insNo)}</button></td><td>${name(x)}</td><td>${esc(x.product)}</td><td>${chip(x)}</td><td>${dueLine(x)}</td></tr>`)) : xs.map((x) => sampleCard(x, 'record')).join('');
+  return chrome(`<h2 id="h">Samples · ${INPUT[S.input]}</h2><p class="hint">Every sample sent to this laboratory, with where it stands.</p>${body}`, { title: 'Samples', wide: true });
 };
 SCR.record = function () {
   const x = cur();
-  const left = `<h2 id="h">${esc(x.reg || x.insNo)}</h2><div>${chip(x)}</div><dl class="kv"><dt>Origin</dt><dd>${esc(ORIGIN[x.origin])}</dd>${x.insNo && sees(x) ? `<dt>Inspector’s sample</dt><dd>${esc(x.insNo)}</dd>` : ''}<dt>From</dt><dd>${name(x)}</dd><dt>Product</dt><dd>${prodLine(x)}</dd><dt>Tests</dt><dd>${esc(x.tests.join(', '))}</dd>${x.seal ? `<dt>Seals on receipt</dt><dd>${esc(x.seal)}</dd>` : ''}${x.gras ? `<dt>GRAS challan</dt><dd>${esc(x.gras)}</dd>` : ''}${x.lotNo ? `<dt>Lot</dt><dd>${esc(x.lotNo)} · ${esc(P[x.analyst] ? P[x.analyst].name : '')}</dd>` : ''}${x.partReturn ? `<dt>Sealed part for the inspector</dt><dd>${esc(x.partReturn)}</dd>` : ''}</dl><p class="hint">${dueLine(x)}</p>`;
+  const left = `<h2 id="h">${esc(x.reg || x.insNo)}</h2><div>${chip(x)}</div><dl class="kv">${x.insNo && sees(x) ? `<dt>Inspector’s sample</dt><dd>${esc(x.insNo)}</dd>` : ''}<dt>From</dt><dd>${name(x)}</dd><dt>Product</dt><dd>${prodLine(x)}</dd><dt>Tests</dt><dd>${esc(x.tests.join(', '))}</dd>${x.seal ? `<dt>Seals on receipt</dt><dd>${esc(x.seal)}</dd>` : ''}${x.gras ? `<dt>GRAS challan</dt><dd>${esc(x.gras)}</dd>` : ''}${x.lotNo ? `<dt>Lot</dt><dd>${esc(x.lotNo)} · ${esc(P[x.analyst] ? P[x.analyst].name : '')}</dd>` : ''}${x.partReturn ? `<dt>Sealed part for the inspector</dt><dd>${esc(x.partReturn)}</dd>` : ''}</dl><p class="hint">${dueLine(x)}</p>`;
   const tl = `<h3>What happened</h3><ul class="tl">${x.hist.map(([d, t]) => `<li><span>${fd(d)}</span><br>${esc(t)}</li>`).join('')}</ul>`;
   return chrome(desk() ? two(left, tl) : left + tl, { title: 'Sample', back: true, wide: true });
 };
@@ -612,17 +597,10 @@ const ACT = {
     const x = cur(); const r = $('reason').value; if (!r) { S.err = 'Choose the reason.'; return render(); }
     if (!S.f.seal) { S.err = 'Record the condition of the seals first; it is kept even when the sample is refused.'; return render(); }
     Object.assign(x, { state: 'refused', seal: S.f.seal }); hist(x, `Refused by ${me().name}: ${r}; seals ${S.f.seal.toLowerCase()}`);
-    log(`refused ${x.insNo}: ${r}. Inspector told at once (sample record and My work); not counted to the target (LXD-04, note N1)${x.input === 'ins' ? '; the inspector is prompted to draw a fresh sample' : ''}`);
+    log(`refused ${x.insNo}: ${r}. Inspector told at once (sample record and My Work); not counted to the target (LXD-04, note N1)${x.input === 'ins' ? '; the inspector is prompted to draw a fresh sample' : ''}`);
     S.toast = `Refused. ${x.inspector} has been told.`; S.stack = []; S.screen = 'receive'; S.section = 'receive'; render();
   },
-  registerW: () => {
-    const f = S.f; const need = ['app', 'mob', 'prod', 'gras'].concat(f.stype === 'Other' ? ['co', 'lic'] : []);
-    if (!f.kind || !f.stype || need.some((k) => !(f[k] || '').trim()) || !(f.tests || []).length) { S.err = 'Fill in every field and pick at least one test.'; return render(); }
-    S.next.regW += 1; const no = String(S.next.regW).padStart(4, '0'); const L = S.input === 'seed' ? 'S' : 'I';
-    const x = S0({ id: 'W' + no, input: S.input, origin: f.kind === 'Service' ? 'service' : 'cert', state: 'accepted', insNo: '', firm: f.stype === 'Other' ? f.co : `${f.app} (farmer)`, place: 'counter', product: f.prod, brand: '', lot: '—', claims: '—', tests: f.tests.slice(), sampled: TODAY, accepted: TODAY, reg: `PUN/${L}/2026-27/W/${no}`, code: `L-${L}-W${no}`, seal: 'Not sealed (brought to the counter)', how: 'At the counter', gras: f.gras });
-    hist(x, `Registered at the counter by ${me().name} as a ${f.kind} sample`); X.push(x);
-    log(`registered ${x.reg} (${f.kind}); the report will go to the applicant only`); S.toast = `Registered as ${x.reg}.`; S.f = {}; render();
-  },
+
   makeLot: () => {
     const ids = Object.keys(S.sel).filter((k) => S.sel[k]); const an = $('an').value; const d = $('idue').value;
     if (!ids.length) { S.err = 'Pick at least one sample.'; return render(); }

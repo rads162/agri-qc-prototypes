@@ -186,7 +186,7 @@ html:not(.simple) .panel { overflow:visible; }
   html.dk.dkf .phone > * { grid-column:1; }
   html.dk.dkf .phone > .dside { display:none; }
   html.dk.dkf .phone > :not(.top):not(.shade) { width:min(720px, 100%); justify-self:center; }
-  /* My work and the Dashboard: the sections side by side */
+  /* My Work and the Dashboard: the sections side by side */
   html.dk .scr.dkgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px 18px; align-content:start; }
   html.dk .scr.dkgrid > * { grid-column:1 / -1; }
   html.dk .scr.dkgrid > .secc { grid-column:auto; margin:0; }
@@ -278,7 +278,7 @@ html:not(.simple) .wrap > .lbar { padding:0; }
 html.simple .banner, html.simple .panel, html.simple #where { display:none !important; }
 html.simple .wrap { grid-template-columns:minmax(0,380px); justify-content:center; }
 </style>
-<div class="banner"><b>PROTOTYPE</b> · Inspector's web portal, journeys J1 (getting in), J2 (finding your way), J3 (My work, Dashboard and reports), J4 (finding a firm and inspecting it), J5 (drawing and sending a sample), J6 (notice and the firm's reply), J7 (enforcement acts), J8 (laboratory result and what follows) and J9 (targets, time limits and profile) · Low fidelity · <b>Every server answer here is SIMULATED</b>: nothing is sent, no SMS goes out, all names and codes are made up.</div>
+<div class="banner"><b>PROTOTYPE</b> · Inspector's web portal, journeys J1 (getting in), J2 (finding your way), J3 (My Work, Dashboard and reports), J4 (finding a firm and inspecting it), J5 (drawing and sending a sample), J6 (notice and the firm's reply), J7 (enforcement acts), J8 (laboratory result and what follows) and J9 (targets, time limits and profile) · Low fidelity · <b>Every server answer here is SIMULATED</b>: nothing is sent, no SMS goes out, all names and codes are made up.</div>
 
 <div class="lbar"><span class="lbl">Layout</span><div class="seg" role="group" aria-label="Layout" id="layout"><button type="button" data-view="desk" aria-pressed="true">Desktop (web portal)</button><button type="button" data-view="phone" aria-pressed="false">Phone (app)</button><button type="button" data-view="app" aria-pressed="false">App (Android / iPhone)</button></div><span class="lbl" id="layoutNote">The same screens, rules and words in both; only the layout differs (UXD-211, UXD-213)</span></div>
 
@@ -597,7 +597,7 @@ const SCREENS = {
     S.place = place;
     const task = place === 'form' || place === 'report';
     const back = place === 'report' ? (S.reportFrom || 'mywork') : (S.formFrom || 'mywork');
-    const titles = { area: 'Inspectors in your area', mywork: 'My work', inspect: 'Inspect', dash: 'Dashboard', alerts: 'Alerts', search: 'Search', before: 'Before you start', cases: 'Cases', targets: 'My targets', profile: 'Profile', firm: 'Firm', report: 'Report' };
+    const titles = { area: 'Inspectors in your area', mywork: 'My Work', inspect: 'Inspect', dash: 'Dashboard', alerts: 'Alerts', search: 'Search', before: 'Before you start', cases: 'Cases', targets: 'My targets', profile: 'Profile', firm: 'Firm', report: 'Report' };
     const top = task
       ? `<div class="top"><button class="topbtn" data-act="nav" data-place="${back}">‹ Back to ${esc(titles[back])}</button><span class="grow"></span><b style="font-size:13px">${place === 'report' ? 'Report' : 'Inspection'}</b></div>`
       : `<div class="top"><b class="grow" style="font-size:14px;padding-left:4px">${titles[place]}</b>${place === 'search' ? '' : '<button class="topbtn" data-act="nav" data-place="search">Search</button>'}
@@ -658,7 +658,7 @@ function render() {
   const fn = SCREENS[S.screen] || SCREENS.signin;
   $('phone').innerHTML = fn() + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
   const ids = { device: 'S-01', signin: 'S-02', otp: 'S-03', setpw: 'S-04', forgot: 'S-05', forgotCode: 'S-06', lost: 'S-07', post: 'S-09' };
-  const PL = { firm: 'S-40 Firm record', report: 'S-31 Report (phone, full screen)', area: 'S-27 first screen (oversight, placeholder)', mywork: 'S-30 My work', inspect: 'S-24 Inspect', before: 'before-starting view (J4 placeholder)', form: 'task screen: no bar, no search', dash: 'S-33 Dashboard and reports', alerts: 'S-25 Alerts', search: 'S-26 Search', cases: 'Cases (placeholder)', targets: 'My targets (placeholder)', profile: 'Profile (placeholder)' };
+  const PL = { firm: 'S-40 Firm record', report: 'S-31 Report (phone, full screen)', area: 'S-27 first screen (oversight, placeholder)', mywork: 'S-30 My Work', inspect: 'S-24 Inspect', before: 'before-starting view (J4 placeholder)', form: 'task screen: no bar, no search', dash: 'S-33 Dashboard and reports', alerts: 'S-25 Alerts', search: 'S-26 Search', cases: 'Cases (placeholder)', targets: 'My targets (placeholder)', profile: 'Profile (placeholder)' };
   let where = ids[S.screen] || PL[S.place] || S.place;
   if (S.screen === 'inside' && S.place === 'dash') where = { overview: 'S-38 Overview', jur: 'S-39 My Jurisdiction', records: 'S-41 Records' }[S.part];
   if (S.filtOpen) where += ' · S-34 Filters';
@@ -853,8 +853,8 @@ function firmRow(f, act) {
   return `<button class="choice" data-act="${act}" data-firm="${f.id}"><b>${esc(f.name)}</b><span>${esc(f.village)} · ${esc(f.st)} · Last: ${esc(f.last)}</span></button>`;
 }
 function barHtml(sup, place) {
-  const items = sup ? [['area', 'Area'], ['mywork', 'My work'], ['inspect', 'Inspect'], ['alerts', 'Alerts'], ['more', 'More']]
-    : [['mywork', 'My work'], ['inspect', 'Inspect'], ['dash', 'Dashboard'], ['alerts', 'Alerts'], ['more', 'More']];
+  const items = sup ? [['area', 'Area'], ['mywork', 'My Work'], ['inspect', 'Inspect'], ['alerts', 'Alerts'], ['more', 'More']]
+    : [['mywork', 'My Work'], ['inspect', 'Inspect'], ['dash', 'Dashboard'], ['alerts', 'Alerts'], ['more', 'More']];
   const n = unread();
   return `<nav class="bbar" aria-label="Main places">${items.map(([k, t]) => `<button data-act="${k === 'more' ? 'more' : 'nav'}" data-place="${k}" class="${(k === place || (k === 'more' && S.sheet)) ? 'on' : ''}" ${k === place ? 'aria-current="page"' : ''}>${t}${k === 'alerts' && n ? `<em class="badge">${n}</em>` : ''}</button>`).join('')}</nav>`;
 }
@@ -875,15 +875,15 @@ const PLACES = {
     <div class="sim">Placeholder for the oversight screen as built; not designed in J2.</div>`,
   mywork: (sup) => {
     const list = TO_COMPLETE[S.acting] || [];
-    return `<h2 id="h" tabindex="-1">My work</h2><p class="hint">${esc(POSTS[S.acting].name)} · Plan year 2026-27</p>
+    return `<h2 id="h" tabindex="-1">My Work</h2><p class="hint">${esc(POSTS[S.acting].name)} · Plan year 2026-27</p>
       <h3>Inspections to complete</h3>${list.length ? list.map(([id, w]) => `<button class="choice" data-act="openTask" data-firm="${id}" data-from="mywork"><b>${esc(firm(id).name)}</b><span>${esc(w)}</span></button>`).join('') : '<p class="hint">Nothing to complete.</p>'}
       ${sup ? '<p class="hint">Your own inspections only; no targets (UXD-27, UXD-28).</p>'
-        : `<div class="sim">Placeholder for the rest of My work (J3, the dashboard prototype): Sampling targets with "Start new inspection", Sample to send to Lab, Action on Notice replies, Legal action on failed samples.</div>`}`;
+        : `<div class="sim">Placeholder for the rest of My Work (J3, the dashboard prototype): Sampling targets with "Start new inspection", Sample to send to Lab, Action on Notice replies, Legal action on failed samples.</div>`}`;
   },
   inspect: () => {
     const sq = SQUADS[S.me.code] || [];
     const res = S.q ? FIRMS.filter((f) => inArea(f) && (norm(f.name).includes(norm(S.q)) || norm(f.lic).includes(norm(S.q)) || norm(f.village).includes(norm(S.q)))) : [];
-    return `<h2 id="h" tabindex="-1">Start an inspection</h2><p class="hint">For an inspection that is not in My work: a complaint, a flying squad visit or your own decision.</p>
+    return `<h2 id="h" tabindex="-1">Start an inspection</h2><p class="hint">For an inspection that is not in My Work: a complaint, a flying squad visit or your own decision.</p>
       <h3>Why this inspection</h3>
       ${[['own', 'On my own'], ['squad', 'Flying squad'], ['complaint', 'Based on complaint']].map(([k, t]) => `<label class="check"><input type="radio" name="src" value="${k}" data-act="src" ${S.source === k ? 'checked' : ''} ${k === 'squad' && !sq.length ? 'disabled' : ''}><span>${t}${k === 'squad' && !sq.length ? '<br><span class="hint">You are not in an active squad.</span>' : ''}</span></label>`).join('')}
       ${S.source === 'squad' ? `<label class="f" for="squad">Squad</label><select class="t" id="squad"><option value="">Choose the squad</option>${sq.map((x) => `<option ${S.squad === x ? 'selected' : ''}>${x}</option>`).join('')}</select>` : ''}
@@ -981,7 +981,7 @@ FORMS.search = () => {
 };
 Object.assign(ACT, J2ACT);
 
-/* ---------------- J3: My work, reports, Dashboard and reports (made-up figures) ---------------- */
+/* ---------------- J3: My Work, reports, Dashboard and reports (made-up figures) ---------------- */
 const R = (firm, l2, word, date, btn, act, who) => ({ firm, l2, word, date, btn, act, who });
 const REPORT_DEFS = {
   c_notice: ['Notice not issued', () => [R('F1', 'Inspection of 03 Nov · Seeds', 'Due', 'Notice to issue', 'Complete the inspection', 'task'), R('F4', 'Inspection of 05 Nov · Fertilisers · supervisory', 'Due', 'Notice to issue', 'Complete the inspection', 'task'), R('F5', 'Inspection of 04 Nov · Seeds', 'Due', 'Notice to issue', 'Complete the inspection', 'task')]],
@@ -1019,7 +1019,7 @@ PLACES.mywork = (sup) => {
     ${secHtml('Action on Notice replies', figBtn('n_verify', 'Pending verification') + figBtn('n_notcomplied', 'Not complied: action due'))}
     ${secHtml('Legal action on failed samples', figBtn('f_file', 'Court cases to be filed'))}`;
   const own = sup ? '<p class="hint">Your own inspections only; no targets (UXD-27, UXD-28).</p>' : '';
-  return `<h2 id="h" tabindex="-1">My work</h2><p class="hint"></p>
+  return `<h2 id="h" tabindex="-1">My Work</h2><p class="hint"></p>
     ${secHtml('Inspections to complete', figBtn('c_notice', 'Notice not issued') + figBtn('c_sample', 'Sample to draw') + figBtn('c_form', 'Sample form unfinished'))}${own}${done}
     <i data-mwend></i>`;
 };
@@ -1131,7 +1131,7 @@ function recCard(r) {
 function ocard(h, big, lines, link, mw) {
   return `<div class="secc"><span class="hint" style="text-transform:uppercase;letter-spacing:.04em">${h}</span><div style="font-size:16px;font-weight:700;margin:2px 0 4px">${big}</div>
     ${lines.map(([t, v, a]) => `<div class="row" style="border-top:1px solid var(--fill);padding:4px 0">${a ? `<button class="lnk" style="margin:0;padding:0;min-height:28px" ${a}>${t}</button>` : `<span>${t}</span>`}<b>${v}</b></div>`).join('')}
-    <div class="row" style="margin-top:4px">${link}${mw ? `<button class="lnk" data-act="nav" data-place="mywork" style="margin:0">In My work: ${mw}</button>` : ''}</div></div>`;
+    <div class="row" style="margin-top:4px">${link}${mw ? `<button class="lnk" data-act="nav" data-place="mywork" style="margin:0">In My Work: ${mw}</button>` : ''}</div></div>`;
 }
 PLACES.dash = () => {
   const part = S.part;
@@ -1264,7 +1264,7 @@ const seq = (j) => j.inputs.flatMap((inp) => CHECKLISTS[inp].map((_, k) => [inp,
 // S-24 Inspect, revised (UXD-46): the place first; Record the shop; Find a product
 const baseInspect = PLACES.inspect;
 PLACES.inspect = (sup) => baseInspect(sup)
-  .replace('<p class="hint">For an inspection that is not in My work: a complaint, a flying squad visit or your own decision.</p>', '')
+  .replace('<p class="hint">For an inspection that is not in My Work: a complaint, a flying squad visit or your own decision.</p>', '')
   .replace('<h3>Find the firm</h3>', '<h3>Where are you?</h3>')
   .replace('No firm in your area matches. Check the spelling or the licence number.', 'No firm in your area matches. Check the spelling or the licence number.')
   + `     <button class="lnk" data-act="j4find">Looking for a product? Find where it is</button>`;
@@ -1454,7 +1454,7 @@ PLACES.record = () => {
     <p class="hint">One sample per lot; at most seven per shop (proposed; the period and the exception route wait on the Department, RQ-107). ${f.unlisted ? 'The sample form\'s licence number reads "No licence found".' : ''}</p>`;
 };
 
-// My work keeps an unfinished or unsent inspection (J4.6)
+// My Work keeps an unfinished or unsent inspection (J4.6)
 const baseMywork = PLACES.mywork;
 PLACES.mywork = (sup) => {
   const j = S.j; const keep = j && j.started && !j.submitted ? `<button class="choice" data-act="j4go" data-place="check"><b>${esc(anyFirm(j.firm).name)}</b><span>Inspection to complete · started today · ${answered(j)} of ${allPts(j).length} answered</span></button>`
@@ -1468,7 +1468,7 @@ const baseInside = SCREENS.inside;
 SCREENS.inside = function () {
   if (!J4PLACES.includes(S.place)) return baseInside.call(SCREENS);
   const body = PLACES[S.place]();
-  const backs = { shop: ['inspect', 'Inspect', 'Record the shop'], findprod: ['inspect', 'Inspect', 'Find shops by product'], places: ['findprod', 'Find shops by product', 'Places'], before: ['inspect', 'Inspect', 'Before you start'], review: ['check', 'Checklist', 'Review'], record: ['mywork', 'My work', 'Inspection record'] };
+  const backs = { shop: ['inspect', 'Inspect', 'Record the shop'], findprod: ['inspect', 'Inspect', 'Find shops by product'], places: ['findprod', 'Find shops by product', 'Places'], before: ['inspect', 'Inspect', 'Before you start'], review: ['check', 'Checklist', 'Review'], record: ['mywork', 'My Work', 'Inspection record'] };
   const head = S.place === 'check' ? j4Head()
     : `<div class="top"><button class="topbtn" data-act="j4go" data-place="${backs[S.place][0]}">‹ ${backs[S.place][1]}</button><span class="grow"></span><b style="font-size:13px">${backs[S.place][2]}</b></div>`;
   return `${head}<div class="scr">${msgs()}${body}</div>${S.place === 'check' ? j4Bar() : ''}${S.jsheet ? j4Sheet() : ''}${S.menu ? menuHtml() : ''}${S.dialog ? dialogHtml() : ''}`;
@@ -1585,7 +1585,7 @@ const J4ACT = {
     if (anyFirm(j.firm).unlisted && !j.photos.shop) return go('inside', { err: 'Take the shop photo first.' });
     j.submitted = true; j.sent = !noSignal(); if (j.sent) j.sentAt = new Date().toTimeString().slice(0, 5);
     log(`inspection ${j.no} submitted (not a signed act)${j.sent ? '; sent' : '; waiting to send'}`);
-    S.place = 'record'; go('inside', { info: j.sent ? 'Submitted.' : 'Saved on this phone: it is sent when the signal returns. My work keeps it until then.' });
+    S.place = 'record'; go('inside', { info: j.sent ? 'Submitted.' : 'Saved on this phone: it is sent when the signal returns. My Work keeps it until then.' });
   },
   j4stop: () => { const j = J(); S.signKey = 'j4:stop:' + j.no; startSign(`Issue the stop sale order at ${anyFirm(j.firm).name}`, 'Stop sale order issued. No. SS/2026/0001.'); },
   j4notice: () => { const j = J(); S.signKey = 'j4:notice:' + j.no; startSign(`Issue the notice to ${anyFirm(j.firm).name}`, 'Notice issued. No. N/2026/0001.'); },
@@ -1597,7 +1597,7 @@ const J4ACT = {
     log(`Draw a sample on ${p.name} · ${p.lot || 'lot asked in the form'}: the ${p.input.toLowerCase()} sample form (J5) opens with the product filled in; ${anyFirm(j.firm).unlisted ? 'licence number reads "No licence found"; ' : ''}${j.count} of 7 this year`);
     go('inside', { info: `The sample form belongs to J5. ${p.name}, ${p.mfr}, ${p.lot || 'lot to give'} carried in. Shown here as drawn.` });
   },
-  j4leave: () => { S.jsheet = null; log(`inspection ${J().no} left unfinished: everything kept on the phone`); S.place = 'mywork'; go('inside', { info: 'Kept. The inspection is in My work under Work to complete.' }); },
+  j4leave: () => { S.jsheet = null; log(`inspection ${J().no} left unfinished: everything kept on the phone`); S.place = 'mywork'; go('inside', { info: 'Kept. The inspection is in My Work under Work to complete.' }); },
 };
 Object.assign(ACT, J4ACT);
 // "Start new inspection" on a Sampling targets row opens Find a product with the input and the target chosen (UXD-46)
@@ -1775,7 +1775,7 @@ render = function () {
   document.querySelectorAll('#phone [data-dc]').forEach((i) => i.addEventListener('input', () => { S.smp.dtyped = i.value; }));
   document.querySelectorAll('#phone [data-sd]').forEach((i) => i.addEventListener(i.tagName === 'SELECT' ? 'change' : 'input', () => { S.send[i.dataset.sd] = i.value; }));
 };
-// My work shows samples waiting to be sent in this session
+// My Work shows samples waiting to be sent in this session
 const j4MyworkJ5 = PLACES.mywork;
 PLACES.mywork = (sup) => {
   const j = S.j; const wait = j ? j.prods.map((p, k) => [p, k]).filter(([p]) => p.rec && !p.rec.sent) : [];
@@ -1828,7 +1828,7 @@ const J5ACT = {
       S.signKey = m.key; startSign(`Draw the sample of ${J().prods[m.k].name} at ${anyFirm(J().firm).name}`, 'Sample drawn.');
     }, 700);
   },
-  j5later: () => { const r = J().prods[S.smpOpen].rec; r.later = true; log(`${r.no}: send later; reach the laboratory by ${r.due} (7 days; ${J().prods[S.smpOpen].input === 'Insecticides' ? 'Guideline p.18, UXD-103' : 'custom service level, not in the Guideline, UXD-105'})`); go('inside', { info: r.due ? `Kept on My work. Send it at once: it must reach the laboratory by ${r.due}.` : 'Kept on My work until it is sent.' }); },
+  j5later: () => { const r = J().prods[S.smpOpen].rec; r.later = true; log(`${r.no}: send later; reach the laboratory by ${r.due} (7 days; ${J().prods[S.smpOpen].input === 'Insecticides' ? 'Guideline p.18, UXD-103' : 'custom service level, not in the Guideline, UXD-105'})`); go('inside', { info: r.due ? `Kept on My Work. Send it at once: it must reach the laboratory by ${r.due}.` : 'Kept on My Work until it is sent.' }); },
   j5sendOpen: () => { S.info = ''; S.send = { lab: '', mode: '', how: '', date: '2026-11-09', parcel: '' }; S.sendErr = ''; S.jsheet = 'send'; render(); },
   j5mode: (b) => { S.send.mode = b.dataset.o; render(); },
   j5sendSave: () => {
@@ -2362,7 +2362,7 @@ PLACES.lpros = () => {
 const j7InsideJ8 = SCREENS.inside;
 SCREENS.inside = function () {
   if (!J8PLACES.includes(S.place)) return j7InsideJ8.call(SCREENS);
-  const backs = { lres: ['mywork', 'My work'], lfound: ['mywork', 'My work'], lwatch: ['mywork', 'My work'], lguard: ['lres', 'Result'], lpros: ['lres', 'Result'] };
+  const backs = { lres: ['mywork', 'My Work'], lfound: ['mywork', 'My Work'], lwatch: ['mywork', 'My Work'], lguard: ['lres', 'Result'], lpros: ['lres', 'Result'] };
   const titles = { lres: 'Laboratory result', lfound: 'Failed lot', lwatch: 'Products', lguard: 'Guard sample', lpros: 'Prosecution' };
   const [to, lab] = backs[S.place];
   return `<div class="top"><button class="topbtn" data-act="j8go" data-p="${to}">‹ ${lab}</button><span class="grow"></span><b style="font-size:13px">${titles[S.place]}</b></div>
@@ -2604,7 +2604,7 @@ const j8InsideJ9 = SCREENS.inside;
 SCREENS.inside = function () {
   if (!J9PLACES.includes(S.place)) return j8InsideJ9.call(SCREENS);
   const sup = S.me.kind === 'supervisory';
-  const backs = { tlim: ['mywork', 'My work'], case9: ['tlim', 'My time limits'], stay: ['case9', 'Prosecution'], reasons: ['mywork', 'My work'], findings: ['mywork', 'My work'], div: [sup ? 'area' : 'mywork', sup ? 'Area' : 'My work'], divdecide: ['div', 'Division'] };
+  const backs = { tlim: ['mywork', 'My Work'], case9: ['tlim', 'My time limits'], stay: ['case9', 'Prosecution'], reasons: ['mywork', 'My Work'], findings: ['mywork', 'My Work'], div: [sup ? 'area' : 'mywork', sup ? 'Area' : 'My Work'], divdecide: ['div', 'Division'] };
   const titles = { tlim: 'My time limits', case9: 'Prosecution', stay: 'Court stay', reasons: 'Reasons to give', findings: 'Reasons to find on', div: 'Division of shops', divdecide: 'To decide' };
   const [to, lab] = backs[S.place];
   return `<div class="top"><button class="topbtn" data-act="j9go" data-p="${to}">‹ ${lab}</button><span class="grow"></span><b style="font-size:13px">${titles[S.place]}</b></div>
@@ -2783,7 +2783,7 @@ render = function () {
   if (S.screen === 'inside' && S.place === 'tstart') $('where').textContent = `Screen: S-106 Start from a target (${S.jt.village ? 'the village\'s firms' : 'scan licence or choose the village'})`;
 };
 /* ---------------- The owner, 2026-11-18 (UXD-81): no Inspect screen, no Inspect in the bottom bar. An inspection starts
-   from My work (a target row: Start from a target; a required inspection; a follow-up) or from a firm's record ---------------- */
+   from My Work (a target row: Start from a target; a required inspection; a follow-up) or from a firm's record ---------------- */
 const niBar = barHtml;
 barHtml = function (sup, place) {
   return niBar(sup, place).replace(/<button data-act="nav" data-place="inspect"[^>]*>Inspect<\/button>/, '')
@@ -2799,9 +2799,9 @@ SCREENS.inside = function () {
   if (S.place === 'inspect') S.place = S.me && S.me.kind === 'supervisory' ? 'area' : 'mywork';
   return niInside.call(SCREENS).replace(/<button class="topbtn" data-act="j4go" data-place="inspect">‹ Inspect<\/button>/,
     S.jt ? '<button class="topbtn" data-act="j9go" data-p="tstart">‹ Start from a target</button>'
-      : `<button class="topbtn" data-act="j9go" data-p="${S.me && S.me.kind === 'supervisory' ? 'area' : 'mywork'}">‹ ${S.me && S.me.kind === 'supervisory' ? 'Area' : 'My work'}</button>`);
+      : `<button class="topbtn" data-act="j9go" data-p="${S.me && S.me.kind === 'supervisory' ? 'area' : 'mywork'}">‹ ${S.me && S.me.kind === 'supervisory' ? 'Area' : 'My Work'}</button>`);
 };
-/* ---------------- The owner, 2026-11-18 (UXD-82): farmer complaints start from My work's Required inspections. Complaints are
+/* ---------------- The owner, 2026-11-18 (UXD-82): farmer complaints start from My Work's Required inspections. Complaints are
    filed in MahaVISTAAR and routed to the post whose jurisdiction holds the firm; each is first matched against known lots ---------------- */
 REPORT_DEFS.r_comp = ['Required inspections: farmer complaints', () => [
   R('F2', 'MV/2026/00412 · Seeds · Soybean JS-335, lot 24-131 · "poor germination"', 'No earlier record', 'received 2 days ago', 'Start inspection', 'comp:MV/2026/00412'),
@@ -2842,7 +2842,7 @@ render = function () {
   fRender();
   const el = $('repin'); if (el) el.addEventListener('change', () => { S.repInput = el.value; S.repWord = ''; render(); });
 };
-/* ---------------- UXD-84: the sampling-target list as compact rows with progress, from one table of targets that My work and
+/* ---------------- UXD-84: the sampling-target list as compact rows with progress, from one table of targets that My Work and
    the Dashboard also read. A sample counts once the laboratory accepts it; seed targets are for the year and have no due date ---------------- */
 const TGT = [
   { id: 'sd-cot', input: 'Seeds', name: 'Cotton', target: 6, done: 0, wait: 0, period: 'Kharif 2026', due: '', over: false },
@@ -2879,7 +2879,7 @@ PLACES.report = () => {
   const g = S.repInput ? TGROUP[S.repInput] : null;
   const title = over ? `Overdue sampling targets${g ? ' · ' + g[0] : ''}` : g ? `${g[0].slice(0, -1)} sampling targets` : 'Sampling targets';
   const sub = `${total} ${total === 1 ? 'sample' : 'samples'} ${over ? 'overdue' : 'left'} in ${rows.length} ${g ? (rows.length === 1 ? g[2] : g[3]) : (rows.length === 1 ? 'line' : 'lines')}`;
-  // Pending and Overdue are separate reports (My work's two columns), so a status filter would never narrow the list
+  // Pending and Overdue are separate reports (My Work's two columns), so a status filter would never narrow the list
   const filters = `<div class="row"><select class="t" id="repin" aria-label="Input" style="width:auto;flex:1">${[['', 'Input: all'], ...INPUTS.map((i) => [i, i])].map(([v, t]) => `<option value="${v}" ${v === S.repInput ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
   const groups = INPUTS.filter((i) => rows.some((t) => t.input === i));
   const body = rows.length ? groups.map((i) => `${!S.repInput ? `<h3>${TGROUP[i][0]} <span class="hint">(${TGROUP[i][1]})</span></h3>` : (i === 'Seeds' ? '<p class="hint">Counted for the year; no due date.</p>' : '')}${rows.filter((t) => t.input === i).map(tRowHtml).join('')}`).join('')
@@ -2905,10 +2905,10 @@ const iBefore = PLACES.before;
 PLACES.before = (sup) => { const h = iBefore(sup); return S.intel ? h.replace('Based on complaint (', 'Based on intel received (') : h; };
 const iNav = ACT.nav;
 ACT.nav = (b, e) => { S.intel = false; iNav(b, e); };
-/* UXD-87: no "View full dashboard" link on My work (the Dashboard is in the bottom bar) */
+/* UXD-87: no "View full dashboard" link on My Work (the Dashboard is in the bottom bar) */
 const vMywork = PLACES.mywork;
 PLACES.mywork = (sup) => vMywork(sup).replace(' · <button class="lnk" data-act="nav" data-place="dash">View full dashboard</button>', '');
-/* UXD-88: two field actions under My work's heading: record a shop selling without a licence; find where a product is */
+/* UXD-88: two field actions under My Work's heading: record a shop selling without a licence; find where a product is */
 const aMywork = PLACES.mywork;
 PLACES.mywork = (sup) => aMywork(sup).replace('</p>', `</p><div class="row" style="margin:0 0 6px"><button class="topbtn" data-act="j4shop" style="flex:1">+ Unlicensed shop</button><button class="topbtn" data-act="j4find" style="flex:1">Find a product</button></div>`);
 const aShop = ACT.j4shop;
@@ -3010,7 +3010,7 @@ const vRow = ACT.tRow;
 ACT.tRow = (b, e) => { vRow(b, e); S.jt.village = gpsVillage(); render(); };
 const vNi = niFromTarget;
 niFromTarget = function (village) { vNi(village); S.rep = 't_pending'; S.repInput = 'Seeds'; };
-/* ---------------- UXD-96: My work's new order. Removed: "Inspections to complete" (figures) and "Sample to send to Lab" (figures and
+/* ---------------- UXD-96: My Work's new order. Removed: "Inspections to complete" (figures) and "Sample to send to Lab" (figures and
    its this-session list); "Inspections to complete (this session)" stays. At the bottom: + Unlicensed shop, Find a product; below them
    Inspection of unclaimed stock and New inspection (opens only once the sampling targets are met, Department SOP); below them
    "Explain delays" (was "Reasons to give") ---------------- */
@@ -3078,7 +3078,7 @@ const mwInside = SCREENS.inside;
 SCREENS.inside = function () {
   if (S.place === 'unclaimed' || S.place === 'newinsp') {
     const t = S.place === 'unclaimed' ? 'Record unclaimed stock' : 'New inspection';
-    return `<div class="top"><button class="topbtn" data-act="j9go" data-p="mywork">‹ My work</button><span class="grow"></span><b style="font-size:13px">${t}</b></div>
+    return `<div class="top"><button class="topbtn" data-act="j9go" data-p="mywork">‹ My Work</button><span class="grow"></span><b style="font-size:13px">${t}</b></div>
       <div class="scr">${msgs()}${PLACES[S.place]()}</div>`;
   }
   let h = mwInside.call(SCREENS);
@@ -3105,12 +3105,12 @@ render = function () {
   loc.closest('label').after(lab);
   $('cTgtMet').addEventListener('change', () => { log(`prototype: sampling targets ${$('cTgtMet').checked ? 'met' : 'pending again'}`); render(); });
 })();
-/* ---------------- UXD-97: (1) the top bar already names My work, so the screen's own "My work" heading is hidden (kept for screen
+/* ---------------- UXD-97: (1) the top bar already names My Work, so the screen's own "My Work" heading is hidden (kept for screen
    readers); (2) "Inspections to complete (this session)" holds everything left incomplete: an inspection not finished or not sent,
    a sample drawn but not sent, a notice not issued, a reply to verify or act on ---------------- */
 const incBase = PLACES.mywork;
 PLACES.mywork = (sup) => {
-  let h = incBase(sup).replace('<h2 id="h" tabindex="-1">My work</h2>', '<h2 id="h" tabindex="-1" class="sr-only">My work</h2>');
+  let h = incBase(sup).replace('<h2 id="h" tabindex="-1">My Work</h2>', '<h2 id="h" tabindex="-1" class="sr-only">My Work</h2>');
   const listRe = (t) => new RegExp(`<h3>${t}</h3>(?:<button class="choice"[^>]*>[\\s\\S]*?</button>)+`);
   h = h.replace(listRe('Inspections to complete \\(this session\\)'), '').replace(listRe('Action on Notice replies \\(this session\\)'), '');
   const j = S.j; const items = [];
@@ -3121,7 +3121,7 @@ PLACES.mywork = (sup) => {
     if (n.state === 'draft' && j.submitted) items.push(`<button class="choice" data-act="j6issue" data-i="${inp}"><b>${esc(anyFirm(j.firm).name)} · ${inp}</b><span>Notice not issued · inspection of ${esc(j.on || 'today')}</span></button>`);
     else if (['tbv', 'notcomplied', 'noreply'].includes(n.state) && !n.closed) items.push(`<button class="choice" data-act="j6open" data-i="${inp}"><b>${esc(n.no)} · ${inp}</b><span>${n.state === 'noreply' ? 'No reply: act on each point' : 'Reply to go through point by point'} · inspection of ${esc(j.on || 'today')}</span></button>`);
   });
-  return items.length ? h.replace('<h2 id="h" tabindex="-1" class="sr-only">My work</h2><p class="hint">', '<h2 id="h" tabindex="-1" class="sr-only">My work</h2><p class="hint" data-inc="1">').replace(/(<p class="hint" data-inc="1">[\s\S]*?<\/p>)/, `$1<h3>Work to complete</h3>${items.join('')}`) : h;
+  return items.length ? h.replace('<h2 id="h" tabindex="-1" class="sr-only">My Work</h2><p class="hint">', '<h2 id="h" tabindex="-1" class="sr-only">My Work</h2><p class="hint" data-inc="1">').replace(/(<p class="hint" data-inc="1">[\s\S]*?<\/p>)/, `$1<h3>Work to complete</h3>${items.join('')}`) : h;
 };
 /* UXD-98: a screen's heading that only repeats the top bar's title is hidden from view (kept for screen readers); on Search the
    field's visible "Search" label goes too (the top bar and the button already say it) */
@@ -3262,7 +3262,7 @@ PLACES.lres = () => {
   return h.replace(pdf, `${pdf}<p class="hint"><b>Firm portal:</b> sent to the seller automatically on ${esc(rel)}, when the laboratory released it.</p>`);
 };
 
-/* ---------------- UXD-110: My work shows three sections in place of "Required inspections / complaints / intel": Required
+/* ---------------- UXD-110: My Work shows three sections in place of "Required inspections / complaints / intel": Required
    inspections (the Guideline visits), Complaints (farmer complaints from MahaVISTAAR) and Intel received, each with its Due
    and Overdue figures. A figure opens the same list, filtered to that kind; the row buttons do not change. ---------------- */
 const REQ_KINDS = { insp: ['Required inspections', 'Guideline visit'], comp: ['Complaints', 'Complaint'], intel: ['Intel received', 'Intel'] };
@@ -3292,7 +3292,7 @@ render = function () {
    contravention point in the firm portal; the inspector sees each point with its reply, marks it Complied or Not complied,
    and for a point not complied initiates that point's act there (from the action table; changeable with a reason). When
    every point is addressed, the inspector records the outcome (signed) and the reply leaves "Pending verification". No
-   reply by the due date: every point is not complied (UXD-30), and each point's act is initiated the same way. My work's
+   reply by the due date: every point is not complied (UXD-30), and each point's act is initiated the same way. My Work's
    "Not complied: action due" figure is removed. ---------------- */
 const PT_REPLY = ['The source certificate was applied for on 02 Nov; the acknowledgment is attached.', 'The wet bags are moved to a separate shelf and marked not for sale.', 'The stock register is written up to date; a photo is attached.', 'Bills will be produced at the next visit.'];
 const prReplyCtl = j6Control;
@@ -3376,7 +3376,7 @@ PLACES.nrec = () => {
 // acts opened from the reply come back to it
 const prInside = SCREENS.inside;
 SCREENS.inside = function () { return prInside.call(SCREENS).replace('>‹ Prepared acts</button>', '>‹ Reply</button>'); };
-// My work and the reports: one figure, Pending verification
+// My Work and the reports: one figure, Pending verification
 const prVerify = REPORT_DEFS.n_verify[1]; const prNot = REPORT_DEFS.n_notcomplied[1];
 REPORT_DEFS.n_verify = ['Pending verification', () => [...prVerify().map((r) => ({ ...r, word: 'Reply received: go through point by point', btn: 'Go through the reply' })),
   ...prNot().map((r) => ({ ...r, word: r.word.startsWith('Reply not received') ? 'No reply: act on each point' : 'Points not complied: act not yet signed' }))]];
@@ -3541,7 +3541,7 @@ PLACES.before = () => {
 };
 
 /* ---------------- UXD-111 / UXD-113: every way into a reply shows the seller's answers point by point.
-   (1) My work, Pending verification: each row opens that notice's reply screen (S-70), not a placeholder;
+   (1) My Work, Pending verification: each row opens that notice's reply screen (S-70), not a placeholder;
    (2) the notice record (S-69) lists the answers per point instead of one block of text;
    (3) the J7 scenario's reply is point by point. ---------------- */
 const RP_SAMPLE = [
@@ -3593,15 +3593,15 @@ PLACES.nrec = () => {
 };
 
 /* ---------------- UXD-119: the reply screen's back button returns to where it was opened from: "‹ Pending verification"
-   from My work's list, "‹ My work" from Work to complete, "‹ Notice" from the notice record. ---------------- */
+   from My Work's list, "‹ My Work" from Work to complete, "‹ Notice" from the notice record. ---------------- */
 const bkOpen = openReply;
 openReply = function (...a) { bkOpen(...a); S.rpFrom = { place: 'report', label: 'Pending verification' }; render(); };
 const bkVerify = ACT.j6verify;
-ACT.j6verify = (b) => { S.rpFrom = S.place === 'mywork' ? { place: 'mywork', label: 'My work' } : null; return bkVerify(b); };
+ACT.j6verify = (b) => { S.rpFrom = S.place === 'mywork' ? { place: 'mywork', label: 'My Work' } : null; return bkVerify(b); };
 const bkOpenNotice = ACT.j6open;
 if (bkOpenNotice) ACT.j6open = (b) => {
   const fromMy = S.place === 'mywork'; bkOpenNotice(b);
-  if (fromMy) { const n = j6n(b.dataset.i); if (n && !n.closed && ['tbv', 'notcomplied', 'noreply'].includes(n.state)) { S.rpFrom = { place: 'mywork', label: 'My work' }; S.chg = null; S.place = 'nverify'; go('inside', { info: '' }); } }
+  if (fromMy) { const n = j6n(b.dataset.i); if (n && !n.closed && ['tbv', 'notcomplied', 'noreply'].includes(n.state)) { S.rpFrom = { place: 'mywork', label: 'My Work' }; S.chg = null; S.place = 'nverify'; go('inside', { info: '' }); } }
 };
 ACT.rpBack = () => { const fr = S.rpFrom || { place: 'nrec' }; S.rpFrom = null; S.chg = null; S.place = fr.place; go('inside', { info: '', err: '' }); };
 const bkInside = SCREENS.inside;
@@ -3727,7 +3727,7 @@ PLACES.nrec = () => {
 };
 
 /* ---------------- UXD-124: the notice record (after "Outcome recorded.") also goes back to where the reply was
-   opened from: "‹ Pending verification" or "‹ My work"; "‹ Inspection" only when it was opened from the inspection. ---------------- */
+   opened from: "‹ Pending verification" or "‹ My Work"; "‹ Inspection" only when it was opened from the inspection. ---------------- */
 const nbInside = SCREENS.inside;
 SCREENS.inside = function () {
   const h = nbInside.call(SCREENS);
@@ -3745,7 +3745,7 @@ ACT.histToggle = (b) => { S.histOpen = S.histOpen || {}; S.histOpen[b.dataset.k]
 /* ---------------- UXD-126: once a reply's outcome is signed, the notice record is a short summary: (1) a confirmation,
    only right after signing; (2) the firm, the input and one result chip; (3) one row per point (✓ / ✗, the point, the
    result, the act) with History (UXD-125); (4) What follows, from the acts signed; (5) Notice details folded (issued,
-   delivery, dealer, the notice PDF); (6) Next reply · {n} left (or Back to My work, or Back); Open the outcome (PDF).
+   delivery, dealer, the notice PDF); (6) Next reply · {n} left (or Back to My Work, or Back); Open the outcome (PDF).
    The separate "The reply, point by point" card is gone: the reply is inside each point's history. ---------------- */
 const FOLLOWS = { warning: 'nothing more due', followup: 'the seller replies within the period on that notice', seize: 'the report to the Magistrate is now on your list', fir: 'recorded', stop: 'the check of the stop sale is now on your list' };
 function osHistory(n, inp, p, wrong, m, acts) {
@@ -3772,7 +3772,7 @@ PLACES.nrec = () => {
   const allActs = pts.flatMap((p) => actsOf(p).map((a) => [p, a]));
   const follows = allActs.length ? allActs.map(([p, [a, name]]) => `<div>${esc(name)} (point ${p.n}) · ${esc(FOLLOWS[a] || (a.startsWith('refer:') ? 'the licensing authority decides' : 'signed'))}</div>`).join('') : '<div>Nothing more due</div>';
   const queue = S.rpFrom && S.rpFrom.place === 'report' ? defRows('n_verify') : null;
-  const main = queue ? (queue.length ? `<button class="btn main" data-act="osNext">Next reply · ${queue.length} left</button>` : '<button class="btn main" data-act="j9go" data-p="mywork">Back to My work</button>')
+  const main = queue ? (queue.length ? `<button class="btn main" data-act="osNext">Next reply · ${queue.length} left</button>` : '<button class="btn main" data-act="j9go" data-p="mywork">Back to My Work</button>')
     : S.rpFrom ? `<button class="btn main" data-act="rpBack">Back to ${esc(S.rpFrom.label)}</button>` : '<button class="btn main" data-act="j4go" data-place="record">Back to the inspection</button>';
   const banner = S.justSigned === n.no ? `<div class="msg note" role="status" style="border:2px solid var(--ink)"><b>Outcome submitted · 20 Nov</b><br><span class="hint">${esc(S.me.name)} · verification ${esc(n.ver || '7Q4M-41')} · off Pending verification</span></div>` : '';
   const details = S.ndOpen ? `<div class="card"><b>Notice details</b><span class="hint">Issued ${esc(n.on || '08 Nov')} ${esc(n.at)} · reply by ${esc(n.due)}</span>
@@ -4150,7 +4150,7 @@ render = function () {
    My targets and Cases (opened from 🔍 or More) get "‹ {the place they came from}"; the sign-in screen reached from
    "Use another account" gets "‹ Back". ---------------- */
 const SUBS = ['search', 'profile', 'targets', 'cases'];
-const PNAME = { mywork: 'My work', dash: 'Dashboard', alerts: 'Alerts', area: 'Area', inspect: 'Inspect' };
+const PNAME = { mywork: 'My Work', dash: 'Dashboard', alerts: 'Alerts', area: 'Area', inspect: 'Inspect' };
 const bkNav = ACT.nav;
 ACT.nav = (b, e) => { const p = b.dataset.place; if (SUBS.includes(p) && !SUBS.includes(S.place)) S.backTo = S.place in PNAME ? S.place : 'mywork'; return bkNav(b, e); };
 const bkSubInside = SCREENS.inside;
@@ -4187,7 +4187,7 @@ SCREENS.inside = function () {
    notice: (1) Fill in, prefilled from the action table: the records to produce per point and the period (a changed
    period needs a reason); one follow-up covers every point of this reply that needs one; (2) Check the document; (3)
    Issue (the confirm, UXD-133); (4) Delivered to the firm portal and by SMS; back to the reply, where each covered
-   point reads "Follow-up notice {no} issued · reply by {date}". The follow-up then waits for its own reply (My work,
+   point reads "Follow-up notice {no} issued · reply by {date}". The follow-up then waits for its own reply (My Work,
    Action on Notice replies: Reply awaited); its reply is gone through on the same reply screen, and if not complied the
    next act is the one the table names (for seeds, seizure), never another notice (UXD-62). ---------------- */
 const FU_PLACES = ['fufill', 'fudoc', 'fudone'];
@@ -4232,7 +4232,7 @@ PLACES.fudone = () => {
   return `<h2 id="h" tabindex="-1">Follow-up notice issued</h2>
     <div class="card"><b>${esc(fu.no)} · ${esc(u.inp)}</b>Under notice ${esc(u.no)} · points ${u.items.map((x) => x.n).join(', ')}<br>Reply by ${esc(fu.due)}</div>
     <div class="card"><b>Delivered</b>In the firm portal since ${esc(fu.at)}<br>SMS sent to the mobile ending 10</div>
-    <p class="hint">It waits for its own reply: My work, Action on Notice replies (Reply awaited). Its reply is gone through point by point; if not complied, the next act is the one the action table names, never another notice.</p>
+    <p class="hint">It waits for its own reply: My Work, Action on Notice replies (Reply awaited). Its reply is gone through point by point; if not complied, the next act is the one the action table names, never another notice.</p>
     <button class="btn main" data-act="backReply">Back to the reply</button>`;
 };
 Object.assign(ACT, {
@@ -4484,9 +4484,9 @@ render = function () {
 };
 
 /* ---------------- UXD-143: Pending verification shows one firm's reply, first in first out. Tapping Pending verification
-   (My work or Dashboard) opens the reply received earliest (or the notice longest without a reply) straight on its
+   (My Work or Dashboard) opens the reply received earliest (or the notice longest without a reply) straight on its
    point-by-point screen (S-70): no list, no search, no filters, no chips, no download. Back returns to where it was
-   opened from. Once its outcome is signed, "Next reply" opens the next oldest; with none left, "Back to My work". With
+   opened from. Once its outcome is signed, "Next reply" opens the next oldest; with none left, "Back to My Work". With
    nothing waiting, the screen says so. ---------------- */
 const PV_MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
 const pvDay = (r) => { const m = /(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.exec(r.date || ''); return m ? PV_MON[m[2]] * 31 + +m[1] : 9999; };
@@ -4497,7 +4497,7 @@ const pvOpen = (from) => {
   // made-up dates after the inspection of 08 Nov, in queue order: the row's day + 10
   const n = S.j.notices[inp]; const dm = /(\d{1,2}) Nov/.exec(r.date || ''); const day = dm ? `${+dm[1] + 10} Nov` : '';
   if (day && n && n.reply) n.reply.at = `${day} ${/received/.test(r.date) ? '12:10' : '10:20'}`; else if (day && n && n.state === 'noreply') n.due = day;
-  S.pvFrom = from; S.rpFrom = { place: 'report', label: PNAME[from] || 'My work' }; render(); return true;
+  S.pvFrom = from; S.rpFrom = { place: 'report', label: PNAME[from] || 'My Work' }; render(); return true;
 };
 const pvReport = ACT.report;
 ACT.report = (b, e) => {
@@ -4613,7 +4613,7 @@ PLACES.actform = (...a) => taForm(...a).replace('data-act="j7actSign">Check and 
 
 /* ---------------- UXD-147: Submit does not wait for the acts. A point is addressed once it is marked Complied, or Not
    complied with remarks. Its act can be taken there and then with Take action, or later: on Check and submit an act not
-   yet taken reads "to do next (stays in Work to complete)"; after Submit it is listed in My work, Work to complete
+   yet taken reads "to do next (stays in Work to complete)"; after Submit it is listed in My Work, Work to complete
    ("Action to take: {act} (point {n})"), and the reply's record shows it under To do next with Take action. ---------- */
 const bState = ptState;
 ptState = function (inp, n, p) {
@@ -4635,7 +4635,7 @@ PLACES.mywork = (sup) => {
   return h.replace('<div class="secc">', `<h3>Work to complete</h3>${items}<div class="secc">`);
 };
 ACT.paDo = (b, e) => { S.place = 'nverify'; return ACT.j7do(b, e); };   // the act opens as from the reply, and comes back to the record
-ACT.paOpen = (b) => { S.ncur = b.dataset.i; S.rpFrom = { place: 'mywork', label: 'My work' }; S.place = 'nrec'; go('inside', { info: '', err: '' }); };
+ACT.paOpen = (b) => { S.ncur = b.dataset.i; S.rpFrom = { place: 'mywork', label: 'My Work' }; S.place = 'nrec'; go('inside', { info: '', err: '' }); };
 const paNrec = PLACES.nrec;
 PLACES.nrec = () => {
   const h = paNrec(); const n = j6n(S.ncur); if (!n || !n.closed) return h;
@@ -4698,7 +4698,7 @@ PLACES.nverify = () => {
 const rovInside = SCREENS.inside;
 SCREENS.inside = function () {
   if (S.place === 'rov') {
-    const lab = (S.rpFrom && S.rpFrom.label) || 'My work';
+    const lab = (S.rpFrom && S.rpFrom.label) || 'My Work';
     return `<div class="top"><button class="topbtn" data-act="rpBack">‹ ${esc(lab)}</button><span class="grow"></span><b style="font-size:13px">Reply overview</b></div><div class="scr">${msgs()}${PLACES.rov()}</div>${S.dialog ? dialogHtml() : ''}`;
   }
   const h = rovInside.call(SCREENS);
@@ -4752,10 +4752,10 @@ PLACES.reqgl = () => {
 };
 
 /* ---------------- UXD-150: the inspector's Dashboard is numbers first, in six groups; each number opens its report. It
-   holds nothing that My work holds (no pending or overdue work, no time limits: My work and Alerts have them). Groups:
+   holds nothing that My Work holds (no pending or overdue work, no time limits: My Work and Alerts have them). Groups:
    Against target (plan year): samples drawn / target, required inspections done / required. Inspections and notices
    (period): inspections, notices issued, no contravention; notice replies complied, not complied, awaited (and how many
-   are being verified, in My work); outside my jurisdiction: inspections, samples drawn. Sample results (period): input x
+   are being verified, in My Work); outside my jurisdiction: inspections, samples drawn. Sample results (period): input x
    Pass / Fail. Action taken (period): stop sale, stock seized, FIR, court case filed, licence suspended, cancelled.
    Pending with others (now): licensing authority, district and State; appellate authority / DJDA; lab reports awaited.
    My jurisdiction (today): villages, shops, never inspected; licences seed / fertiliser / insecticide, expiring,
@@ -4821,7 +4821,7 @@ function dashTiles() {
     ${dSec('Against target', 'plan year', dTile(`${sum('done')} / ${sum('target')}`, 'Samples drawn', 't_pending') + dTile(`${tot - left} / ${tot}`, 'Required inspections', '', 'data-act="reqGl" data-t="all" data-f=""'))}
     ${dSec('Inspections and notices', per, dTile(p.insp, 'Inspections', 'd_insp') + dTile(p.notices, 'Notices issued', 'd_notice') + dTile(p.nocon, 'No contravention', 'd_nocon')
       + dSub('Notice replies') + dTile(p.compl, 'Complied', 'd_compl') + dTile(p.notc, 'Not complied', 'd_notc') + dTile(p.await, 'Awaited', 'd_await')
-      + (p.verify ? dSub(`${p.verify} more being verified, in My work`) : '')
+      + (p.verify ? dSub(`${p.verify} more being verified, in My Work`) : '')
       + dSub('Outside my jurisdiction') + dTile(p.outI, 'Inspections', 'd_outI') + dTile(p.outS, 'Samples drawn', 'd_outS'))}
     <div class="secc dsh"><b>Sample results <span class="ghost" style="font-weight:400">· ${per}</span></b>${res}</div>
     ${dSec('Action taken', per, dTile(p.stop, 'Stop sale', 'd_stop') + dTile(p.seize, 'Stock seized', 'd_seize') + dTile(p.fir, 'FIR', 'd_fir') + dTile(p.court, 'Court case filed', 'd_court') + dTile(p.susp, 'Licence suspended', 'd_susp') + dTile(p.canc, 'Licence cancelled', 'd_canc'))}
@@ -4855,7 +4855,7 @@ rqGroups = function () {
 (() => { const st = document.createElement('style'); st.textContent = '.dsh .figs{flex-wrap:wrap}.dsh .figb{flex:1 1 92px}.dsh .figb b{font-size:18px}'; document.head.appendChild(st); })();
 
 /* ---------------- UXD-151: a failed laboratory report calls for a stop sale of that lot at that shop, and it is pending work.
-   My work's section "Legal action on failed samples" is renamed "Action on Failed Samples" and has two figures: Stop sale
+   My Work's section "Legal action on failed samples" is renamed "Action on Failed Samples" and has two figures: Stop sale
    to issue, Court cases to be filed. Stop sale to issue lists each failed sample whose lot has no stop sale yet ("Issue
    stop sale" opens the result); it leaves the list once issued. On the laboratory result (S-83) a failed report shows,
    first under What follows, "Stop sale (prepared)": the lot, the shop, the report, and Issue (UXD-146); "Stop sale
@@ -5006,7 +5006,7 @@ SCREENS.inside = function () {
   return `<div class="top"><button class="topbtn" data-act="j4go" data-place="record">‹ Inspection record</button><span class="grow"></span><b style="font-size:13px">Samples</b></div><div class="scr">${msgs()}${PLACES.sampick()}</div>${S.dialog ? dialogHtml() : ''}${typeof j4Sheet === 'function' && S.jsheet ? j4Sheet() : ''}`;
 };
 
-/* ---------------- UXD-158: an inspection record left before "Finish at this shop" stays in My work, Work to complete,
+/* ---------------- UXD-158: an inspection record left before "Finish at this shop" stays in My Work, Work to complete,
    naming the step still open: "Notice not issued" (with contraventions, no notice started), "No-notice not confirmed"
    (no contravention, not confirmed), "Samples: draw a sample or confirm none" (step 1 done, step 2 not). It opens the
    inspection record at that step. The same for an inspection left earlier (another inspection started since). The
@@ -5300,7 +5300,7 @@ ACT.rvSubmitIssue = (b, e) => {
 const nvPick = PLACES.sampick;
 PLACES.sampick = () => nvPick().replace('data-act="j5addprod">Add a product to sample<', 'data-act="j5addprod">Scan a product<').replace('data-act="unlOpen">+ Product not listed<', 'data-act="unlOpen">+ Product not on the list<');
 
-/* UXD-167 (continued): (7) back labels say only the place ("‹ My work", not "‹ Back to My work"); (8) a laboratory result
+/* UXD-167 (continued): (7) back labels say only the place ("‹ My Work", not "‹ Back to My Work"); (8) a laboratory result
    opened from a list goes back to that list; (9) an act taken from a submitted reply's record goes back to that record
    ("‹ Notice", not "‹ Reply"). */
 const nvRowAct = ACT.rowAct;
@@ -5311,7 +5311,7 @@ const nvInside2 = SCREENS.inside;
 SCREENS.inside = function () {
   let h = nvInside2.call(SCREENS);
   h = h.replace(/>‹ Back to ([^<]*)</g, '>‹ $1<');
-  if (S.place === 'lres' && S.lresFrom && REPORT_DEFS[S.lresFrom]) h = h.replace('data-act="j8go" data-p="mywork">‹ My work<', `data-act="j8go" data-p="mywork">‹ ${esc(REPORT_DEFS[S.lresFrom][0])}<`);
+  if (S.place === 'lres' && S.lresFrom && REPORT_DEFS[S.lresFrom]) h = h.replace('data-act="j8go" data-p="mywork">‹ My Work<', `data-act="j8go" data-p="mywork">‹ ${esc(REPORT_DEFS[S.lresFrom][0])}<`);
   if (['fufill', 'actform', 'szfill'].includes(S.place) && S.ncur && j6n(S.ncur) && j6n(S.ncur).closed) h = h.replace(/>‹ Reply</, '>‹ Notice<');
   return h;
 };
@@ -5819,8 +5819,8 @@ const SCEN = [
   ['SC-10 Supervisory inspector (DSAO)', () => { reset(); S.code = '150028'; hint('Password Desk@2026xx. The DSAO lands on their own screen.'); go('signin'); }],
   ['J2 Bottom bar and More', () => { reset(); hint('Signed in as A. Officer. Use the bar at the bottom; More holds Cases, My targets, Profile, language and sign out.'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
   ['J2 Alerts and search', () => { reset(); hint('Open an alert: it opens the record and is marked read. Search "N/2026/0147" (opens at once) or "patil" (a list).'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'alerts'; go('inside'); }],
-  ['J3 My work and reports', () => { reset(); hint('Tap a figure: the report opens full screen. Pending verification (UXD-143) opens one reply only, the oldest first, on its overview (UXD-148): the firm, licence, notice dates, whether the reply was on time, the points with the seller’s answers; Go through the reply. Go through it point by point; once its outcome is submitted, Next reply opens the next oldest.'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
-  ['J3 Work left incomplete', () => { reset(); hint('Yesterday (19 Nov) two inspections, one input each (UXD-129): fertilisers at Patil Traders, where a Urea sample was kept to send later and the notice was not issued; insecticides at Krishi Sahayak Agro, where a Trade A · Imidacloprid sample was kept to send later. Both samples must reach the laboratory by 26 Nov (7 days): open each, the insecticide limit is from the QC Guideline (UXD-103), the fertiliser limit is the Department service level, not in the Guideline (UXD-105). All three stay at the top of My work, each with its date, until done (UXD-102). Tap one: it opens where the work stopped.'); j6Setup(false); const j = S.j; const p = j.prods[0];
+  ['J3 My Work and reports', () => { reset(); hint('Tap a figure: the report opens full screen. Pending verification (UXD-143) opens one reply only, the oldest first, on its overview (UXD-148): the firm, licence, notice dates, whether the reply was on time, the points with the seller’s answers; Go through the reply. Go through it point by point; once its outcome is submitted, Next reply opens the next oldest.'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
+  ['J3 Work left incomplete', () => { reset(); hint('Yesterday (19 Nov) two inspections, one input each (UXD-129): fertilisers at Patil Traders, where a Urea sample was kept to send later and the notice was not issued; insecticides at Krishi Sahayak Agro, where a Trade A · Imidacloprid sample was kept to send later. Both samples must reach the laboratory by 26 Nov (7 days): open each, the insecticide limit is from the QC Guideline (UXD-103), the fertiliser limit is the Department service level, not in the Guideline (UXD-105). All three stay at the top of My Work, each with its date, until done (UXD-102). Tap one: it opens where the work stopped.'); j6Setup(false); const j = S.j; const p = j.prods[0];
     j.on = '19 Nov'; p.rec = { no: `S/2026/${j.no.slice(-3)}-1`, barcode: '4821 7730', lot: p.lot, at: '19 Nov 11:20', dealer: 'confirmed by code', later: true, sent: null, due: sendDue(p.input, '19 Nov') }; p.sample = p.rec.no;
     (j.notices || (j.notices = {})).Fertilisers = { state: 'draft', period: '8', why: '', person: '', marks: {} };
     const o = freshJ('F2'); o.inputs = ['Insecticides']; o.cur = 'Insecticides'; o.inputInit = true; o.started = true; o.submitted = true; o.sent = true; o.sentAt = '15:10'; o.on = '19 Nov'; o.addr = 0; o.photos.shop = 1;
@@ -5830,9 +5830,9 @@ const SCEN = [
     S.jOld = [o]; S.place = 'mywork'; go('inside'); }],
   ['J3 Dashboard and My Jurisdiction', () => { reset(); hint('Numbers first (UXD-150): six groups of tiles; every number opens its report (its rows match the number). Change the period: the period groups change, Kharif plus Rabi make the plan year. Shops opens My Jurisdiction (try Patil Traders: three premises, product flags); Records are under the search.'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'dash'; go('inside'); }],
   ['J4 Inspect a firm (Patil Traders)', () => { reset(); hint('From a Soybean target, Baramati chosen: tap Patil Traders, Flying squad No, Start the inspection; take the shop photo. Answer each point (the next opens by itself, the next group after the last). Review shows the stop sale under its point; Submit and issue the notice; then, under Samples, Draw a sample, choose the product, fill the form; Finish at this shop.'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; niFromTarget('Baramati'); go('inside'); }],
-  ['J4 Start from a target', () => { reset(); hint('Search a firm at the top (try “patil” or “0103”), or Scan licence, OR choose the village and its firms. On My work, tap the Seeds pending count (14): only seed targets show; the Input filter switches input or shows all. Seed rows show progress and what is left, most left first; tap the Soybean row: Scan licence (try the three pretend scans), or use the Village: Baramati is taken from your position and its firms licensed for seeds show at once; change the village to see another (turn Location off in the controls to choose by hand, UXD-90). Tap Patil Traders: Before you start opens. Find shops by product is at the bottom of My work.'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
-  ['J4 Unlicensed shop and Find shops by product', () => { reset(); hint('At the bottom of My work: + Unlicensed shop opens Record the shop (try a name with "Patil" for the near match; the shop photo and location are required); Find shops by product asks the input, then crop or grade, then variety and lot (lot 24-118 is already sampled), and lists the places (UXD-88).'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
-  ['J4 Unclaimed stock and New inspection', () => { reset(); hint('At the bottom of My work: + Unclaimed stock records where it was found, the village (from your position), what and how much; location must be on. New inspection is greyed while sampling targets are left; tick "Sampling targets met" in the controls and it opens: Scan licence or the village firms (UXD-96).'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
+  ['J4 Start from a target', () => { reset(); hint('Search a firm at the top (try “patil” or “0103”), or Scan licence, OR choose the village and its firms. On My Work, tap the Seeds pending count (14): only seed targets show; the Input filter switches input or shows all. Seed rows show progress and what is left, most left first; tap the Soybean row: Scan licence (try the three pretend scans), or use the Village: Baramati is taken from your position and its firms licensed for seeds show at once; change the village to see another (turn Location off in the controls to choose by hand, UXD-90). Tap Patil Traders: Before you start opens. Find shops by product is at the bottom of My Work.'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
+  ['J4 Unlicensed shop and Find shops by product', () => { reset(); hint('At the bottom of My Work: + Unlicensed shop opens Record the shop (try a name with "Patil" for the near match; the shop photo and location are required); Find shops by product asks the input, then crop or grade, then variety and lot (lot 24-118 is already sampled), and lists the places (UXD-88).'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
+  ['J4 Unclaimed stock and New inspection', () => { reset(); hint('At the bottom of My Work: + Unclaimed stock records where it was found, the village (from your position), what and how much; location must be on. New inspection is greyed while sampling targets are left; tick "Sampling targets met" in the controls and it opens: Scan licence or the village firms (UXD-96).'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
   ['J4 Inspection with a flying squad', () => { reset(); hint('Before you start asks: Has this inspection been done in the presence of a flying squad? No is chosen. Choose Yes, then Which squad: State, District or Division (UXD-130: the squad of your own jurisdiction is understood; no numbers or other details). Start without a squad is refused.'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.firm = 'F1'; S.source = 'own'; S.place = 'before'; go('inside'); }],
   ['J4 Location off', () => { reset(); hint('Location is off on the phone: Start the inspection shows the S-45 screen and nothing starts. Untick "Location off on the phone" in the controls and Try again. Photos are refused the same way.'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; $('cLocOff').checked = true; S.firm = 'F3'; S.source = 'own'; S.place = 'before'; go('inside'); }],
   ['J5 Draw and send a sample', () => { reset(); hint('A submitted inspection of Patil Traders. Draw a sample on Cotton B-220: give the notice of intention (Form VI) first, fill the three parts (the seed form requires the dealer email and mobile), portions with the cost of the sample (Form VIII) and the two persons present, who sign (s.14(4)), hand the phone to the dealer (the code is shown in a SIMULATED box), record it. Then Send later, or Send to the laboratory (try Other; the memorandum, Form V, and the seal impression go separately). Soybean JS-335 lot 24-118 is already sampled elsewhere. One input per inspection: seeds (UXD-129).'); j5Setup(false); }],
@@ -5851,11 +5851,11 @@ const SCEN = [
   ['J8 Failed lot found at your shop', () => { reset(); hint('B. Officer, Indapur: lot SB-2291 failed at Patil Traders and was recorded at your shop. Issue the prepared stop sale, or say it is not in stock now.'); j8Setup('found'); }],
   ['J8 Failed-lot watch', () => { reset(); hint('A later inspection at another shop records lot SB-2291: the warning shows on the product line with a stop sale prepared.'); j8Setup('watch'); }],
   ['J9 My targets', () => { reset(); hint('Binding as issued: nothing to accept or return (UXD-68). Open a History; the November fertiliser target was changed by the district office.'); j9Setup('101101', 'targets'); }],
-  ['J9 Required inspections, Complaints, Intel received', () => { reset(); hint('My work has three sections (UXD-110): Required inspections (shops due a Guideline visit), Complaints (farmer complaints from MahaVISTAAR, each checked against known lots) and Intel received. Tap a Due or Overdue figure: only that kind is listed. Start an inspection (Before you start shows the source), or link a complaint to the failed sample or the sample under test. Overdue: one complaint and one Guideline visit'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
+  ['J9 Required inspections, Complaints, Intel received', () => { reset(); hint('My Work has three sections (UXD-110): Required inspections (shops due a Guideline visit), Complaints (farmer complaints from MahaVISTAAR, each checked against known lots) and Intel received. Tap a Due or Overdue figure: only that kind is listed. Start an inspection (Before you start shows the source), or link a complaint to the failed sample or the sample under test. Overdue: one complaint and one Guideline visit'); const o = officer('101101'); S.me = { code: '101101', ...o }; S.signedIn = true; S.acting = 'BAR'; S.place = 'mywork'; go('inside'); }],
   ['J9 Your jurisdiction', () => { reset(); hint('My Jurisdiction lists only your own shops, headed by your villages and shop count; a godown in another inspector’s village stays with its firm (UXD-69, UXD-72).'); j9Setup('101101', 'jur'); }],
   ['J9 Time limits and a court stay', () => { reset(); hint('Open "File the complaint", tap the chip: no Pause, no more time. Record a court stay (court, date, the order’s copy): the limit shows Paused. Then record the stay lifted (UXD-75).'); j9Setup('101101', 'tlim'); }],
-  ['J9 Explain delays', () => { reset(); hint('My work has "Explain delays" at the bottom: pick a reason (try Other with nothing written) and give it. Then the DSAO scenario shows it among the reasons to find on.'); j9Setup('101101', 'mywork'); }],
-  ['J9 Reasons to find on (DSAO)', () => { reset(); hint('The supervisor’s My work has "Reasons to find on": mark each step done late Attributable or Not attributable.'); j9Setup('150028', 'mywork'); }],
+  ['J9 Explain delays', () => { reset(); hint('My Work has "Explain delays" at the bottom: pick a reason (try Other with nothing written) and give it. Then the DSAO scenario shows it among the reasons to find on.'); j9Setup('101101', 'mywork'); }],
+  ['J9 Reasons to find on (DSAO)', () => { reset(); hint('The supervisor’s My Work has "Reasons to find on": mark each step done late Attributable or Not attributable.'); j9Setup('150028', 'mywork'); }],
   ['J9 Division of shops (DSAO)', () => { reset(); hint('The portal’s proposal for Baramati: 150 / 151. Approve at once: refused until the licence matches are decided (Decide). Tap Sajja 2.1 to move it: it is not next to A. Officer, so it asks. Approve with shops still not allotted (UXD-70, 72, 73, 77).'); j9Setup('150028', 'div'); }],
   ['J9 Division: a town too big', () => { reset(); hint('Baramati town holds 120 of 301 shops. Approve without choosing: refused. Keep it whole (gap 39) or split it by locality (gap 1), then approve (UXD-73).'); j9Setup('150028', 'div', 'town'); }],
   ['J9 Profile and devices', () => { reset(); hint('Sign out the older Android phone: the others stay. Sign out "This device" or all: you are signed out here (UXD-76).'); j9Setup('101101', 'profile'); }],
@@ -5888,7 +5888,7 @@ SCEN.push(
   ['Go to · Check and submit (reply)', () => { reset(); hint('The summary before submitting: each point reads contravention, seller\'s reply, verification, remarks, act; Confirm and submit (UXD-144, UXD-145, UXD-147).'); goLogin(); S.place = 'mywork'; go('inside'); ACT.report(fake({ k: 'n_verify' }));
     const n = j6n(S.ncur); j6cs(J()).filter((p) => p.inp === S.ncur).forEach((p, i) => { (n.marks || (n.marks = {}))[p.key] = i === 0 ? { v: 'wrong', obs: 'Licence still not on the wall' } : { v: 'right', obs: '' }; });
     S.place = 'nverify'; render(); ACT.j6outcome(); }],
-  ['Go to · Outcome with acts to do next', () => { reset(); hint('The reply was submitted without waiting for its acts: To do next lists them with Take action; My work lists them under Work to complete (UXD-147).'); j7Setup('prep'); rpJ7Points(); S.place = 'nverify'; render(); ACT.j6outcome(); ACT.vsSubmit(); }],
+  ['Go to · Outcome with acts to do next', () => { reset(); hint('The reply was submitted without waiting for its acts: To do next lists them with Take action; My Work lists them under Work to complete (UXD-147).'); j7Setup('prep'); rpJ7Points(); S.place = 'nverify'; render(); ACT.j6outcome(); ACT.vsSubmit(); }],
   ['Go to · Required inspections: before each season', () => { reset(); hint('The places due before the coming season, overdue first, with the Guideline reference; chips All / Due / Overdue (UXD-149).'); goLogin(); S.place = 'mywork'; go('inside'); ACT.reqGl(fake({ t: 'season', f: '' })); }],
   ['Go to · Stop sale to issue (failed samples)', () => { reset(); hint('Failed reports whose lot has no stop sale yet; Issue stop sale opens the result with Stop sale (prepared) first (UXD-151).'); goLogin(); S.place = 'mywork'; go('inside'); ACT.report(fake({ k: 'f_stop' })); }],
 );
@@ -5898,7 +5898,7 @@ SCEN.push(
    "Issue the notice" step (fill in, check the document, issue), which the flow no longer passes through. */
 const toReview = () => { const j = S.j; j.submitted = false; j.sent = false; j.notices = {}; S.j.order = null; S.ckOpen = null; S.rvStopAt = ''; S.place = 'review'; go('inside', { info: '', err: '' }); };
 const scSet = (name, fn) => { const i = SCEN.findIndex(([t]) => t === name); if (i >= 0) SCEN[i] = [name, fn]; };
-scSet('J6 Notice and reply', () => { reset(); hint('Patil Traders, fertiliser checklist answered with contraventions on points 6 and 15 (one input per inspection). On Review: the reply period (try 10 days without a reason), See the notice ▾ (it unfolds on Review), then Submit and issue the notice; the record opens at Samples. Ask the dealer to confirm receipt from the banner. Then use "The firm replies in the firm portal" and go through the reply from My work, or "The reply period runs out".'); j6Setup(false); toReview(); });
+scSet('J6 Notice and reply', () => { reset(); hint('Patil Traders, fertiliser checklist answered with contraventions on points 6 and 15 (one input per inspection). On Review: the reply period (try 10 days without a reason), See the notice ▾ (it unfolds on Review), then Submit and issue the notice; the record opens at Samples. Ask the dealer to confirm receipt from the banner. Then use "The firm replies in the firm portal" and go through the reply from My Work, or "The reply period runs out".'); j6Setup(false); toReview(); });
 scSet('J6 Shop without a licence: notice', () => { reset(); hint('A shop not on the licence list, seed points 9 and 12: on Review, Submit and issue the notice; then Ask the dealer to confirm receipt asks for the mobile of the person present; the code confirms it and it becomes the shop way into the firm portal (UXD-55).'); j6Setup(true); toReview(); });
 scSet('J7 Stop sale, check and seizure', () => { reset(); hint('Seed point 6 (no purchase bills) is contravened; the action matrix gives it a stop sale. On Review the stop sale sits under point 6, for the products without purchase bills: fill in the quantity on those lines; Submit and issue the notice issues both. On the record open the Stop order line, use "Stop order reaches day 22" and Check the stop sale: mark the line Less than ordered (25). Not obeyed offers the seizure. The stop order is Form III with the defects to remove (See the stop order on its record); the seizure asks the quantity per lot and two witnesses; choose Records for the Form IV receipt (UXD-173).'); j7Setup('stop'); toReview(); });
 scSet('SC-11 Issuing a notice', () => { reset(); hint('Review with seed points 5, 6 and 10: Submit and issue the notice takes effect at once, with no separate confirmation (UXD-146, UXD-161).'); goInsp('Seeds', [5, 6, 10], true); S.place = 'review'; go('inside'); });
@@ -5942,7 +5942,7 @@ SCEN.push(['Go to · Seize insecticide stock (Form V(B))', () => { reset(); hint
    receipt, all required. By hand: who carried it (name and designation, the inspector by default), the date handed
    over, the laboratory's inward number (optional). Arrival comes from eLab once connected (Phase 2, ADR-001); until then
    from the inward number. When the time limit "reach the laboratory" passes with no arrival: "Not yet received at lab"
-   on the sample record and in My work, Work to complete. No Track link. ---------------- */
+   on the sample record and in My Work, Work to complete. No Track link. ---------------- */
 const POSTKINDS = ['Speed Post', 'Registered post', 'Courier'];
 const sd185Open = ACT.j5sendOpen;
 ACT.j5sendOpen = (b, e) => { sd185Open(b, e); Object.assign(S.send, { kind: '', company: '', track: '', photo: false, carrier: S.me ? `${S.me.name}, Agriculture Officer` : '', inward: '' }); render(); };
@@ -6009,7 +6009,7 @@ PLACES.mywork = (sup) => {
   return h.replace('<div class="secc">', `<h3>Work to complete</h3>${items}<div class="secc">`);
 };
 ACT.j185open = (b) => { S.smpOpen = +b.dataset.o; S.place = 'srecord'; go('inside', { info: '', err: '' }); };
-SCEN.push(['Go to · Sample not yet received at lab', () => { reset(); hint('A seed sample drawn on 10 Nov and posted by Speed Post on 11 Nov; it was to reach the laboratory by 17 Nov and nothing says it arrived. My work, Work to complete, lists it; it opens the sample record with "Not yet received at lab". To try the sending itself, use J5 Draw and send a sample: By post asks the kind, the tracking number and a photo of the receipt; By hand asks who carried it and the inward number (UXD-185).');
+SCEN.push(['Go to · Sample not yet received at lab', () => { reset(); hint('A seed sample drawn on 10 Nov and posted by Speed Post on 11 Nov; it was to reach the laboratory by 17 Nov and nothing says it arrived. My Work, Work to complete, lists it; it opens the sample record with "Not yet received at lab". To try the sending itself, use J5 Draw and send a sample: By post asks the kind, the tracking number and a photo of the receipt; By hand asks who carried it and the inward number (UXD-185).');
   j5Setup(false); const p = S.j.prods[0];
   p.rec = { no: 'S/2026/088-1', barcode: '4821 7730', lot: '24-130', at: '10 Nov 11:05', dealer: 'confirmed by code', later: false, due: '17 Nov',
     sent: { lab: 'District Agriculture Laboratory, Pune', mode: 'Speed Post EK123456789IN', date: '11/11', memo: true, track: 'EK123456789IN', photo: true } };
@@ -6240,7 +6240,7 @@ const f8RowAct = ACT.rowAct;
 ACT.rowAct = (b, e) => { const r = defRows(S.rep)[+b.dataset.i]; if (r && r.act.startsWith('cotton:')) return ACT.f8cg(); return f8RowAct(b, e); };
 
 /* the screens: top bar, way back, screen ids; inputs */
-const F8PL = { sorel: ['S-113 Release the stop sale', 'sorec', 'Stop order'], magrep: ['S-114 Report to the Magistrate', 'szrec', 'Seizure'], cotg: ['S-115 Cotton seed complaint (Form G)', 'mywork', 'My work'], coth: ['S-116 Preliminary inspection report (Form H)', 'cotg', 'Complaint'] };
+const F8PL = { sorel: ['S-113 Release the stop sale', 'sorec', 'Stop order'], magrep: ['S-114 Report to the Magistrate', 'szrec', 'Seizure'], cotg: ['S-115 Cotton seed complaint (Form G)', 'mywork', 'My Work'], coth: ['S-116 Preliminary inspection report (Form H)', 'cotg', 'Complaint'] };
 const f8Inside = SCREENS.inside;
 SCREENS.inside = function () {
   const d = F8PL[S.place]; if (!d) return f8Inside.call(SCREENS);
@@ -6851,7 +6851,7 @@ render = function (...a) {
 /* ---------------- UXD-250 (the owner, 2026-11-29, the last point of P9): the reports the Guideline asks for (UXD-248,
    10_as_is_process.md section 2 I1 to I3) download from the report each Dashboard figure opens; no new button or screen.
    (1) Samples drawn (Against target) opened from the Dashboard gets the report's ⋯ menu with Download (Excel / PDF): the
-   progress against targets (I1). Opened from My work it keeps no download (UXD-80). (2) Required inspections (S-112)
+   progress against targets (I1). Opened from My Work it keeps no download (UXD-80). (2) Required inspections (S-112)
    gets the same ⋯ menu: one row per place with its round, inspected or not, and the action taken (I2 godowns, I3
    manufacturing units). (3) Every report download is stamped "Figures as of {date} {time}" (UXD-249). ---------------- */
 const asOfStamp = () => { const d = new Date(); return `${dmyNow()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -6908,7 +6908,7 @@ if (!document.documentElement.classList.contains('simple')) {
   document.documentElement.style.setProperty('--above', `${h}px`); }; fit(); addEventListener('resize', fit); })();
 /* ---------------- UXD-211 (the owner, 2026-11-24; phase 9, desktop): the inspector's screens as the web portal on a desktop
    browser. The page is drawn as on the phone, then laid out by the kind of screen: main places (with the bottom bar on
-   the phone) get the left menu and, for My work and the Dashboard, the sections side by side; reports get tables; records
+   the phone) get the left menu and, for My Work and the Dashboard, the sections side by side; reports get tables; records
    get two columns; field steps keep one centred column. Nothing is added or removed. ---------------- */
 const DK_WIDE = matchMedia('(min-width:821px)');
 const DK_RECORDS = ['srecord', 'nrec', 'lres', 'sorec', 'szrec', 'firm'];
@@ -6918,7 +6918,7 @@ function dkSide() {
   const sup = S.me.kind === 'supervisory'; const n = unread(); const at = S.place;
   const item = (k, t, extra) => `<button data-act="nav" data-place="${k}" class="${at === k ? 'on' : ''}" ${at === k ? 'aria-current="page"' : ''}>${t}${extra || ''}</button>`;
   const nav = document.createElement('nav'); nav.className = 'dside'; nav.setAttribute('aria-label', 'Main places');
-  nav.innerHTML = (sup ? item('area', 'Inspectors in your area') : '') + item('mywork', 'My work') + (sup ? '' : item('dash', 'Dashboard'))
+  nav.innerHTML = (sup ? item('area', 'Inspectors in your area') : '') + item('mywork', 'My Work') + (sup ? '' : item('dash', 'Dashboard'))
     + item('alerts', 'Alerts', n ? `<em class="n">${n}</em>` : '') + item('cases', 'Cases') + (sup ? '' : item('targets', 'My targets'))
     + item('tlim', 'My time limits') + (sup ? item('div', 'Division of shops') : '')
     + '<div class="grp">Account</div>' + item('profile', 'Profile');
@@ -7040,7 +7040,7 @@ function appDialog() {
     notif2: `<b>Allow Agri QC to send you notifications?</b><button class="main" data-act="appNotif" data-v="1">Allow</button><button data-act="appNotif" data-v="0">Don't allow</button>${appSim}`,
     loc1: '<b>Location</b>Agri QC records where each inspection is made. Choose Precise and While using the app.<button class="main" data-act="appLocAsk">Continue</button>',
     loc2: `<b>Allow Agri QC to access this device's location?</b><label class="check" style="margin:6px 0"><input type="checkbox" id="appPrecise" checked> Precise</label><button class="main" data-act="appLoc" data-v="use">While using the app</button><button data-act="appLoc" data-v="once">Only this time</button><button data-act="appLoc" data-v="no">Don't allow</button>${appSim}`,
-    locNo: '<b>Allow precise location for Agri QC</b>The inspection cannot start without your precise position; a made-up location is not accepted.<button class="main" data-act="appLocAsk">Try again</button><button data-act="appLocSettings">Open settings</button><button data-act="appLocBack">Back to My work</button>',
+    locNo: '<b>Allow precise location for Agri QC</b>The inspection cannot start without your precise position; a made-up location is not accepted.<button class="main" data-act="appLocAsk">Try again</button><button data-act="appLocSettings">Open settings</button><button data-act="appLocBack">Back to My Work</button>',
     cam1: '<b>Camera</b>The camera reads product codes and licence QR codes, and takes the photos.<button class="main" data-act="appCamAsk">Continue</button>',
     cam2: `<b>Allow Agri QC to take pictures and record video?</b><button class="main" data-act="appCam" data-v="1">While using the app</button><button data-act="appCam" data-v="1">Only this time</button><button data-act="appCam" data-v="0">Don't allow</button>${appSim}`,
   };
@@ -7084,7 +7084,7 @@ function appLayout() {
     // UXD-182: Scan next / Done after each read
     const add = ph.querySelector('.sheet [data-act="j4addProd"]');
     if (add) add.outerHTML = '<button data-act="appScanNext" class="btn main" style="text-align:center;color:#fff">Scan next</button><button data-act="appScanDone" class="btn alt" style="text-align:center">Done</button><p class="hint">A short vibration confirms each read (UXD-182, SIMULATED).</p>';
-    // UXD-184: the quiet update line on My work
+    // UXD-184: the quiet update line on My Work
     if (S.place === 'mywork' && scr) scr.insertAdjacentHTML('afterbegin', '<p class="hint" style="margin:0 0 8px">A new version is ready · <button class="lnk" data-act="appUpdate" style="margin:0;min-height:24px">Update</button></p>');
     // UXD-183: the app among the remembered devices; UXD-181: notifications off
     if (S.place === 'profile' && scr) {
@@ -7137,7 +7137,7 @@ Object.assign(ACT, {
     const back = [...ph.querySelectorAll('.top button, .scr button')].find((b) => /^‹/.test(b.textContent.trim()) || b.dataset.act === 'back');
     if (back) { log('app: Back = the ‹ link at the top (UXD-179)'); return back.click(); }
     if (S.screen === 'inside' && S.place !== 'mywork' && S.place !== 'area') return ACT.nav({ dataset: { place: S.me && S.me.kind === 'supervisory' ? 'area' : 'mywork' } });
-    toast('Back from My work leaves the app; it asks nothing (UXD-179).');
+    toast('Back from My Work leaves the app; it asks nothing (UXD-179).');
   },
 });
 (() => {
@@ -7412,7 +7412,7 @@ function esDay() {
     e.age = 0;
     if (e.lost) { e.lost = false; e.skipped = (e.skipped || 0) + 1; e.links += 1; log(`${e.paper}: that link not counted (the eSign service was down); link ${e.links} sent (in the firm portal, with an SMS to the signer)`); return; }
     e.counted += 1;
-    if (e.counted >= ES_LIMIT) { e.state = 'expired'; log(`${e.paper}: not signed after ${e.links} link${e.links > 1 ? 's' : ''}; on the inspector's My work`); return; }
+    if (e.counted >= ES_LIMIT) { e.state = 'expired'; log(`${e.paper}: not signed after ${e.links} link${e.links > 1 ? 's' : ''}; on the inspector's My Work`); return; }
     e.links += 1; log(`${e.paper}: link ${e.links} sent (in the firm portal, with an SMS to the signer)`);
   });
   if (!n) toast('No eSign link is waiting.'); render();
@@ -7454,7 +7454,7 @@ const esVc = ACT.vcSign;
 ACT.vcSign = (b) => { const vc = S.smp.vc || {}; const i = b.dataset.k; if (!String(vc[`w${i}`] || '').trim()) return esVc(b); const key = `vc:${J().no}:${S.smp.k}:${i}`; esOpen(key, `Witness ${i} (${String(vc[`w${i}`]).split(',')[0]})`, `the intimation (Form V(C)) · ${anyFirm(J().firm).name}`, () => { (S.smp.vc || (S.smp.vc = {}))[`s${i}`] = `ES:${key}`; S.err = ''; }); };
 const esFh = ACT.f8chSig;
 ACT.f8chSig = (b) => { const k = b.dataset.k; esOpen(`fh:${k}`, k === 'sigF' ? 'The complainant' : 'The seed company\'s representative', `the preliminary inspection report (Form H) · complaint ${CG.ref}`, () => esFh(b)); };
-// My work: signatures awaited, and those to record
+// My Work: signatures awaited, and those to record
 const esMyWork = PLACES.mywork;
 PLACES.mywork = (...a) => {
   const h = esMyWork(...a); const keys = Object.keys(ES); const wait = keys.filter((k) => ES[k].state === 'awaiting'); const due = keys.filter((k) => ES[k].state === 'expired');
@@ -7789,7 +7789,7 @@ const tkRender = render;
 render = function (...a) { const r = tkRender.apply(this, a); try { tkMenu(); } catch (e) { console.error(e); } return r; };
 render();
 /* ---------------- UXD-255 (the owner, 2026-11-29: "Move complaints process and section to phase 2"): farmers' complaints are
-   Phase 2. In the Phase 1 view: no complaint rows in My work's required-inspections lists (MahaVISTAAR complaints, the
+   Phase 2. In the Phase 1 view: no complaint rows in My Work's required-inspections lists (MahaVISTAAR complaints, the
    cotton complaint in Form G), so the section reads "Required inspections / intel"; no "Based on complaint" choice on
    Before you start (intel received keeps its own way in); the farmer-complaints report is not offered. The Phase 2 view
    shows them as before. Scenarios about complaints switch the prototype to Phase 2. ---------------- */
@@ -7816,7 +7816,7 @@ render = function (...a) {
 };
 SCEN.forEach((s, i) => { if (/complaint|Complaint|J9 Required|Explain delays|Reasons to/.test(s[0])) { const f = s[1]; SCEN[i] = [s[0], (...a) => { S.release = 'all'; const r = f(...a); S.release = 'all'; render(); return r; }]; } });
 render();
-/* ---------------- UXD-256 (the owner, 2026-11-29): My work's two target sections are named "Inspection target" (was
+/* ---------------- UXD-256 (the owner, 2026-11-29): My Work's two target sections are named "Inspection target" (was
    "Required inspections · {round}") and "Sampling target" (was "Sampling targets"), in every layout. ---------------- */
 const tgRender = render;
 render = function (...a) {
@@ -8023,7 +8023,7 @@ function dashTiles() {
     <div class="dperw"><span class="hint">Period for the groups below</span>${chips}</div>
     ${dSec('Inspections', per, dTile(p.insp, 'Inspections', 'd_insp') + dTile(p.notices, 'Notices issued', 'd_notice') + dTile(p.nocon, 'No contravention', 'd_nocon')
       + dSub('Notice replies') + dTile(p.compl, 'Complied', 'd_compl') + dTile(p.notc, 'Not complied', 'd_notc') + dTile(p.await, 'Awaited', 'd_await')
-      + (p.verify ? dSub(`${p.verify} more being verified, in My work`) : ''))}
+      + (p.verify ? dSub(`${p.verify} more being verified, in My Work`) : ''))}
     ${dSec('Outside my jurisdiction', per, dTile(p.outI, 'Inspections', 'd_outI') + dTile(p.outS, 'Samples drawn by me', 'd_outS'))}
     ${dSec('Sample results', per, res)}
     ${dSec('Action taken', per, dTile(p.stop, 'Stop sale', 'd_stop') + dTile(failStop(), 'Stop sale after a failed lab report', 'd_failstop') + dTile(p.seize, 'Stock seized', 'd_seize') + dTile(p.fir, 'FIR', 'd_fir') + dTile(p.court, 'Court case submitted', 'd_court') + dTile(p.susp, 'Licence suspended', 'd_susp') + dTile(p.canc, 'Licence cancelled', 'd_canc'))}
@@ -8047,10 +8047,10 @@ document.addEventListener('change', (e) => { const el = e.target; if (el && el.d
 ].join('\n'); document.head.appendChild(st); })();
 render();
 /* ---------------- UXD-266 (the owner, 2026-11-29: "Have all types of scenarios for all actions in 'my work' so that they can
-   be tried .... e.g. only seeds failed sample is being shown"). Every action My work offers can now be tried for every
+   be tried .... e.g. only seeds failed sample is being shown"). Every action My Work offers can now be tried for every
    input: (1) Court cases to be filed: seeds (as before), fertilisers (the appeal period passed with no appeal) and
    insecticides (the JDA's consent granted); (2) Pending verification: a reply received and no reply for each input, and
-   the partly complied fertiliser reply; (3) Intel received: one for each input; (4) a "My work · ..." scenario for each
+   the partly complied fertiliser reply; (3) Intel received: one for each input; (4) a "My Work · ..." scenario for each
    action and input (sampling target, inspection target, intel, replies, stop sale and court case on a failed sample,
    Start something else). Made-up rows. ---------------- */
 const mwVerify = REPORT_DEFS.n_verify[1];
@@ -8078,43 +8078,43 @@ ACT.rowAct = (b, e) => {
   return mwRowAct(b, e);
 };
 // the scenarios
-const mwHome = () => { const s = SCEN.find((x) => x[0].startsWith('J3 My work')); s[1](); S.place = 'mywork'; S.part = ''; render(); };
+const mwHome = () => { const s = SCEN.find((x) => x[0].startsWith('J3 My Work')); s[1](); S.place = 'mywork'; S.part = ''; render(); };
 const mwRow = (k, re) => { mwHome(); S.rep = k; S.place = 'report'; render(); const rows = defRows(k); const i = rows.findIndex((r) => re.test(r.l2 || '')); if (i < 0) return; ACT.rowAct({ dataset: { i: String(i) } }); };
 const mwBtn = (sel) => { mwHome(); const b = document.querySelector(`#phone ${sel}`); if (b) b.click(); };
 const MW_SCEN = [
-  ['My work · Sampling target: seeds', () => { hint('Sampling target, Seeds pending: the crops still to sample, each opening the shops to go to.'); mwBtn('[data-k="t_pending"][data-in="Seeds"]'); }],
-  ['My work · Sampling target: fertilisers', () => { hint('Sampling target, Fertilisers pending.'); mwBtn('[data-k="t_pending"][data-in="Fertilisers"]'); }],
-  ['My work · Sampling target: insecticides', () => { hint('Sampling target, Insecticides pending.'); mwBtn('[data-k="t_pending"][data-in="Insecticides"]'); }],
-  ['My work · Sampling target: overdue', () => { hint('Sampling target, Overdue: the months whose samples were not drawn.'); mwBtn('[data-k="t_overdue"]'); }],
-  ['My work · Inspection target: before each season', () => { hint('Inspection target, Before each season, Pending: the places still to visit this round.'); mwBtn('[data-act="reqGl"][data-t="season"]'); }],
-  ['My work · Inspection target: insecticide sellers', () => { hint('Inspection target, Insecticide sellers (3 a year).'); mwBtn('[data-act="reqGl"][data-t="ins"]'); }],
-  ['My work · Inspection target: insecticide godowns', () => { hint('Inspection target, Insecticide godowns (once a quarter).'); mwBtn('[data-act="reqGl"][data-t="god"]'); }],
-  ['My work · Intel received: seeds', () => { hint('Intel from the DSAO on seeds: Start inspection opens Before you start with the intel as the reason.'); mwRow('r_due', /IN\/2026\/0032/); }],
-  ['My work · Intel received: fertilisers', () => { hint('Intel from the DSAO on fertilisers.'); mwRow('r_due', /IN\/2026\/0031/); }],
-  ['My work · Intel received: insecticides', () => { hint('Intel from the flying squad on insecticides.'); mwRow('r_due', /IN\/2026\/0033/); }],
-  ['My work · Reply received: seeds', () => { hint('A seed notice reply to go through point by point.'); mwRow('n_verify', /0101 · Seeds/); }],
-  ['My work · Reply received: fertilisers', () => { hint('A fertiliser notice reply to go through point by point.'); mwRow('n_verify', /0150 · Fertilisers/); }],
-  ['My work · Reply received: insecticides', () => { hint('An insecticide notice reply to go through point by point.'); mwRow('n_verify', /0140 · Insecticides/); }],
-  ['My work · Reply partly complied: fertilisers', () => { hint('A fertiliser reply with some points already decided.'); mwRow('n_verify', /0122 · Fertilisers/); }],
-  ['My work · No reply: seeds', () => { hint('No reply by the due date: every point is not complied; act on each.'); mwRow('n_verify', /0131 · Seeds/); }],
-  ['My work · No reply: fertilisers', () => { hint('No reply to a fertiliser notice: act on each point.'); mwRow('n_verify', /0134 · Fertilisers/); }],
-  ['My work · No reply: insecticides', () => { hint('No reply to an insecticide notice: act on each point.'); mwRow('n_verify', /0133 · Insecticides/); }],
-  ['My work · Failed sample, stop sale: seeds', () => { hint('A failed seed result: the stop sale of the lot at that shop is prepared; Issue it.'); mwRow('f_stop', /Seeds/); }],
-  ['My work · Failed sample, stop sale: fertilisers', () => { hint('A failed fertiliser result: first report, the seller may appeal; the stop sale is prepared.'); mwRow('f_stop', /Fertilisers/); }],
-  ['My work · Failed sample, stop sale: insecticides', () => { hint('A failed insecticide result: the stop sale is prepared.'); mwRow('f_stop', /Insecticides/); }],
-  ['My work · Court case to file: seeds', () => { hint('The failed seed sample: the court case is prepared.'); mwRow('f_file', /Seeds/); }],
-  ['My work · Court case to file: fertilisers', () => { hint('The referee sample also failed: the court case on the failed fertiliser is prepared.'); mwRow('f_file', /Fertilisers/); }],
-  ['My work · Court case to file: insecticides', () => { hint('The JDA granted consent: file the complaint in court and record it on the prosecution.'); mwRow('f_file', /Insecticides/); }],
-  ['My work · Start: unlicensed shop', () => { hint('Start something else: a shop with no licence.'); mwBtn('[data-act="j4shop"]'); }],
-  ['My work · Start: find shops by product', () => { S.release = 'all'; hint('Start something else: find the shops selling a product (Phase 2, UXD-284).'); mwBtn('[data-act="j4find"]'); }],
-  ['My work · Start: unclaimed stock', () => { hint('Start something else: stock that no one claims.'); mwBtn('[data-act="ucStart"]'); }],
-  ['My work · Start: new inspection', () => { hint('Start something else: a new inspection once the sampling targets are met.'); const c = $('cTgtMet'); if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); } mwBtn('[data-act="niStart"]'); }],
+  ['My Work · Sampling target: seeds', () => { hint('Sampling target, Seeds pending: the crops still to sample, each opening the shops to go to.'); mwBtn('[data-k="t_pending"][data-in="Seeds"]'); }],
+  ['My Work · Sampling target: fertilisers', () => { hint('Sampling target, Fertilisers pending.'); mwBtn('[data-k="t_pending"][data-in="Fertilisers"]'); }],
+  ['My Work · Sampling target: insecticides', () => { hint('Sampling target, Insecticides pending.'); mwBtn('[data-k="t_pending"][data-in="Insecticides"]'); }],
+  ['My Work · Sampling target: overdue', () => { hint('Sampling target, Overdue: the months whose samples were not drawn.'); mwBtn('[data-k="t_overdue"]'); }],
+  ['My Work · Inspection target: before each season', () => { hint('Inspection target, Before each season, Pending: the places still to visit this round.'); mwBtn('[data-act="reqGl"][data-t="season"]'); }],
+  ['My Work · Inspection target: insecticide sellers', () => { hint('Inspection target, Insecticide sellers (3 a year).'); mwBtn('[data-act="reqGl"][data-t="ins"]'); }],
+  ['My Work · Inspection target: insecticide godowns', () => { hint('Inspection target, Insecticide godowns (once a quarter).'); mwBtn('[data-act="reqGl"][data-t="god"]'); }],
+  ['My Work · Intel received: seeds', () => { hint('Intel from the DSAO on seeds: Start inspection opens Before you start with the intel as the reason.'); mwRow('r_due', /IN\/2026\/0032/); }],
+  ['My Work · Intel received: fertilisers', () => { hint('Intel from the DSAO on fertilisers.'); mwRow('r_due', /IN\/2026\/0031/); }],
+  ['My Work · Intel received: insecticides', () => { hint('Intel from the flying squad on insecticides.'); mwRow('r_due', /IN\/2026\/0033/); }],
+  ['My Work · Reply received: seeds', () => { hint('A seed notice reply to go through point by point.'); mwRow('n_verify', /0101 · Seeds/); }],
+  ['My Work · Reply received: fertilisers', () => { hint('A fertiliser notice reply to go through point by point.'); mwRow('n_verify', /0150 · Fertilisers/); }],
+  ['My Work · Reply received: insecticides', () => { hint('An insecticide notice reply to go through point by point.'); mwRow('n_verify', /0140 · Insecticides/); }],
+  ['My Work · Reply partly complied: fertilisers', () => { hint('A fertiliser reply with some points already decided.'); mwRow('n_verify', /0122 · Fertilisers/); }],
+  ['My Work · No reply: seeds', () => { hint('No reply by the due date: every point is not complied; act on each.'); mwRow('n_verify', /0131 · Seeds/); }],
+  ['My Work · No reply: fertilisers', () => { hint('No reply to a fertiliser notice: act on each point.'); mwRow('n_verify', /0134 · Fertilisers/); }],
+  ['My Work · No reply: insecticides', () => { hint('No reply to an insecticide notice: act on each point.'); mwRow('n_verify', /0133 · Insecticides/); }],
+  ['My Work · Failed sample, stop sale: seeds', () => { hint('A failed seed result: the stop sale of the lot at that shop is prepared; Issue it.'); mwRow('f_stop', /Seeds/); }],
+  ['My Work · Failed sample, stop sale: fertilisers', () => { hint('A failed fertiliser result: first report, the seller may appeal; the stop sale is prepared.'); mwRow('f_stop', /Fertilisers/); }],
+  ['My Work · Failed sample, stop sale: insecticides', () => { hint('A failed insecticide result: the stop sale is prepared.'); mwRow('f_stop', /Insecticides/); }],
+  ['My Work · Court case to file: seeds', () => { hint('The failed seed sample: the court case is prepared.'); mwRow('f_file', /Seeds/); }],
+  ['My Work · Court case to file: fertilisers', () => { hint('The referee sample also failed: the court case on the failed fertiliser is prepared.'); mwRow('f_file', /Fertilisers/); }],
+  ['My Work · Court case to file: insecticides', () => { hint('The JDA granted consent: file the complaint in court and record it on the prosecution.'); mwRow('f_file', /Insecticides/); }],
+  ['My Work · Start: unlicensed shop', () => { hint('Start something else: a shop with no licence.'); mwBtn('[data-act="j4shop"]'); }],
+  ['My Work · Start: find shops by product', () => { S.release = 'all'; hint('Start something else: find the shops selling a product (Phase 2, UXD-284).'); mwBtn('[data-act="j4find"]'); }],
+  ['My Work · Start: unclaimed stock', () => { hint('Start something else: stock that no one claims.'); mwBtn('[data-act="ucStart"]'); }],
+  ['My Work · Start: new inspection', () => { hint('Start something else: a new inspection once the sampling targets are met.'); const c = $('cTgtMet'); if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); } mwBtn('[data-act="niStart"]'); }],
 ];
-MW_SCEN.forEach(([n, f]) => SCEN.push([n, () => { reset(); let first = null; const real = hint; hint = (x) => { if (first === null) first = x; }; try { f(); } finally { hint = real; } if (first) hint(first); }]));   // keep this scenario's own hint, not the My work one
+MW_SCEN.forEach(([n, f]) => SCEN.push([n, () => { reset(); let first = null; const real = hint; hint = (x) => { if (first === null) first = x; }; try { f(); } finally { hint = real; } if (first) hint(first); }]));   // keep this scenario's own hint, not the My Work one
 $('scenarios').innerHTML = SCEN.map(([tt], i) => `<button class="sc" data-sc="${i}">${tt}</button>`).join('');
 render();
 /* ---------------- UXD-267 (the owner, 2026-11-30: "go as per recommendation ... anything not from the law is a setting"):
-   My work's action cards show Pending and Overdue, like the targets. Replies to verify, Stop sale to issue and Court
+   My Work's action cards show Pending and Overdue, like the targets. Replies to verify, Stop sale to issue and Court
    cases to be filed each open a list sorted by due date, every row with its date and where the limit comes from: the
    insecticide court case "per the Guideline" (one month, Guideline p.22); the others "portal limit (State admin
    setting)" until the Department answers (DQ-239, DQ-241): verify a reply in 7 days, issue the stop sale in 3 working
@@ -8232,10 +8232,10 @@ render = function (...a) {
 const flOpen2 = ACT.flOpen; ACT.flOpen = (b) => { S.flFrom = S.place === 'flots' ? 'flots' : 'alerts'; return flOpen2(b); };
 const flOA2 = ACT.openAlert; ACT.openAlert = (b) => { S.flFrom = 'alerts'; return flOA2(b); };
 (() => { const el = $('flScope'); if (el) el.addEventListener('change', () => { FL_SCOPE = el.value; log(`State admin (simulated): failed-lot announcements go to every inspector in the ${FL_SCOPE}`); render(); }); })();
-SCEN.push(['Go to · Failed lot announced to every inspector', () => { reset(); hint('The laboratory released a failed report: the system announces the lot to every inspector in the State. Alerts has it at the top; open it for the lot and what to do; All failed lots is searchable by lot or product. The phone notification names nothing (UXD-180).'); const s = SCEN.find((x) => x[0].startsWith('J3 My work')); s[1](); S.place = 'alerts'; go('inside', { info: '' }); toast('Phone notification: "Agri QC: 1 new alert"'); }]);
+SCEN.push(['Go to · Failed lot announced to every inspector', () => { reset(); hint('The laboratory released a failed report: the system announces the lot to every inspector in the State. Alerts has it at the top; open it for the lot and what to do; All failed lots is searchable by lot or product. The phone notification names nothing (UXD-180).'); const s = SCEN.find((x) => x[0].startsWith('J3 My Work')); s[1](); S.place = 'alerts'; go('inside', { info: '' }); toast('Phone notification: "Agri QC: 1 new alert"'); }]);
 $('scenarios').innerHTML = SCEN.map(([tt], i) => `<button class="sc" data-sc="${i}">${tt}</button>`).join('');
 render();
-/* ---------------- UXD-269 (the owner, 2026-11-30): My work in this order: Sampling target, Inspection target, Action on
+/* ---------------- UXD-269 (the owner, 2026-11-30): My Work in this order: Sampling target, Inspection target, Action on
    Notice replies, Action on Failed Samples, Intel received, then the four Start buttons (Work to complete, when there is
    any, stays above). The targets become cards: each row keeps its name and its Guideline line (UXD-257) and has two tap
    buttons, Pending and Overdue; no tables, small underlined numbers or totals rows. Every Overdue count above 0 is red.
@@ -8287,7 +8287,7 @@ render = function (...a) {
 ].join('\n'); document.head.appendChild(st); })();
 render();
 /* ---------------- UXD-271 (the owner, 2026-11-30): "Work to complete" reads "Work in Progress" everywhere it is shown
-   (My work's list heading, the act lines "stays in Work in Progress", messages and scenario hints). The code that adds
+   (My Work's list heading, the act lines "stays in Work in Progress", messages and scenario hints). The code that adds
    items under the heading still finds it by its old name, so the rename is made where the words are shown. ------- */
 const wipFix = (root) => { if (!root) return; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const ns = []; while (tw.nextNode()) ns.push(tw.currentNode);
   ns.forEach((n) => { if (n.nodeValue.includes('Work to complete')) n.nodeValue = n.nodeValue.replace(/Work to complete/g, 'Work in Progress'); }); };
@@ -8530,11 +8530,11 @@ dkSide = function () {
   const c = nav.querySelector('[data-place="cases"]'); if (c) c.remove();   // UXD-275: no Cases
   return nav;
 };
-/* ---------------- UXD-276 (the owner, 2026-11-30): My targets and My time limits fold into My work. The places are
-   My work, Dashboard and Alerts on the phone's bottom bar, the app and the desktop's left menu; More goes (a
-   supervisory inspector keeps More for Division of shops). My targets opens from My work's Sampling target card
-   ("Targets and history ›"); My time limits from the foot of My work ("All my time limits ›"), as well as from the
-   Pending and Overdue counts as before. Both screens keep "‹ My work". ---------------- */
+/* ---------------- UXD-276 (the owner, 2026-11-30): My targets and My time limits fold into My Work. The places are
+   My Work, Dashboard and Alerts on the phone's bottom bar, the app and the desktop's left menu; More goes (a
+   supervisory inspector keeps More for Division of shops). My targets opens from My Work's Sampling target card
+   ("Targets and history ›"); My time limits from the foot of My Work ("All my time limits ›"), as well as from the
+   Pending and Overdue counts as before. Both screens keep "‹ My Work". ---------------- */
 const fdSheet = sheetHtml;
 sheetHtml = function (sup) {
   return fdSheet(sup).replace(/\s*<button role="menuitem" data-act="nav" data-place="targets">My targets<\/button>/, '')
@@ -8566,8 +8566,8 @@ render = function () {
   const b = [...document.querySelectorAll('#phone .secc > b')].find((x) => /^Sampling target/.test(x.textContent.trim()));
   if (b && !b.querySelector('[data-place="targets"]')) b.insertAdjacentHTML('beforeend', '<button class="lnk" data-act="nav" data-place="targets" style="float:right;margin:0;min-height:0;padding:0;font-weight:400;font-size:12px">Targets and history ›</button>');
 };
-/* ---------------- UXD-277 (the owner, 2026-11-30): My work with fewer borders, the whole prototype in black and white,
-   and a line after Work in Progress. (1) On My work the sections (Sampling target, Inspection target, the Action
+/* ---------------- UXD-277 (the owner, 2026-11-30): My Work with fewer borders, the whole prototype in black and white,
+   and a line after Work in Progress. (1) On My Work the sections (Sampling target, Inspection target, the Action
    cards, Intel received, Start something else) lose their box and the target cards inside them lose theirs: a section
    is its heading and its numbers, set apart by space. The numbers keep one thin border, since each is a button. (2) An
    Overdue count is black like the rest (no red text or border), here and on every screen. (3) The search button's
@@ -8618,7 +8618,7 @@ function sf2Split() {
 const sf2Render = render;
 render = function (...a) { const r = sf2Render.apply(this, a); try { sf2Split(); } catch (e) { console.error(e); } return r; };
 render();
-/* ---------------- UXD-280 (the owner, 2026-11-30): My work as compact rows. Each section (Sampling target, Inspection
+/* ---------------- UXD-280 (the owner, 2026-11-30): My Work as compact rows. Each section (Sampling target, Inspection
    target, Action on Notice replies, Action on Failed Samples, Intel received) has its heading with "Pending" and
    "Overdue" once, as column headings; each row has its name (and the Guideline line for a target) and two small count
    cards with no border, an overdue count above 0 in bold and underlined, a zero in grey; black and white only. A thin
@@ -8698,7 +8698,7 @@ SCREENS.signin = function () {
     .replace(/; for any of them, "Use a one-time OTP instead" works/, '');
 };
 /* ---------------- UXD-284 (the owner, 2026-11-30): J3 sorted. Find shops by product is Phase 2: in the Phase 1 view
-   its buttons (My work's Start something else, "Looking for a product? Find where it is", "Find shops selling ...")
+   its buttons (My Work's Start something else, "Looking for a product? Find where it is", "Find shops selling ...")
    are not shown. Intel received stays Phase 1: entered in the portal by a government officer and shown to the inspector
    whose area it concerns. ---------------- */
 const fsRender = render;
@@ -8723,7 +8723,7 @@ render = function (...a) {
    others: counted today) and **In the period** (Inspections, Outside my jurisdiction, Sample results, Action taken). (2)
    The period choice heads "In the period" as one segmented bar, kept in view while that part scrolls. (3) One group per
    row, its cards across the full width (3 a row on a phone, up to 6 on a desktop); no columns side by side. (4) No boxes
-   round groups: a heading and a thin rule, as on My work; only the cards keep a thin border, each being a button. (5)
+   round groups: a heading and a thin rule, as on My Work; only the cards keep a thin border, each being a button. (5)
    Sample results as a compact table: one row per input with Pass and Fail, "▸" opening the crop, grade or product rows.
    (6) A zero is grey and opens nothing. (7) The jurisdiction filters stay with My jurisdiction: one line on a desktop,
    one Filter button on a phone, saying what is applied. ---------------- */
@@ -8753,7 +8753,7 @@ dashTiles = function () {
   }).join('')}</tbody></table>`;
   const period = `<div class="dpart">${per}
     ${row('Inspections', '', grp('Inspections and notices', dTile(p.insp, 'Inspections', 'd_insp') + dTile(p.notices, 'Notices issued', 'd_notice') + dTile(p.nocon, 'No contravention', 'd_nocon'))
-      + grp('Notice replies', dTile(p.compl, 'Complied', 'd_compl') + dTile(p.notc, 'Not complied', 'd_notc') + dTile(p.await, 'Awaited', 'd_await')))}${p.verify ? `<p class="hint" style="margin:-4px 0 10px">${p.verify} more being verified, in My work</p>` : ''}
+      + grp('Notice replies', dTile(p.compl, 'Complied', 'd_compl') + dTile(p.notc, 'Not complied', 'd_notc') + dTile(p.await, 'Awaited', 'd_await')))}${p.verify ? `<p class="hint" style="margin:-4px 0 10px">${p.verify} more being verified, in My Work</p>` : ''}
     ${row('Outside my jurisdiction', '', grp('', dTile(p.outI, 'Inspections', 'd_outI') + dTile(p.outS, 'Samples drawn by me', 'd_outS')))}
     ${row('Sample results', '', tbl)}
     ${row('Action taken', '', grp('', dTile(p.stop, 'Stop sale', 'd_stop') + dTile(failStop(), 'Stop sale after a failed lab report', 'd_failstop') + dTile(p.seize, 'Stock seized', 'd_seize') + dTile(p.fir, 'FIR', 'd_fir') + dTile(p.court, 'Court case submitted', 'd_court') + dTile(p.susp, 'Licence suspended', 'd_susp') + dTile(p.canc, 'Licence cancelled', 'd_canc')))}</div>`;
@@ -8785,10 +8785,10 @@ ACT.dResT = (b) => { const o = S.dResOpen || (S.dResOpen = {}); o[b.dataset.i] =
   '.dnum { border:1px solid var(--line); border-radius:6px; background:#fff; min-width:48px; min-height:36px; font-weight:700; font-size:15px; cursor:pointer; padding:2px 10px; color:inherit; } .dnum.dz { display:inline-block; text-align:center; line-height:32px; color:var(--soft); background:var(--fill2); cursor:default; }',
   '.dtg { margin:0; padding:0; min-height:0; text-decoration:none; font-weight:700; }',
 ].join('\n'); document.head.appendChild(st); })();
-/* ---------------- UXD-292 (the owner, 2026-12-01: "ok. do as recommended"): targets in one place. My work keeps what
+/* ---------------- UXD-292 (the owner, 2026-12-01: "ok. do as recommended"): targets in one place. My Work keeps what
    is left to do (pending, overdue). The Dashboard gets a **Targets** group (plan year), first under Now: samples drawn
    against the sampling target, and required inspections done against those required this round; each opens My
-   targets (as issued, with its history) or Required inspections. My work's "Targets and history ›" link goes. Brings
+   targets (as issued, with its history) or Required inspections. My Work's "Targets and history ›" link goes. Brings
    back, as one group, the Against target figures UXD-265 removed. ---------------- */
 const tg292Dash = dashTiles;
 dashTiles = function () {
@@ -8802,7 +8802,7 @@ dashTiles = function () {
 const tg292Render = render;
 render = function (...a) {
   const r = tg292Render.apply(this, a);
-  // UXD-294: the Targets group is off the Dashboard for now, so My work keeps its "Targets and history ›" link (UXD-276)
+  // UXD-294: the Targets group is off the Dashboard for now, so My Work keeps its "Targets and history ›" link (UXD-276)
   return r;
 };
 /* ---------------- UXD-293 (the owner, 2026-12-01: "Yes, build it"): Notifications and Announcements. (1) "Alerts" is
@@ -8811,7 +8811,7 @@ render = function (...a) {
    (desktop), shown only above zero. Profile stays in the account menu (UXD-274). Shops as a fourth place is Phase 2.
    (2) **Announcements** from the Department's officers (RMD-17 to RMD-19) have a permanent list of their own, opened
    from a fixed row at the top of Notifications ("Announcements · 1 new · 5 in all ›") and, while one is unread, from a
-   line at the top of My work ("1 new announcement from the DSAO ›"). The list keeps every announcement received,
+   line at the top of My Work ("1 new announcement from the DSAO ›"). The list keeps every announcement received,
    newest first, never removed; search by words, filter by who published it; unread in bold. Each announcement has its
    own page: title, full text, the attached circular, who published it and on which post, when, to whom, and when it
    was read. For information only: nothing to act on. Made-up announcements. ---------------- */
@@ -8870,7 +8870,7 @@ render = function (...a) {
     const html = `<button class="choice annrow" data-act="nav" data-place="annc"><b>Announcements ›</b><span>${u ? `${u} new · ` : ''}${ANN.length} in all · kept for good</span></button><p class="hint" style="margin:12px 0 2px">Alerts on your work</p>`;
     if (h) h.insertAdjacentHTML('afterend', html);
   }
-  // the line on My work while one is unread
+  // the line on My Work while one is unread
   if (S.place === 'mywork' && annUnread() && !ph.querySelector('.annline')) {
     const scr = ph.querySelector('.scr'); const first = ANN.find((x) => !x.read);
     const html = `<button class="choice annline" data-act="annFirst"><b>${annUnread()} new announcement${annUnread() > 1 ? 's' : ''} from the ${esc(first.from)} ›</b><span>${esc(first.t)}</span></button>`;
@@ -9139,7 +9139,7 @@ const r298Reset = ACT.reset;
 if (r298Reset) ACT.reset = (...a) => { S.rvStep = ''; return r298Reset(...a); };
 (() => { const c = document.createElement('style'); c.textContent = '.r298row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line,#ddd)}.r298row:last-child{border-bottom:0}.r298row .tag{white-space:nowrap;margin-left:0}'; document.head.appendChild(c); })();
 
-/* ---------------- UXD-300 (the owner, 2026-12-02): where the search is. Phone: the search icon only on the main tabs (My work,
+/* ---------------- UXD-300 (the owner, 2026-12-02): where the search is. Phone: the search icon only on the main tabs (My Work,
    Dashboard, Notifications, Shops in Phase 2) and on Inspect, where a search for a firm often starts an inspection; no icon on a
    page opened from somewhere (an announcement, a firm, Profile, Targets, the area, requests) nor on Announcements, which keeps its
    own "Search announcements" box. Desktop: a search box in the header on every screen, as on websites; none inside an
@@ -9372,7 +9372,7 @@ SCREENS.inside = function (...a) {
    status badge on the right; the whole row opens the record. (5) A sort that fits the report (oldest first for open work,
    newest first for closed, by name for places), and Download beside it. (6) Rows with nothing in them (villages with no
    shops) are folded at the end. (7) Desktop: a real table with sortable column headings, the whole row opening the record.
-   Reports opened from My work keep their own pattern (UXD-132). ---------------- */
+   Reports opened from My Work keep their own pattern (UXD-132). ---------------- */
 const W306_OPENWORDS = /due|awaited|verified|overdue|pending|not complied|first|second|referee|being/i;
 const w306Date = (k, d) => { if (!d) return ''; if (/^[a-z]/i.test(d)) return d; const w = /st_all|pass|fail|res/.test(k) ? 'result' : /ref/.test(k) ? 'sent' : /cons|app/.test(k) ? 'applied' : /lic/.test(k) ? 'licence' : /notice/.test(k) ? 'issued' : 'on'; return `${w} ${d}`; };
 const w306Ms = (d) => { const m = String(d || '').match(/(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)( \d{4})?/); if (!m) return 0; return new Date(`${m[1]} ${m[2]} ${m[3] ? m[3].trim() : '2026'}`).getTime(); };
