@@ -2137,19 +2137,22 @@ const AJUMP = [['home', 'A-01 My Work'], ['asets', 'A-02 All settings'], ['aset:
 /* ---------- RMD-98: the release switch, Phase 1 / Phase 2 (10_phase_sorting.md). Phase 1 is the default; Phase 2 adds the
    inspectors' explanations of late steps and the senior officers' actions on them, and the link from the consumer-forum register
    to a farmer's complaint. Items marked <!--p2--> in a screen are removed in Phase 1 ---------- */
-const P2_ROUTES = new Set(['late']);
+const P2_ROUTES = new Set(['late', 'intel']);
+/* RMD-114 (the owner, 2026-12-24): intelligence notes are Phase 2: in Phase 1 no Send intelligence button on any screen,
+   and the Intelligence sent screen (D-15) is not in the menu */
+const noIntel = (h) => h.replace(/( · )?<button\b[^>]*data-act="(?:q-intel|intel-new)"[^>]*>[^<]*<\/button>/g, '').replace(/ Intelligence lands in their "[^"]*"\./g, '');
 const menuP = menu;
 menu = function () { const m = menuP(); return S.phase === 'p2' ? m : m.map(([g, items]) => [g, items.filter(([r]) => !P2_ROUTES.has(r))]).filter(([g, items]) => items.length); };
 const screenP = screen;
 screen = function () {
-  if (!S.loading && S.phase !== 'p2' && P2_ROUTES.has(S.route)) return { id:'', title:'Phase 2', refs:'RMD-98', html:'<h2>Phase 2</h2><div class="msg note">This screen is in Phase 2 (RMD-98): the explanations inspectors give for late steps, and the actions on them. Choose Phase 2 to see it.</div>' };
+  if (!S.loading && S.phase !== 'p2' && P2_ROUTES.has(S.route)) return { id:'', title:'Phase 2', refs:'RMD-98, RMD-114', html:`<h2>Phase 2</h2><div class="msg note">This screen is in Phase 2: ${S.route === 'intel' ? 'intelligence notes to an inspector' : 'the explanations inspectors give for late steps, and the actions on them'}. Choose Phase 2 to see it.</div>` };
   const sc = screenP();
-  sc.html = S.phase === 'p2' ? sc.html.replace(/<!--\/?p2-->/g, '') : sc.html.replace(/<!--p2-->[\s\S]*?<!--\/p2-->/g, '');
+  sc.html = S.phase === 'p2' ? sc.html.replace(/<!--\/?p2-->/g, '') : noIntel(sc.html.replace(/<!--p2-->[\s\S]*?<!--\/p2-->/g, ''));
   return sc;
 };
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-phase]'); if (!t) return;
-  S.phase = t.dataset.phase; document.querySelectorAll('[data-phase]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.phase === S.phase)));
+  S.phase = t.dataset.phase; if (S.phase !== 'p2' && S.modal && S.modal.kind === 'intel') S.modal = null; document.querySelectorAll('[data-phase]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.phase === S.phase)));
   log(`Release: ${S.phase === 'p2' ? 'Phase 2 (everything)' : 'Phase 1 (the as-is process and its supporting additions)'} (RMD-98)`); render();
 });
 

@@ -8699,8 +8699,7 @@ SCREENS.signin = function () {
 };
 /* ---------------- UXD-284 (the owner, 2026-11-30): J3 sorted. Find shops by product is Phase 2: in the Phase 1 view
    its buttons (My Work's Start something else, "Looking for a product? Find where it is", "Find shops selling ...")
-   are not shown. Intel received stays Phase 1: entered in the portal by a government officer and shown to the inspector
-   whose area it concerns. ---------------- */
+   are not shown. (Intel received was kept in Phase 1 here; it is Phase 2 since UXD-311, at the end of this script.) ---------------- */
 const fsRender = render;
 render = function (...a) {
   const r = fsRender.apply(this, a);
@@ -9488,6 +9487,21 @@ const w308Next = ACT.j5next;
 ACT.j5next = (b, e) => { const m = S.smp; const keep = m && m.part === 4 ? { packs: m.packs, absent: m.absent, absentAt: m.absentAt, refused: m.refused, k: m.k } : null; const r = w308Next(b, e);
   if (keep && !S.smp) { const p = J().prods[keep.k]; if (p && p.rec) Object.assign(p.rec, { packs: keep.packs || '', absent: !!keep.absent, absentAt: keep.absentAt || '', refused: !!keep.refused }); }
   return r; };
+
+/* ---------------- UXD-311 (the owner, 2026-12-24: "move this whole intelligence thing to phase 2"): Intel received is
+   Phase 2. In the Phase 1 view My Work has no Intel received section and no list holds an intel row, so no inspection
+   starts from one. The Phase 2 view shows it as before; its scenarios switch the prototype to Phase 2. ---------------- */
+['r_due', 'r_overdue'].forEach((k) => { const d = REPORT_DEFS[k]; const f = d[1];
+  d[1] = (...a) => { const rows = f(...a); return S && S.release === 'mvp' ? rows.filter((r) => !(r && typeof r.act === 'string' && r.act.startsWith('intel:'))) : rows; }; });
+const in2Render = render;
+render = function (...a) {
+  const r = in2Render.apply(this, a);
+  try {
+    if (S && S.release === 'mvp' && S.screen === 'inside') $('phone').querySelectorAll('.secc').forEach((s) => { const h = s.querySelector('.mgh') || s.querySelector(':scope > b'); if (h && h.textContent.trim() === 'Intel received') { s.parentElement.querySelectorAll(':scope > .secc.mw-a').forEach((o) => { o.style.gridColumn = 'span 3'; }); s.remove(); } }); // desktop: the two blocks left share the row
+  } catch (e) { console.error(e); }
+  return r;
+};
+SCEN.forEach((s, i) => { if (/^My Work · Intel received/.test(s[0])) { const f = s[1]; SCEN[i] = [s[0], (...a) => { S.release = 'all'; const r = f(...a); S.release = 'all'; render(); return r; }]; } });
 
 render();
 
